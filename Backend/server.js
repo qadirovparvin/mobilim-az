@@ -438,23 +438,14 @@ app.post('/api/wallet/topup', strictLimiter);
 app.post('/api/wallet/packages/purchase', strictLimiter);
 app.post('/api/wallet/packages/payment-session', strictLimiter);
 
-// Serve uploaded files and default assets statically
+// Serve uploaded files statically (lokal legacy şəkillər üçün)
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-// Fallback for missing uploads on ephemeral disks (e.g. Render restart)
+// ── FIX (P1): Əvvəl itmiş şəkillər üçün SVG placeholder 200 ilə qaytarılırdı —
+// monitoring "uğurlu" görürdü. İndi: fayl yoxdursa → 404 JSON (placeholder-i
+// FRONTEND göstərir, backend FAKE 200 qaytarmır).
 app.use('/uploads', (req, res) => {
-    const fileName = path.basename(req.path || '');
-    if (fileName) {
-        const assetPath = path.join(__dirname, '../Front end/assets/images', fileName);
-        if (fs.existsSync(assetPath)) {
-            return res.sendFile(assetPath);
-        }
-    }
-    const defaultSvg = path.join(__dirname, '../Front end/assets/images/default-ad.svg');
-    if (fs.existsSync(defaultSvg)) {
-        res.setHeader('Content-Type', 'image/svg+xml');
-        return res.sendFile(defaultSvg);
-    }
-    return res.redirect(302, '/assets/images/default-ad.svg');
+    logger.warn(`[uploads] Şəkil tapılmadı (Render restart / itkin fayl): ${req.path}`);
+    res.status(404).json({ error: 'Image not found', path: req.path });
 });
 app.use('/images', express.static(path.join(__dirname, '../Front end/images')));
 app.use('/assets', express.static(path.join(__dirname, '../Front end/assets')));
@@ -475,6 +466,8 @@ app.use('/api/store-waitlist', require('./routes/storeWaitlistRoutes'));
 app.use('/api/support', require('./routes/supportRoutes'));
 // Kredit xidmətləri (Flash Boost, VIP Vitrini, Dominance və s. — kredit ilə)
 app.use('/api/credits', require('./routes/creditRoutes'));
+// Şəkil sağlamlıq monitoru: GET /api/health/images
+app.use('/api/health', require('./routes/healthRoutes'));
 // TEMPORARY debug routes (admin-only) — /api/debug/last-users
 app.use('/api/debug', require('./routes/debugRoutes'));
 app.use('/api/wallet', require('./routes/walletRoutes'));

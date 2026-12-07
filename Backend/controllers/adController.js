@@ -510,10 +510,10 @@ const createAd = async (req, res, next) => {
         }
         if (!Array.isArray(rawImages)) rawImages = rawImages ? [rawImages] : [];
         if (req.files && req.files.length > 0) {
-            const uploadedUrls = req.files.map(f => `/uploads/${f.filename}`);
+            const uploadedUrls = req.files.map(f => f.cloudinaryUrl || `/uploads/${f.filename}`);
             rawImages = rawImages.concat(uploadedUrls);
         } else if (req.file) {
-            rawImages.push(`/uploads/${req.file.filename}`);
+            rawImages.push(req.file.cloudinaryUrl || `/uploads/${req.file.filename}`);
         }
 
         const cleanImages = sanitizeUrlArray(rawImages || []);
@@ -663,7 +663,7 @@ const updateAd = async (req, res, next) => {
         }
 
         if (req.files && req.files.length > 0) {
-            const uploadedUrls = req.files.map(f => `/uploads/${f.filename}`);
+            const uploadedUrls = req.files.map(f => f.cloudinaryUrl || `/uploads/${f.filename}`);
             let curImgs = req.body.images;
             if (curImgs === undefined || curImgs === null) {
                 curImgs = ad.images || [];
@@ -673,7 +673,7 @@ const updateAd = async (req, res, next) => {
             if (!Array.isArray(curImgs)) curImgs = curImgs ? [curImgs] : [];
             req.body.images = curImgs.concat(uploadedUrls);
         } else if (req.file) {
-            const uploadedUrl = `/uploads/${req.file.filename}`;
+            const uploadedUrl = req.file.cloudinaryUrl || `/uploads/${req.file.filename}`;
             let curImgs = req.body.images;
             if (curImgs === undefined || curImgs === null) {
                 curImgs = ad.images || [];

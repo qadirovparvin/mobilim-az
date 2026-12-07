@@ -1,0 +1,62 @@
+/**
+ * Şəkil sağlamlıq monitoru (P1 image-loss nəzarəti).
+ * Son 5 elan şəklini HEAD/GET ilə yoxlayır: content-type image/* olmalıdır.
+ * SVG placeholder və ya 404 → BROKEN kimi hesabat edilir.
+ */
+const express = require('express');
+const router = express.Router();
+const Ad = require('../models/Ad');
+
+const IMAGE_CT_RE = /^image\/(?!svg)/i; // svg placeholder → broken
+
+const checkOne = async (url) => {
+    try {
+        // lokal /uploads faylları üçün HEAD yox — GET (Express static HEAD də dəstəkləyir, amma təhlükəsiz GET)
+        const res = await fetch(new URL(url, process.env.FRONTEND_URL || 'http://localhost:5000').href, { method: 'GET' });
+        const ct = res.headers.get('content-type') || '';
+        const buf = res.ok ? Buffer.from(await res.arrayBuffer()) : Buffer.alloc(0);
+        const isRealImage = res.ok && IMAGE_CT_RE.test(ct) && buf.length > 1000; // >1KB (placeholder SVG kiçikdir)
+        return { url, status: res.status, contentType: ct, bytes: buf.length, ok: isRealImage };
+    } catch (e) {
+        return { url, status: 0, contentType: '', bytes: 0, ok: false, error: e.message };
+    }
+};
+
+// @desc    Son elan şəkillərinin sağlamlıq yoxlaması
+// @route   GET /api/health/images
+// @access  Public (monitoring üçün — məlumat açıqlamır)
+router.get('/images', async (req, res) => {
+    try {
+        const sample = await Ad.aggregate([
+            { $match: { images: { $exists: true, $ne: [] }, status: { $ne: 'deleted' } } },
+            { $sample: { size: 5 } },
+            { $project: { images: 1 } }
+        ]);
+
+        const urls = [];
+        for (const ad of sample) {
+            for (const img of (ad.images || []).slice(0, 1)) {
+                if (img) urls.push(img);
+            }
+        }
+
+        const checks = [];
+        for (const url of urls.slice(0, 5)) {
+            checks.push(await checkOne(url));
+        }
+
+        const broken = checks.filter((c) => !c.ok).length;
+        res.json({
+            success: true,
+            checked: checks.length,
+            ok: checks.length - broken,
+            broken,
+            healthy: checks.length > 0 && broken === 0,
+            details: checks
+        });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+module.exports = router;

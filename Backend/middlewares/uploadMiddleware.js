@@ -4,14 +4,50 @@ const fs = require('fs');
 const os = require('os');
 const sharp = require('sharp'); // Sharp library for image optimization
 const crypto = require('crypto');
+const { v2: cloudinary } = require('cloudinary');
 const {
     KYC_ROOT,
     buildKycStorageKey,
     detectDocumentSignature,
+    detectImageSignatureFromBuffer,
     ensurePrivateDirs,
     safeJoinPrivate
 } = require('../utils/privateFileService');
 const logger = require('../utils/logger');
+
+// ── Cloudinary (persistent şəkil saxlama) — açarlar varsa AVTOMATIK aktivləşir ──
+// Yoxdursa köhnə disk rejimi işləyir (free mode, switchable).
+const CLOUDINARY_CONFIGURED = Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+    process.env.CLOUDINARY_API_KEY &&
+    process.env.CLOUDINARY_API_SECRET
+);
+if (CLOUDINARY_CONFIGURED) {
+    cloudinary.config({
+        cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+        api_key: process.env.CLOUDINARY_API_KEY,
+        api_secret: process.env.CLOUDINARY_API_SECRET,
+        secure: true
+    });
+    console.log('☁️ Cloudinary aktif — şəkillər persistent saxlanılacaq');
+} else {
+    console.log('⚠️ Cloudinary konfiqurasiyası yoxdur — şəkillər LOKAL DISK-də saxlanılır (Render restart-da İTİRİLİR!)');
+}
+
+// Cloudinary-yə buffer yüklə (upload_stream)
+const uploadBufferToCloudinary = (buffer, publicId) => new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+        {
+            public_id: publicId,
+            folder: 'mobilim/ads',
+            format: 'webp',
+            resource_type: 'image',
+            overwrite: false
+        },
+        (err, result) => (err ? reject(err) : resolve(result))
+    );
+    stream.end(buffer);
+});
 
 const MAX_UPLOAD_FILE_SIZE = Number(process.env.MAX_UPLOAD_FILE_SIZE || 5 * 1024 * 1024);
 const MAX_UPLOAD_FILES = Number(process.env.MAX_UPLOAD_FILES || 10);
@@ -31,14 +67,18 @@ if (!fs.existsSync(tempUploadDir)) {
 }
 ensurePrivateDirs();
 
-// Disk-backed temporary storage avoids keeping concurrent large uploads in RAM.
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, tempUploadDir),
-    filename: (req, file, cb) => {
-        const safeExt = path.extname(file.originalname).toLowerCase() || '.upload';
-        cb(null, `${file.fieldname}-${crypto.randomUUID()}${safeExt}`);
-    }
-});
+// ── Elan şəkilləri: Cloudinary varsa MEMORY storage (buffer → Cloudinary),
+//    yoxdursa disk (free mode). KYC sənədləri həmişə disk + private storage. ──
+const imageStorage = CLOUDINARY_CONFIGURED
+    ? multer.memoryStorage()
+    : multer.diskStorage({
+        destination: (req, file, cb) => cb(null, tempUploadDir),
+        filename: (req, file, cb) => {
+            const safeExt = path.extname(file.originalname).toLowerCase() || '.upload';
+            cb(null, `${file.fieldname}-${crypto.randomUUID()}${safeExt}`);
+        }
+    });
+const storage = imageStorage;
 
 // QEYD: HEIC/HEIF serverdə decode olunmur (sharp-ın quraşdırılmış libheif-i HEVC dekoderi ehtiva etmir).
 // HEIC brauzer daxilində heic2any ilə JPEG-ə çevrilir (elan-yerlesdir.js) → backend yalnız JPEG alır.
@@ -185,10 +225,10 @@ const processImage = async (req, res, next) => {
 
         // Reusable processing function
         const processFile = async (file) => {
-            const filename = `${file.fieldname}-${crypto.randomUUID()}.webp`;
-            const filepath = path.join(uploadDir, filename);
+            const baseId = `${file.fieldname}-${crypto.randomUUID()}`;
+            const filename = `${baseId}.webp`;
 
-            const image = sharp(file.path);
+            const image = file.buffer ? sharp(file.buffer) : sharp(file.path);
             const metadata = await image.metadata();
 
             let pipeline = image.resize(1200, null, { withoutEnlargement: true });
@@ -196,16 +236,28 @@ const processImage = async (req, res, next) => {
                 pipeline = pipeline.composite([{ input: svgWatermark, gravity: 'center' }]);
             }
 
-            await pipeline
-                .webp({ quality: 80 })
-                .toFile(filepath);
+            if (CLOUDINARY_CONFIGURED) {
+                // ── PERSISTENT: sharp → webp buffer → Cloudinary (Render restart-da itmir) ──
+                const webpBuffer = await pipeline.webp({ quality: 80 }).toBuffer();
+                const result = await uploadBufferToCloudinary(webpBuffer, baseId);
+                file.filename = `${result.public_id}.webp`;
+                file.cloudinaryUrl = result.secure_url;
+                file.path = result.secure_url; // downstream `/uploads/${filename}` istifadə ETMƏMƏLİDİR
+                file.mimetype = 'image/webp';
+            } else {
+                // ── FREE MODE: lokal disk (Render restart-da İTİRİLİR — Cloudinary açarlarını əlavə edin) ──
+                const filepath = path.join(uploadDir, filename);
+                await pipeline
+                    .webp({ quality: 80 })
+                    .toFile(filepath);
 
-            await fs.promises.unlink(file.path).catch(() => {});
+                if (file.path) await fs.promises.unlink(file.path).catch(() => {});
 
-            // Mutate the original file object so downstream routes work normally
-            file.filename = filename;
-            file.path = filepath;
-            file.mimetype = 'image/webp';
+                // Mutate the original file object so downstream routes work normally
+                file.filename = filename;
+                file.path = filepath;
+                file.mimetype = 'image/webp';
+            }
         };
 
         if (req.file) {

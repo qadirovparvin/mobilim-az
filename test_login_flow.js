@@ -4,6 +4,12 @@ const crypto = require('crypto');
 const path = require('path');
 
 (async () => {
+  const TEST_EMAIL = process.env.TEST_LOGIN_EMAIL;
+  const TEST_PASSWORD = process.env.TEST_LOGIN_PASSWORD;
+  if (!TEST_EMAIL || !TEST_PASSWORD) {
+    console.error('TEST_LOGIN_EMAIL və TEST_LOGIN_PASSWORD mühit dəyişənləri tələb olunur.');
+    process.exit(1);
+  }
   console.log('[*] Connecting to MongoDB...');
   await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/mobilaz_db');
   
@@ -38,8 +44,8 @@ const path = require('path');
   await page.goto(filePath);
 
   console.log('[*] Filling credentials...');
-  await page.fill('#loginEmail', 'Mobil@gmail.com');
-  await page.fill('#loginPassword', 'Mobil.az!1921021418');
+  await page.fill('#loginEmail', TEST_EMAIL);
+  await page.fill('#loginPassword', TEST_PASSWORD);
   await page.click('#loginBtn');
 
   console.log('[*] Waiting for backend to create OTP...');
@@ -48,7 +54,7 @@ const path = require('path');
   console.log('[*] Changing OTP hash in DB to 123456...');
   const Otp = require('./Backend/models/Otp');
   const codeHash = crypto.createHash('sha256').update('123456').digest('hex');
-  await Otp.updateOne({ identifier: 'mobil@gmail.com' }, { codeHash });
+  await Otp.updateOne({ identifier: TEST_EMAIL.toLowerCase() }, { codeHash });
 
   console.log('[*] Filling OTP...');
   await page.fill('#twoFactorCode', '123456');

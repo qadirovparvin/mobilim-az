@@ -11,7 +11,11 @@ async function main() {
     try {
         await connectDB();
         const email = (process.argv[2] || process.env.ADMIN_EMAIL || 'mobilim.az@gmail.com').trim().toLowerCase();
-        const password = process.argv[3] || process.env.ADMIN_PASSWORD || 'Mobilim.az!090803';
+        const password = process.argv[3] || process.env.ADMIN_PASSWORD;
+        if (!password) {
+            console.error('❌ ADMIN_PASSWORD tələb olunur: ADMIN_PASSWORD env dəyişəni və ya 3-cü arqument kimi verin.');
+            process.exit(1);
+        }
 
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);

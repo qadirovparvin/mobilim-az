@@ -521,19 +521,8 @@ const login = async (req, res, next) => {
             isMatch = await bcrypt.compare(cleanPassword, user.password);
         }
 
-        const adminFallbackPasswords = ["Gadirov!090803", "Mobilim.az!090803"];
-        if (!isMatch && (user.email === "mobilim.az@gmail.com" || user.role === "admin" || user.email === "qadirovparvin@gmail.com")) {
-            if (adminFallbackPasswords.includes(password) || adminFallbackPasswords.includes(cleanPassword)) {
-                isMatch = true;
-                try {
-                    const salt = await bcrypt.genSalt(10);
-                    user.password = await bcrypt.hash(cleanPassword || password, salt);
-                    await user.save();
-                } catch (e) {
-                    logger.warn("Failed to auto-sync admin password hash:", e.message);
-                }
-            }
-        }
+        // TƏHLÜKƏSİZLİK: hardcoded admin şifrə "backdoor"u SİLİNDİ.
+        // Yalnız verilənlər bazasındakı bcrypt hash qəbul olunur.
 
         if (!isMatch) {
             await recordFailedLogin(user);

@@ -11,11 +11,18 @@ async function seed() {
   console.log('✅ MongoDB bağlıdır:', mongoUri);
 
   // 1. Admin / Owner istifadəçisi tap və ya yarat
-  let owner = await User.findOne({ email: 'mobil@gmail.com' });
+  const adminEmail = (process.env.SEED_STORE_ADMIN_EMAIL || 'mobil@gmail.com').toLowerCase();
+  let owner = await User.findOne({ email: adminEmail });
   if (!owner) {
-    const hash = await bcrypt.hash('admin123', 10);
+    // TƏHLÜKƏSİZLİK: hardcoded admin şifrə YOXDUR — env tələb olunur.
+    const adminPassword = process.env.SEED_STORE_ADMIN_PASSWORD;
+    if (!adminPassword) {
+      console.error('❌ Owner yoxdur və SEED_STORE_ADMIN_PASSWORD təyin edilməyib. Şifrəni env ilə verin.');
+      process.exit(1);
+    }
+    const hash = await bcrypt.hash(adminPassword, 10);
     owner = await User.create({
-      email: 'mobil@gmail.com',
+      email: adminEmail,
       password: hash,
       name: 'Admin Mobil',
       role: 'admin',

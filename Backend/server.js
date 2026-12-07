@@ -126,15 +126,15 @@ try {
 }
 
 // ── Connect to Database & Auto-Seed Admin ────────────────
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'mobilim.az@gmail.com';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Gadirov!090803';
-
-if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
-    logger.error('❌ CRITICAL ERROR: ADMIN_EMAIL and ADMIN_PASSWORD environment variables are not defined.');
-    process.exit(1);
-}
+// TƏHLÜKƏSİZLİK: hardcoded şifrə YOXDUR. Yalnız env-də açıq şəkildə verilərsə seed olunur.
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 async function seedAdmin() {
+    if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+        logger.warn('⚠️ ADMIN_EMAIL və/və ya ADMIN_PASSWORD təyin edilməyib — avtomatik admin seed atlanır (hardcoded şifrə istifadə olunmur).');
+        return;
+    }
     try {
         const adminsToEnsure = [
             {

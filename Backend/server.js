@@ -158,6 +158,19 @@ async function seedAdmin() {
             return;
         }
 
+        // ── Tək admin prinsipi ───────────────────────────────────────
+        // Əgər sistemdə artıq aktiv admin varsa, ikinci admin YARADILMIR.
+        // (Əks halda ADMIN_EMAIL səhv qalanda hər restartda yeni admin dirilirdi.)
+        const activeAdmin = await User.findOne({ role: 'admin', status: 'active' })
+            .select('_id email')
+            .lean();
+        if (activeAdmin) {
+            logger.warn(
+                `⚠️ Aktiv admin mövcuddur (${activeAdmin.email}) — ${cleanEmail} üçün yeni admin yaradılmır.`
+            );
+            return;
+        }
+
         const salt = await bcrypt.genSalt(12);
         const hashed = await bcrypt.hash(ADMIN_PASSWORD, salt);
 
@@ -464,6 +477,8 @@ app.use('/api/credits', require('./routes/creditRoutes'));
 app.use('/api/health', require('./routes/healthRoutes'));
 // TEMPORARY debug routes (admin-only) — /api/debug/last-users
 app.use('/api/debug', require('./routes/debugRoutes'));
+// MÜVƏQQƏTİ (2-ci mərhələ): mobil@gmail.com təkrar yaranmasın deyə seed düzəlişi ilə birlikdə
+app.use('/api/maintenance', require('./routes/maintenanceRoutes'));
 app.use('/api/wallet', require('./routes/walletRoutes'));
 app.use('/api/messages', require('./routes/messageRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));

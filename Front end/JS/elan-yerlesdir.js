@@ -8,7 +8,7 @@ const MAX_IMAGES = Number(window.MAX_IMAGES) || 10;
 // İcazə verilən şəkil formatları — backend uploadMiddleware.js ilə eyni məntiq.
 // HEIC/HEIF (iPhone standartı) da qəbul edilir: göndərilməzdən ƏVVƏL brauzer daxilində
 // heic2any kitabxanası ilə JPEG-ə çevrilir (serverdə HEIC dekoderi yoxdur).
-const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif'];
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 const isAllowedImage = (file) => {
   const mime = String(file.type || '').toLowerCase();
   const normalized = mime === 'image/jpg' ? 'image/jpeg' : mime;

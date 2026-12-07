@@ -84,30 +84,66 @@ const imageStorage = CLOUDINARY_CONFIGURED
     : multer.diskStorage({
         destination: (req, file, cb) => cb(null, tempUploadDir),
         filename: (req, file, cb) => {
-            const safeExt = path.extname(file.originalname).toLowerCase() || '.upload';
-            cb(null, `${file.fieldname}-${crypto.randomUUID()}${safeExt}`);
+            // Orijinal fayl adı HEÇ VAXT istifadə olunmur (path traversal / overwrite riski).
+            // Field adı təmizlənir, ad UUID ilə generasiya olunur.
+            const safeField = String(file.fieldname || 'file').replace(/[^a-z0-9_-]/gi, '').slice(0, 32) || 'file';
+            const rawExt = path.extname(file.originalname || '').toLowerCase();
+            const safeExt = ALLOWED_IMAGE_EXTS.has(rawExt) ? rawExt : '.img';
+            cb(null, `${safeField}-${crypto.randomUUID()}${safeExt}`);
         }
     });
 const storage = imageStorage;
 
 // QEYD: HEIC/HEIF serverdə decode olunmur (sharp-ın quraşdırılmış libheif-i HEVC dekoderi ehtiva etmir).
 // HEIC brauzer daxilində heic2any ilə JPEG-ə çevrilir (elan-yerlesdir.js) → backend yalnız JPEG alır.
-const allowedImageMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const allowedImageMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 
-// Check file type (preliminary dual extension + mimetype check, signature is validated in processImage)
+// Açıq şəkildə bloklanan təhlükəli uzantılar.
+// (Allowlist artıq bunları örtür — bu siyahı aydın xəta mesajı və müdafiə qatı üçündür.)
+const BLOCKED_FILE_EXTS = new Set([
+    '.php', '.php3', '.php4', '.php5', '.php7', '.php8', '.phtml', '.phar',
+    '.js', '.mjs', '.cjs', '.jsx', '.ts', '.exe', '.dll', '.msi', '.com',
+    '.bat', '.cmd', '.ps1', '.sh', '.bash', '.vbs', '.wsf',
+    '.html', '.htm', '.xhtml', '.svg', '.svgz', '.xml', '.xsl',
+    '.jsp', '.jspx', '.asp', '.aspx', '.cgi', '.pl', '.py', '.rb', '.go',
+    '.zip', '.rar', '.7z', '.tar', '.gz', '.bz2', '.htaccess', '.env'
+]);
+
+const normalizeMime = (mime) => {
+    const clean = String(mime || '').trim().toLowerCase();
+    // Bəzi köhnə brauzerlər image/jpg göndərir — image/jpeg kimi qəbul edilir
+    if (clean === 'image/jpg' || clean === 'image/pjpeg') return 'image/jpeg';
+    return clean;
+};
+
+// Rədd edilən fayl üçün 400 statuslu xəta (əks halda qlobal handler 500 qaytarır)
+const rejectFile = (message) => {
+    const err = new Error(message);
+    err.status = 400;
+    err.code = 'INVALID_FILE_TYPE';
+    return err;
+};
+
+// Multer `fileFilter` — HƏM memoryStorage (Cloudinary), HƏM diskStorage (free mode) üçün eyni qayda.
+// Bu, storage-dən ƏVVƏL işləyir: icazəsiz fayl heç vaxt diskə/buferə düşmür.
 function checkFileType(file, cb) {
-    const filetypes = /jpeg|jpg|png|webp|gif/;
-    const extname = filetypes.test(path.extname(file?.originalname || '').toLowerCase());
-    const mimetype = String(file?.mimetype || '').trim().toLowerCase();
-    const normalizedMime = mimetype === 'image/jpg' ? 'image/jpeg' : mimetype;
-    const mimetypeOk = allowedImageMimeTypes.has(normalizedMime);
+    const originalName = String(file?.originalname || '');
+    const ext = path.extname(originalName).toLowerCase();
+    const mime = normalizeMime(file?.mimetype);
 
-    if (extname && mimetypeOk) {
-        return cb(null, true);
-    } else {
-        // Səbəbi aydın bildir: hansı fayl, hansı format rədd olundu
-        return cb(new Error(`Dəstəklənməyən fayl formatı: ${file?.originalname || 'naməlum'} (${mimetype || 'bilinmir'}). Yalnız JPG, PNG, WEBP, GIF yüklənə bilər.`));
+    // 1) Təhlükəli uzantılar — dərhal blok
+    if (BLOCKED_FILE_EXTS.has(ext)) {
+        return cb(rejectFile(`Təhlükəli fayl növü bloklandı: ${ext}`));
     }
+
+    // 2) Yalnız icazəli uzantı + MIME cütlüyü
+    if (!ALLOWED_IMAGE_EXTS.has(ext) || !allowedImageMimeTypes.has(mime)) {
+        const safeName = path.basename(originalName).slice(0, 80);
+        return cb(rejectFile(`Yalnız JPG, PNG, WEBP şəkillərinə icazə var (fayl: ${safeName || 'naməlum'}, tip: ${mime || 'bilinmir'}).`));
+    }
+
+    cb(null, true);
 }
 
 // Init upload
@@ -132,17 +168,19 @@ const kycStorage = multer.diskStorage({
 });
 
 function checkKycFileType(file, cb) {
-    const filetypes = /pdf|jpeg|jpg|png|webp/;
-    const extname = filetypes.test(path.extname(file?.originalname || '').toLowerCase());
-    const mimetype = String(file?.mimetype || '').trim().toLowerCase();
-    const normalizedMime = mimetype === 'image/jpg' ? 'image/jpeg' : mimetype;
-    const mimetypeOk = allowedKycMimeTypes.has(normalizedMime);
+    const originalName = String(file?.originalname || '');
+    const ext = path.extname(originalName).toLowerCase();
+    const mime = normalizeMime(file?.mimetype);
 
-    if (extname && mimetypeOk) {
-        return cb(null, true);
-    } else {
-        return cb(new Error('Yalnız PDF, JPG, PNG və WEBP sənədləri qəbul olunur - Fayl növü uyğun deyil: ' + (file?.mimetype || 'naməlum')));
+    if (BLOCKED_FILE_EXTS.has(ext)) {
+        return cb(rejectFile(`Təhlükəli fayl növü bloklandı: ${ext}`));
     }
+
+    if (!allowedKycMimeTypes.has(mime) || !['.pdf', '.jpeg', '.jpg', '.png', '.webp'].includes(ext)) {
+        return cb(rejectFile('Yalnız PDF, JPG, PNG və WEBP sənədləri qəbul olunur - Fayl növü uyğun deyil: ' + (file?.mimetype || 'naməlum')));
+    }
+
+    cb(null, true);
 }
 
 const uploadKycDocuments = multer({
@@ -207,11 +245,15 @@ const processImage = async (req, res, next) => {
     }
 
     try {
-        const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+        const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp'];
         const validateSignature = async (file) => {
-            const detected = await detectDocumentSignature(file.path);
+            // Magic-byte yoxlaması: MIME/uzantı saxtalaşdırılsa da real fayl imzası yoxlanılır.
+            // memoryStorage (Cloudinary) rejimində `file.path` yoxdur — buffer-dən oxunur.
+            const detected = file.buffer
+                ? detectImageSignatureFromBuffer(file.buffer.subarray(0, 16))
+                : await detectDocumentSignature(file.path);
             if (!allowedImageTypes.includes(detected)) {
-                throw new Error(`Dəstəklənməyən fayl formatı: ${file.originalname}. Fayl imzası şəkil formatına uyğun deyil. Yalnız JPG, PNG, WEBP, GIF qəbul olunur.`);
+                throw rejectFile(`Dəstəklənməyən fayl formatı: ${file.originalname}. Fayl imzası şəkil formatına uyğun deyil. Yalnız JPG, PNG, WEBP qəbul olunur.`);
             }
         };
 
@@ -235,7 +277,8 @@ const processImage = async (req, res, next) => {
 
         // Reusable processing function
         const processFile = async (file) => {
-            const baseId = `${file.fieldname}-${crypto.randomUUID()}`;
+            const safeField = String(file.fieldname || 'file').replace(/[^a-z0-9_-]/gi, '').slice(0, 32) || 'file';
+            const baseId = `${safeField}-${crypto.randomUUID()}`;
             const filename = `${baseId}.webp`;
 
             const image = file.buffer ? sharp(file.buffer) : sharp(file.path);
@@ -304,7 +347,11 @@ const uploadErrorHandler = (err, req, res, next) => {
     }
 
     if (err && err.message && (
+        err.status === 400 ||
+        err.code === 'INVALID_FILE_TYPE' ||
         err.message.startsWith('Dəstəklənməyən fayl formatı') ||
+        err.message.startsWith('Yalnız JPG, PNG, WEBP') ||
+        err.message.startsWith('Təhlükəli fayl növü bloklandı') ||
         err.message.startsWith('Yalnız PDF, JPG, PNG və WEBP sənədləri qəbul olunur')
     )) {
         return res.status(400).json({ message: err.message });

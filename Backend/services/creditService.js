@@ -9,6 +9,8 @@
  */
 const crypto = require('crypto');
 const User = require('../models/User');
+const CreditHistory = require('../models/CreditHistory');
+const logger = require('../utils/logger');
 const { RENEWAL_CARRYOVER_PERCENT, RENEWAL_CARRYOVER_MAX, EXPIRY_TRANSFER_PERCENT, EXPIRY_TRANSFER_MAX, PACKAGE_CREDITS } = require('../config/creditServices');
 const { acquireJobLock, releaseJobLock } = require('../utils/jobLock');
 
@@ -25,7 +27,30 @@ const getCreditSummary = (user) => {
 };
 
 // ── Xərcləmə: əvvəl subscription, sonra permanent (atomik) ───────────────
-const consumeCredits = async (userId, cost, description = '') => {
+// ── Kredit hərəkəti audit logu — əsas axını HEÇ VAXT pozmur ────────────
+const logCreditChange = async (entry) => {
+    try {
+        await CreditHistory.create({
+            user: entry.userId,
+            type: entry.type,
+            amount: entry.amount,
+            cost: entry.cost || 0,
+            subscriptionDelta: entry.subscriptionDelta || 0,
+            permanentDelta: entry.permanentDelta || 0,
+            before: entry.before || { subscriptionCredits: 0, permanentCredits: 0 },
+            after: entry.after || { subscriptionCredits: 0, permanentCredits: 0 },
+            ad: entry.ad || null,
+            serviceKey: entry.serviceKey || null,
+            description: String(entry.description || '').slice(0, 300),
+            source: String(entry.source || '').slice(0, 60)
+        });
+    } catch (err) {
+        // Audit log uğursuzluğu biznes əməliyyatını ləğv ETMİR
+        logger.warn('[creditService] CreditHistory yazıla bilmədi:', err.message);
+    }
+};
+
+const consumeCredits = async (userId, cost, description = '', meta = {}) => {
     const amount = Math.max(1, Math.round(Number(cost) || 0));
     const user = await User.findById(userId).select('subscriptionCredits permanentCredits');
     if (!user) return null;
@@ -40,6 +65,20 @@ const consumeCredits = async (userId, cost, description = '') => {
             { new: true }
         ).select('subscriptionCredits permanentCredits');
         if (updated) {
+            await logCreditChange({
+                userId,
+                type: 'deduction',
+                amount: -amount,
+                cost: amount,
+                subscriptionDelta: -amount,
+                permanentDelta: 0,
+                before: { subscriptionCredits: sub, permanentCredits: perm },
+                after: { subscriptionCredits: updated.subscriptionCredits, permanentCredits: updated.permanentCredits },
+                ad: meta.ad || null,
+                serviceKey: meta.serviceKey || null,
+                description,
+                source: 'consumeCredits'
+            });
             return { used: { subscription: amount, permanent: 0 }, user: updated };
         }
     }
@@ -58,6 +97,23 @@ const consumeCredits = async (userId, cost, description = '') => {
         },
         { new: true }
     ).select('subscriptionCredits permanentCredits');
+
+    if (updated) {
+        await logCreditChange({
+            userId,
+            type: 'deduction',
+            amount: -amount,
+            cost: amount,
+            subscriptionDelta: -sub,
+            permanentDelta: -fromPermanent,
+            before: { subscriptionCredits: sub, permanentCredits: perm },
+            after: { subscriptionCredits: updated.subscriptionCredits, permanentCredits: updated.permanentCredits },
+            ad: meta.ad || null,
+            serviceKey: meta.serviceKey || null,
+            description,
+            source: 'consumeCredits'
+        });
+    }
 
     return updated
         ? { used: { subscription: sub, permanent: fromPermanent }, user: updated }
@@ -85,20 +141,96 @@ const planPackageCredits = (user, packageCode, creditsToAward, expiresAt) => {
     return { subscriptionCredits, carryover, miniBonus, permanentCredits, expiresAt: expiresAt || null };
 };
 
-const applyPackageCredits = async (user, { packageCode, creditsToAward, expiresAt }) => {
-    const plan = planPackageCredits(user, packageCode, creditsToAward, expiresAt);
-    await User.updateOne(
-        { _id: user._id },
-        {
-            $set: {
-                subscriptionCredits: plan.subscriptionCredits,
-                subscriptionCreditsExpireAt: plan.expiresAt,
-                permanentCredits: plan.permanentCredits,
-                miniBonusGranted: user.miniBonusGranted || plan.miniBonus > 0
+// Paket kreditlərinin TƏK ATOMİK əməliyyatla tətbiqi (MongoDB pipeline update).
+// Carryover və Mini bonusu birbaşa DB-dəki cari dəyərdən hesablanır —
+// paralel sorğularda lost-update / iki dəfə bonus riski yoxdur.
+const applyPackageCredits = async (userId, { packageCode, creditsToAward, expiresAt, session } = {}) => {
+    const now = new Date();
+    const award = Number(creditsToAward || PACKAGE_CREDITS[packageCode] || 0);
+    const isMini = packageCode === 'MINI';
+
+    const pipeline = [
+        { $set: {
+            __sub: { $ifNull: ['$subscriptionCredits', 0] },
+            __perm: { $ifNull: ['$permanentCredits', 0] },
+            __active: { $ifNull: ['$activePackage', 'none'] },
+            __pkgExp: { $ifNull: ['$packageExpiresAt', null] },
+            __mini: { $ifNull: ['$miniBonusGranted', false] }
+        } },
+        { $set: {
+            // Yeniləmə carryover: aktiv paket + istifadə olunmamış sub kredit
+            __carryover: {
+                $cond: [
+                    { $and: [
+                        { $gt: ['$__sub', 0] },
+                        { $ne: ['$__active', 'none'] },
+                        { $gt: ['$__pkgExp', now] }
+                    ] },
+                    { $min: [{ $floor: { $multiply: ['$__sub', RENEWAL_CARRYOVER_PERCENT] } }, RENEWAL_CARRYOVER_MAX] },
+                    0
+                ]
+            },
+            // İlk Mini bonusu: yalnız 1 dəfə (miniBonusGranted bayrağı ilə)
+            __miniEligible: {
+                $cond: [{ $and: [isMini, { $ne: ['$__mini', true] }] }, 1, 0]
             }
-        }
-    );
-    return plan;
+        } },
+        { $set: {
+            subscriptionCredits: { $add: [award, '$__carryover'] },
+            subscriptionCreditsExpireAt: expiresAt || null,
+            permanentCredits: { $add: ['$__perm', '$__miniEligible'] },
+            miniBonusGranted: { $cond: [{ $eq: ['$__miniEligible', 1] }, true, '$__mini'] },
+            __sub: '$$REMOVE',
+            __perm: '$$REMOVE',
+            __active: '$$REMOVE',
+            __pkgExp: '$$REMOVE',
+            __mini: '$$REMOVE',
+            __carryover: '$$REMOVE',
+            __miniEligible: '$$REMOVE'
+        } }
+    ];
+
+    const opts = {
+        new: true,
+        updatePipeline: true, // mongoose 9: pipeline update üçün tələb olunur
+        projection: 'subscriptionCredits permanentCredits subscriptionCreditsExpireAt miniBonusGranted activePackage packageExpiresAt'
+    };
+    if (session) opts.session = session;
+
+    // Log/plan üçün "əvvəlki" vəziyyət (yalnız hesabat məqsədlidir —
+    // balansın düzgünlüyü atomic pipeline ilə təmin olunur)
+    const prior = await User.findById(userId)
+        .select('subscriptionCredits permanentCredits miniBonusGranted')
+        .lean();
+
+    const updated = await User.findOneAndUpdate({ _id: userId }, pipeline, opts);
+    if (!updated) return null;
+
+    const miniDelta = (isMini && !(prior && prior.miniBonusGranted)) ? 1 : 0;
+    const carryoverGranted = Math.max(0, Number(updated.subscriptionCredits || 0) - award);
+    const subBefore = Math.max(0, Number(prior ? prior.subscriptionCredits : 0));
+    const permBefore = Math.max(0, Number(prior ? prior.permanentCredits : 0));
+
+    await logCreditChange({
+        userId,
+        type: 'addition',
+        amount: award + carryoverGranted + miniDelta,
+        cost: 0,
+        subscriptionDelta: award + carryoverGranted,
+        permanentDelta: miniDelta,
+        before: { subscriptionCredits: subBefore, permanentCredits: permBefore },
+        after: { subscriptionCredits: updated.subscriptionCredits, permanentCredits: updated.permanentCredits },
+        description: `${packageCode} paket kreditləri (+${carryoverGranted} carryover)`,
+        source: 'package_purchase'
+    });
+
+    return {
+        subscriptionCredits: updated.subscriptionCredits,
+        permanentCredits: updated.permanentCredits,
+        carryover: carryoverGranted,
+        miniBonus: miniDelta,
+        expiresAt: expiresAt || null
+    };
 };
 
 // ── Müddəti bitən abunəlik kreditləri: 30% (maks 5) YANMIR → daimi balansa keçir ──
@@ -114,17 +246,56 @@ const burnExpiredSubscriptionCredits = async () => {
     let transferred = 0;
     let count = 0;
     for (const u of users) {
-        const sub = Number(u.subscriptionCredits || 0);
-        const transfer = Math.min(Math.floor(sub * EXPIRY_TRANSFER_PERCENT), EXPIRY_TRANSFER_MAX);
-        const res = await User.updateOne(
-            { _id: u._id },
+        // ATOMİK: transfer məbləği DB-dəki CARİ sub dəyərindən hesablanır (pipeline),
+        // paralel consumeCredits ilə lost-update riski yoxdur. Şərt yenidən yoxlanılır.
+        const pipeline = [
+            { $set: {
+                __sub: { $ifNull: ['$subscriptionCredits', 0] },
+                __perm: { $ifNull: ['$permanentCredits', 0] }
+            } },
+            { $set: {
+                __transfer: {
+                    $min: [
+                        { $floor: { $multiply: ['$__sub', EXPIRY_TRANSFER_PERCENT] } },
+                        EXPIRY_TRANSFER_MAX
+                    ]
+                }
+            } },
+            { $set: {
+                permanentCredits: { $add: ['$__perm', '$__transfer'] },
+                subscriptionCredits: 0,
+                subscriptionCreditsExpireAt: null,
+                __sub: '$$REMOVE',
+                __perm: '$$REMOVE',
+                __transfer: '$$REMOVE'
+            } }
+        ];
+
+        const updated = await User.findOneAndUpdate(
             {
-                $inc: { permanentCredits: transfer },
-                $set: { subscriptionCredits: 0, subscriptionCreditsExpireAt: null }
-            }
+                _id: u._id,
+                subscriptionCreditsExpireAt: { $ne: null, $lte: now },
+                subscriptionCredits: { $gt: 0 }
+            },
+            pipeline,
+            { new: true, updatePipeline: true, projection: 'subscriptionCredits permanentCredits' }
         );
-        if (res.modifiedCount || res.matchedCount) {
-            transferred += transfer;
+
+        if (updated) {
+            const before = { subscriptionCredits: u.subscriptionCredits || 0, permanentCredits: u.permanentCredits || 0 };
+            await logCreditChange({
+                userId: u._id,
+                type: 'rollover',
+                amount: updated.permanentCredits - before.permanentCredits,
+                cost: 0,
+                subscriptionDelta: -(before.subscriptionCredits - (updated.subscriptionCredits || 0)),
+                permanentDelta: updated.permanentCredits - before.permanentCredits,
+                before,
+                after: { subscriptionCredits: updated.subscriptionCredits || 0, permanentCredits: updated.permanentCredits || 0 },
+                description: 'Müddəti bitən abunəlik kreditinin bir hissəsi daimi balansa keçirildi',
+                source: 'expiry_transfer'
+            });
+            transferred += updated.permanentCredits - before.permanentCredits;
             count += 1;
         }
     }
@@ -171,5 +342,6 @@ module.exports = {
     applyPackageCredits,
     burnExpiredSubscriptionCredits,
     migrateLegacyAdCredits,
-    nextSmartBoostTime
+    nextSmartBoostTime,
+    logCreditChange
 };

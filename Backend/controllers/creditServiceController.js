@@ -65,8 +65,8 @@ const activateService = async (req, res, next) => {
             });
         }
 
-        // Balans yoxla + kredit xərci (subscription əvvəl, sonra permanent)
-        const spend = await creditService.consumeCredits(req.user._id, service.credits, `${service.label} — ${ad.brand || ''} ${ad.modelName || ''}`);
+        // Balans yoxla + kredit xərci (subscription əvvəl, sonra permanent) — ATOMİK
+        const spend = await creditService.consumeCredits(req.user._id, service.credits, `${service.label} — ${ad.brand || ''} ${ad.modelName || ''}`, { ad: ad._id, serviceKey });
         if (!spend) {
             return res.status(400).json({
                 success: false,

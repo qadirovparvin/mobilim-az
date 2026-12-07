@@ -47,6 +47,8 @@ const userSchema = new mongoose.Schema({
     permanentCredits: { type: Number, default: 0, min: 0 },
     // İlk Mini alımında 1 Flash Boost hədiyyəsi verilibmi?
     miniBonusGranted: { type: Boolean, default: false },
+    // Sınaq (trial) paketi istifadə edilibmi? (gələcək trial funksiyası üçün təhlükəsizlik bayrağı)
+    trialUsed: { type: Boolean, default: false },
 
     // ── Referral System ───────────────────────────────────
     referralCode: { type: String, unique: true, sparse: true },

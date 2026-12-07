@@ -575,7 +575,8 @@ const createAd = async (req, res, next) => {
         });
 
         if (currentActiveCount >= maxActiveAds) {
-            return res.status(400).json({
+            return res.status(403).json({
+                error: `Limit doldu (${maxActiveAds} aktiv elan). Daha çox elan üçün paketinizi yüksəldin.`,
                 message: `Mövcud paketiniz üzrə eyni anda maksimum ${maxActiveAds} aktiv elan yerləşdirə bilərsiniz. Daha çox elan üçün paketinizi yüksəldin.`
             });
         }
@@ -1452,7 +1453,8 @@ const activateAd = async (req, res, next) => {
         });
 
         if (currentActiveCount >= maxActiveAds) {
-            return res.status(400).json({
+            return res.status(403).json({
+                error: `Limit doldu (${maxActiveAds} aktiv elan). Daha çox elan üçün paketinizi yüksəldin.`,
                 message: `Mövcud paketiniz üzrə eyni anda maksimum ${maxActiveAds} aktiv elan yerləşdirə bilərsiniz. Daha çox elan üçün paketinizi yüksəldin.`
             });
         }

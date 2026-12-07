@@ -34,6 +34,7 @@ const {
 const PAYMENT_SESSION_TTL_MS = Number(process.env.PAYMENT_SESSION_TTL_MS || 15 * 60 * 1000);
 const SUPPORTED_CURRENCY = 'AZN';
 const creditService = require('../services/creditService');
+const { RENEWAL_CARRYOVER_PERCENT, RENEWAL_CARRYOVER_MAX } = require('../config/creditServices');
 const TRANSACTION_TYPES = ['deposit', 'withdrawal', 'ad_boost', 'package_purchase', 'referral_credit', 'referral_spend', 'refund'];
 
 const httpError = (status, payload) => {
@@ -409,8 +410,9 @@ const completePackagePayment = async ({ payment, useWalletBalance, session, allo
         return { user, tx, idempotent: true };
     }
 
+    // Kredit planı üçün tam snapshot lazımdır (carryover + mini bonus düzgün hesablansın)
     const currentUserQuery = User.findById(payment.user)
-        .select('walletBalance packageExpiresAt');
+        .select('walletBalance packageExpiresAt activePackage subscriptionCredits permanentCredits miniBonusGranted');
     if (session) currentUserQuery.session(session);
     const currentUser = await currentUserQuery;
     if (!currentUser) {
@@ -435,31 +437,65 @@ const completePackagePayment = async ({ payment, useWalletBalance, session, allo
         'PRO': 70
     };
     const creditsToAward = packageCreditsMap[payment.priceSnapshot.packageCode] || 0;
+    const packageCode = payment.priceSnapshot.packageCode;
 
-    // ── Yeni kredit iqtisadiyyatı: subscription (yeniləmə carryover) + permanent (Mini bonusu) ──
-    const creditPlan = creditService.planPackageCredits(currentUser, payment.priceSnapshot.packageCode, creditsToAward, expiresAt);
+    // Bildiriş mətni üçün plan (authoritative yazı AŞAĞIDA atomik pipeline ilədir)
+    const creditPlan = creditService.planPackageCredits(currentUser, packageCode, creditsToAward, expiresAt);
 
-    const update = {
-        $set: {
-            activePackage: payment.priceSnapshot.packageCode,
+    // ── TƏK ATOMİK ƏMƏLİYYAT: balans debit + paket + kreditlər (pipeline update) ──
+    // Carryover / Mini bonusu DB-dəki cari dəyərdən hesablanır → lost-update / kredit silinməsi yoxdur.
+    const nowDate = new Date();
+    const pipeline = [
+        { $set: {
+            __wallet: { $ifNull: ['$walletBalance', 0] },
+            __sub: { $ifNull: ['$subscriptionCredits', 0] },
+            __perm: { $ifNull: ['$permanentCredits', 0] },
+            __active: { $ifNull: ['$activePackage', 'none'] },
+            __pkgExp: { $ifNull: ['$packageExpiresAt', null] },
+            __mini: { $ifNull: ['$miniBonusGranted', false] }
+        } },
+        { $set: {
+            __carryover: {
+                $cond: [
+                    { $and: [
+                        { $gt: ['$__sub', 0] },
+                        { $ne: ['$__active', 'none'] },
+                        { $gt: ['$__pkgExp', nowDate] }
+                    ] },
+                    { $min: [{ $floor: { $multiply: ['$__sub', RENEWAL_CARRYOVER_PERCENT] } }, RENEWAL_CARRYOVER_MAX] },
+                    0
+                ]
+            },
+            __miniEligible: {
+                $cond: [{ $and: [packageCode === 'MINI', { $ne: ['$__mini', true] }] }, 1, 0]
+            }
+        } },
+        { $set: {
+            activePackage: packageCode,
             packageExpiresAt: expiresAt,
-            subscriptionCredits: creditPlan.subscriptionCredits,
-            subscriptionCreditsExpireAt: creditPlan.expiresAt,
-            permanentCredits: creditPlan.permanentCredits,
-            miniBonusGranted: currentUser.miniBonusGranted || creditPlan.miniBonus > 0
-        }
-    };
-    if (useWalletBalance) {
-        update.$inc = { walletBalance: -amount };
-    }
+            subscriptionCredits: { $add: [creditsToAward, '$__carryover'] },
+            subscriptionCreditsExpireAt: expiresAt,
+            permanentCredits: { $add: ['$__perm', '$__miniEligible'] },
+            miniBonusGranted: { $cond: [{ $eq: ['$__miniEligible', 1] }, true, '$__mini'] },
+            walletBalance: useWalletBalance ? { $subtract: ['$__wallet', amount] } : '$__wallet',
+            __wallet: '$$REMOVE',
+            __sub: '$$REMOVE',
+            __perm: '$$REMOVE',
+            __active: '$$REMOVE',
+            __pkgExp: '$$REMOVE',
+            __mini: '$$REMOVE',
+            __carryover: '$$REMOVE',
+            __miniEligible: '$$REMOVE'
+        } }
+    ];
 
     const userQuery = User.findOneAndUpdate(
         useWalletBalance
             ? { _id: payment.user, walletBalance: { $gte: amount } }
             : { _id: payment.user },
-        update,
-        { new: true }
-    ).select('walletBalance activePackage packageExpiresAt adCredits');
+        pipeline,
+        { new: true, updatePipeline: true, projection: 'walletBalance activePackage packageExpiresAt subscriptionCredits permanentCredits subscriptionCreditsExpireAt miniBonusGranted adCredits' }
+    );
     if (session) userQuery.session(session);
     const user = await userQuery;
 
@@ -470,6 +506,20 @@ const completePackagePayment = async ({ payment, useWalletBalance, session, allo
             current: Number(currentUser.walletBalance || 0)
         });
     }
+
+    // ── CreditHistory: paket kreditlərinin əlavə olunması ──
+    await creditService.logCreditChange({
+        userId: user._id,
+        type: 'addition',
+        amount: (user.subscriptionCredits || 0) - (Number(currentUser.subscriptionCredits) || 0) + ((user.permanentCredits || 0) - (Number(currentUser.permanentCredits) || 0)),
+        cost: 0,
+        subscriptionDelta: (user.subscriptionCredits || 0) - (Number(currentUser.subscriptionCredits) || 0),
+        permanentDelta: (user.permanentCredits || 0) - (Number(currentUser.permanentCredits) || 0),
+        before: { subscriptionCredits: currentUser.subscriptionCredits || 0, permanentCredits: currentUser.permanentCredits || 0 },
+        after: { subscriptionCredits: user.subscriptionCredits || 0, permanentCredits: user.permanentCredits || 0 },
+        description: `${packageCode} paket alışı (+${creditPlan.carryover} carryover)`,
+        source: 'package_purchase'
+    });
 
     const txData = {
         user: user._id,

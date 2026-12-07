@@ -761,16 +761,17 @@ const adId = '507f1f77bcf86cd799439012';
 
 (async () => {
     console.log('\n--- Testing Ad View Count Logic ---');
-    const { getAdById } = require('../controllers/adController');
+    const { getAdById, trackAdView } = require('../controllers/adController');
     const Ad = require('../models/Ad');
+    const AdView = require('../models/AdView');
     const mongoose = require('mongoose');
 
-    // Let's mock a temporary ad
+    // Mock elan (DB-yə yazılmır)
     const mockAdId = new mongoose.Types.ObjectId();
     const ownerId = new mongoose.Types.ObjectId();
     const guestId = new mongoose.Types.ObjectId();
 
-    const adObj = new Ad({
+    const adObj = {
         _id: mockAdId,
         author: ownerId,
         category: 'Phones',
@@ -780,101 +781,121 @@ const adId = '507f1f77bcf86cd799439012';
         condition: 'New',
         description: 'New iPhone',
         status: 'active',
-        views: 10
-    });
-    
-    // We can temporarily mock Ad.findOne and Ad.updateOne
-    const originalFindOne = Ad.findOne;
-    const originalUpdateOne = Ad.updateOne;
+        views: 10,
+        images: [],
+        specs: {}
+    };
 
-    let updateOneCalled = false;
+    // ── Mocklar: Ad.findOne (getAdById), AdView.countDocuments,
+    //    trackAdView üçün Ad.findById / AdView.findOneAndUpdate / Ad.findByIdAndUpdate
+    const originalFindOne = Ad.findOne;
+    const originalFindById = Ad.findById;
+    const originalFindByIdAndUpdate = Ad.findByIdAndUpdate;
+    const originalAdViewCount = AdView.countDocuments;
+    const originalAdViewUpsert = AdView.findOneAndUpdate;
+
+    let incrementCalled = false;
+    let incrementAmount = 0;
+    let adViewUpsertResult = null; // null = yeni baxış (insert), obyekt = duplicate
+
     Ad.findOne = (query) => {
-        return {
+        const q = {
             populate() {
                 return {
                     populate() {
-                        return Promise.resolve(adObj);
-                    }
+                        return {
+                            lean() { return Promise.resolve({ ...adObj }); }
+                        };
+                    },
+                    lean() { return Promise.resolve({ ...adObj }); }
                 };
-            }
+            },
+            lean() { return Promise.resolve({ ...adObj }); }
+        };
+        // .populate().populate().lean() və ya .lean() zənciri dəstəklənsin
+        q.populate = () => q;
+        q.lean = () => Promise.resolve({ ...adObj });
+        return q;
+    };
+
+    Ad.findById = (id) => {
+        assert.equal(String(id), mockAdId.toString(), 'trackAdView doğru elana baxmalıdır');
+        return {
+            select() { return { lean() { return Promise.resolve({ ...adObj, author: ownerId, views: adObj.views }); } }; }
         };
     };
 
-    Ad.updateOne = (filter, update) => {
-        updateOneCalled = true;
-        assert.equal(filter._id.toString(), mockAdId.toString());
-        assert.equal(update.$inc.views, 1);
-        return Promise.resolve({ modifiedCount: 1 });
+    Ad.findByIdAndUpdate = (id, update) => {
+        incrementCalled = true;
+        assert.equal(String(id), mockAdId.toString(), 'Increment doğru elana olmalıdır');
+        assert.equal(update.$inc.views, 1, 'Increment dəqiq +1 olmalıdır');
+        incrementAmount = update.$inc.views;
+        return {
+            select() { return { lean() { return Promise.resolve({ views: adObj.views + 1 }); } }; }
+        };
     };
 
-    // Test case 1: Viewer is the owner (should NOT increment views)
+    AdView.countDocuments = () => Promise.resolve(0);
+    AdView.findOneAndUpdate = () => ({ lean: () => Promise.resolve(adViewUpsertResult) });
+
+    const makeRes = (payloadBox) => ({
+        status() { return this; },
+        json(payload) { payloadBox.value = payload; return this; }
+    });
+
+    // Test case 1: GET /api/ads/:id — baxış sayğacı ARTMIR (GET-də increment yoxdur)
     let resPayload1 = null;
-    const req1 = {
-        params: { id: mockAdId.toString() },
-        user: { _id: ownerId }
-    };
-    const res1 = {
-        status(code) {
-            this.statusCode = code;
-            return this;
-        },
-        json(payload) {
-            resPayload1 = payload;
-            return this;
-        }
-    };
-    
-    await getAdById(req1, res1, (err) => { if (err) assert.fail(err); });
-    assert.equal(updateOneCalled, false, 'Should not call updateOne for ad owner');
-    assert.equal(resPayload1.views, 10, 'View count should remain unchanged for ad owner');
+    await getAdById(
+        { params: { id: mockAdId.toString() }, user: { _id: ownerId } },
+        makeRes({ get value() { return resPayload1; }, set value(v) { resPayload1 = v; } }),
+        (err) => { if (err) assert.fail(err); }
+    );
+    assert.ok(resPayload1, 'GET adById cavab qaytarmalıdır');
+    assert.equal(resPayload1.views, 10, 'GET-də baxış sayğacı dəyişməməlidir');
 
-    // Test case 2: Viewer is a guest/different user (should increment views)
+    // Test case 2: POST view — SAHİB öz elanına baxır → sayılmır
     let resPayload2 = null;
-    const req2 = {
-        params: { id: mockAdId.toString() },
-        user: { _id: guestId }
-    };
-    const res2 = {
-        status(code) {
-            this.statusCode = code;
-            return this;
-        },
-        json(payload) {
-            resPayload2 = payload;
-            return this;
-        }
-    };
+    incrementCalled = false;
+    await trackAdView(
+        { params: { id: mockAdId.toString() }, user: { _id: ownerId }, headers: {}, ip: '127.0.0.1' },
+        makeRes({ get value() { return resPayload2; }, set value(v) { resPayload2 = v; } }),
+        (err) => { if (err) assert.fail(err); }
+    );
+    assert.equal(resPayload2.counted, false, 'Sahibin öz baxışı sayılmamalıdır');
+    assert.equal(resPayload2.reason, 'owner');
+    assert.equal(incrementCalled, false, 'Sahib üçün increment çağırılmamalıdır');
 
-    await getAdById(req2, res2, (err) => { if (err) assert.fail(err); });
-    assert.equal(updateOneCalled, true, 'Should call updateOne for guest viewer');
-    assert.equal(resPayload2.views, 11, 'View count should increment for guest viewer');
-
-    // Test case 3: Unauthenticated visitor (should increment views)
-    updateOneCalled = false;
-    adObj.views = 10; // reset
+    // Test case 3: POST view — QONAQ ilk baxış → +1
+    adViewUpsertResult = null; // upsert yeni sənəd yaradır → null
     let resPayload3 = null;
-    const req3 = {
-        params: { id: mockAdId.toString() },
-        user: undefined
-    };
-    const res3 = {
-        status(code) {
-            this.statusCode = code;
-            return this;
-        },
-        json(payload) {
-            resPayload3 = payload;
-            return this;
-        }
-    };
+    await trackAdView(
+        { params: { id: mockAdId.toString() }, user: { _id: guestId }, headers: {}, ip: '127.0.0.1' },
+        makeRes({ get value() { return resPayload3; }, set value(v) { resPayload3 = v; } }),
+        (err) => { if (err) assert.fail(err); }
+    );
+    assert.equal(resPayload3.counted, true, 'Qonaq baxışı sayılmalıdır');
+    assert.equal(resPayload3.views, 11, 'Baxış sayğacı 11 olmalıdır');
+    assert.equal(incrementCalled, true, 'Qonaq üçün increment çağırılmalıdır');
 
-    await getAdById(req3, res3, (err) => { if (err) assert.fail(err); });
-    assert.equal(updateOneCalled, true, 'Should call updateOne for unauthenticated visitor');
-    assert.equal(resPayload3.views, 11, 'View count should increment for unauthenticated visitor');
+    // Test case 4: POST view — EYNI qonaq təkrar baxır → duplicate, sayılmır
+    incrementCalled = false;
+    adViewUpsertResult = { _id: new mongoose.Types.ObjectId() }; // mövcud sənəd → duplicate
+    let resPayload4 = null;
+    await trackAdView(
+        { params: { id: mockAdId.toString() }, user: { _id: guestId }, headers: {}, ip: '127.0.0.1' },
+        makeRes({ get value() { return resPayload4; }, set value(v) { resPayload4 = v; } }),
+        (err) => { if (err) assert.fail(err); }
+    );
+    assert.equal(resPayload4.counted, false, 'Təkrar baxış (24 saat) sayılmamalıdır');
+    assert.equal(resPayload4.reason, 'duplicate');
+    assert.equal(incrementCalled, false, 'Duplicate üçün increment çağırılmamalıdır');
 
     // Restore original functions
     Ad.findOne = originalFindOne;
-    Ad.updateOne = originalUpdateOne;
+    Ad.findById = originalFindById;
+    Ad.findByIdAndUpdate = originalFindByIdAndUpdate;
+    AdView.countDocuments = originalAdViewCount;
+    AdView.findOneAndUpdate = originalAdViewUpsert;
 
     console.log('Ad view count logic tests passed');
 })();

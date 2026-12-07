@@ -128,7 +128,7 @@
                 ['`.env` git-də gizlədilib', env.envHidden, val(env.envHidden)],
                 ['Cloudinary konfiqurasiyalı', env.cloudinaryConfigured, val(env.cloudinaryConfigured)],
                 ['JWT_SECRET təyin edilib (güclü)', env.jwtSecretSet, val(env.jwtSecretSet)]
-            ], env.envHidden && env.jwtSecretSet);
+            ], env.envHidden && env.jwtSecretSet && env.cloudinaryConfigured);
 
             html += section('💾 Şəkil saxlama', [
                 ['Rejim', storage.mode === 'cloudinary', val(storage.mode || '—')],

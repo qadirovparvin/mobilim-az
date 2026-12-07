@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Təhlükəsizlik Checklist - Mobilim.az Admin</title>
+    <meta name="robots" content="noindex, nofollow">
+    <style>
+        :root {
+            --ok: #16a34a;
+            --fail: #dc2626;
+            --warn: #d97706;
+            --border: #e5e7eb;
+            --bg: #f9fafb;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --accent: #7c3aed;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg); color: var(--text); padding: 24px 16px; min-height: 100vh;
+        }
+        .container { max-width: 920px; margin: 0 auto; }
+        h1 { font-size: 1.5rem; margin-bottom: 4px; }
+        .subtitle { color: var(--muted); font-size: .9rem; margin-bottom: 18px; }
+        .banner {
+            border-radius: 14px; padding: 16px 20px; margin-bottom: 18px; font-weight: 700;
+            display: flex; align-items: center; gap: 12px; font-size: 1.05rem; border: 2px solid transparent;
+        }
+        .banner.ready { background: #ecfdf5; color: var(--ok); border-color: #a7f3d0; }
+        .banner.notready { background: #fef2f2; color: var(--fail); border-color: #fecaca; }
+        .banner .icon { font-size: 1.6rem; }
+        .issues {
+            background: #fff; border: 1px solid #fecaca; border-radius: 12px; padding: 14px 18px; margin-bottom: 18px;
+        }
+        .issues h3 { color: var(--fail); font-size: .95rem; margin-bottom: 8px; }
+        .issues li { margin-left: 18px; font-size: .9rem; color: #7f1d1d; padding: 2px 0; }
+        section.card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+            margin-bottom: 16px; overflow: hidden;
+        }
+        section.card h2 {
+            font-size: 1rem; padding: 12px 18px; background: #f3f4f6;
+            border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+        }
+        section.card h2 .section-status { font-weight: 800; font-size: 1.05rem; }
+        section.card h2 .section-status.ok { color: var(--ok); }
+        section.card h2 .section-status.fail { color: var(--fail); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 10px 18px; font-size: .9rem; border-bottom: 1px solid #f3f4f6; }
+        th { color: var(--muted); font-weight: 600; width: 46%; }
+        tr:last-child td { border-bottom: none; }
+        .check { font-weight: 800; font-size: 1rem; white-space: nowrap; }
+        .check.ok { color: var(--ok); }
+        .check.fail { color: var(--fail); }
+        .val { font-family: Consolas, monospace; }
+        .audit-note { font-size: .8rem; color: var(--muted); padding: 8px 18px 14px; }
+        .footer { margin-top: 14px; font-size: .8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        a.back { color: var(--accent); text-decoration: none; font-weight: 600; }
+        .loading { text-align: center; color: var(--muted); padding: 60px 0; font-size: 1rem; }
+        @media (max-width: 560px) {
+            th, td { padding: 8px 12px; font-size: .82rem; }
+            h1 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Buraxılış Checklist</h1>
+        <div class="subtitle">Saytın təhlükəsizlik və hazırlıq yoxlaması — bir baxışda. Mənbə: <code>GET /api/health/security-checklist</code> (admin) / <code>/api/health/launch-checklist</code> (public)</div>
+        <div id="banner" class="banner" style="display:none;"></div>
+        <div id="issues" class="issues" style="display:none;"></div>
+        <div id="content" class="loading">Yoxlanılır...</div>
+        <div class="footer">
+            <a class="back" href="/admin.html">← Admin panel</a>
+            <span id="generatedAt"></span>
+        </div>
+    </div>
+
+    <script>
+        const okMark = '<span class="check ok">✔</span>';
+        const failMark = '<span class="check fail">✘</span>';
+        const mark = (v) => (v === true ? okMark : (v === false ? failMark : '<span class="check" style="color:#d97706">—</span>'));
+        const val = (v) => `<span class="val">${v === undefined || v === null ? '—' : v}</span>`;
+
+        function section(title, rows, allOk) {
+            const body = rows.map(([label, status, value]) =>
+                `<tr><th>${label}</th><td>${mark(status)}</td><td>${value}</td></tr>`
+            ).join('');
+            return `<section class="card">
+                <h2><span>${title}</span><span class="section-status ${allOk ? 'ok' : 'fail'}">${allOk ? '✔ HAMISI OK' : '✘ PROBLEM VAR'}</span></h2>
+                <table><tbody>${body}</tbody></table>
+            </section>`;
+        }
+
+        function render(d) {
+            const banner = document.getElementById('banner');
+            const issuesBox = document.getElementById('issues');
+            const ready = d.overall && d.overall.readyForLaunch;
+
+            banner.style.display = 'flex';
+            banner.className = 'banner ' + (ready ? 'ready' : 'notready');
+            banner.innerHTML = ready
+                ? '<span class="icon">✅</span><span>SAYT BURAXILIŞA HAZIRDIR</span>'
+                : '<span class="icon">⛔</span><span>BURAXILIŞA HAZIR DEYİL — problemləri bağlayın</span>';
+
+            if (d.overall && Array.isArray(d.overall.criticalIssues) && d.overall.criticalIssues.length > 0) {
+                issuesBox.style.display = 'block';
+                issuesBox.innerHTML = `<h3>Kritik problemlər (${d.overall.criticalIssues.length}):</h3><ul>${
+                    d.overall.criticalIssues.map(i => `<li>${i}</li>`).join('')
+                }</ul>`;
+            } else {
+                issuesBox.style.display = 'none';
+            }
+
+            const env = d.env || {};
+            const storage = d.storage || {};
+            const upload = d.upload || {};
+            const api = d.api || {};
+            const business = d.business || {};
+            const db = d.database || {};
+            const audit = d.audit || {};
+
+            let html = '';
+            html += section('⚙️ Mühit (ENV)', [
+                ['`.env` git-də gizlədilib', env.envHidden, val(env.envHidden)],
+                ['Cloudinary konfiqurasiyalı', env.cloudinaryConfigured, val(env.cloudinaryConfigured)],
+                ['JWT_SECRET təyin edilib (güclü)', env.jwtSecretSet, val(env.jwtSecretSet)]
+            ], env.envHidden && env.jwtSecretSet);
+
+            html += section('💾 Şəkil saxlama', [
+                ['Rejim', storage.mode === 'cloudinary', val(storage.mode || '—')],
+                ['Persistent (restart-da itməz)', storage.persistent, val(storage.persistent)],
+                ['OK (cloudinary)', storage.ok, val(storage.ok)]
+            ], storage.ok);
+
+            html += section('📤 Fayl yükləmə', [
+                ['Sərt fileFilter aktiv', upload.fileFilterEnabled, val(upload.fileFilterEnabled)],
+                ['Yalnız şəkil formatları (JPG/PNG/WEBP)', upload.onlyImagesAllowed, val(upload.onlyImagesAllowed)],
+                ['Maksimum fayl ölçüsü', true, val(upload.maxSize || '—')],
+                ['Bütün upload yoxlamaları', upload.ok, val(upload.ok)]
+            ], upload.ok);
+
+            html += section('🔌 API qoruması', [
+                ['Rate limiting aktiv', api.rateLimitEnabled, val(api.rateLimitEnabled)],
+                ['CORS məhdud (origin whitelist)', api.corsRestricted, val(api.corsRestricted)],
+                ['Helmet (secure headers)', api.helmetEnabled, val(api.helmetEnabled)],
+                ['Admin marşrutları qorunur', api.adminProtected, val(api.adminProtected)]
+            ], api.rateLimitEnabled && api.corsRestricted && api.helmetEnabled && api.adminProtected);
+
+            html += section('💼 Biznes məntiqi', [
+                ['Kredit xərci atomik', business.creditAtomic, val(business.creditAtomic)],
+                ['Elan limiti tətbiq olunur', business.elanLimitEnforced, val(business.elanLimitEnforced)],
+                ['`trialUsed` sahəsi mövcuddur', business.trialUsedField, val(business.trialUsedField)],
+                ['CreditHistory (audit log) aktiv', business.creditHistoryEnabled, val(business.creditHistoryEnabled)]
+            ], business.creditAtomic && business.elanLimitEnforced && business.trialUsedField && business.creditHistoryEnabled);
+
+            html += section('🗄️ Verilənlər bazası', [
+                ['İstifadəçi sayı', db.usersCount !== undefined, val(db.usersCount)],
+                ['Aktiv elan sayı', db.adsCount !== undefined, val(db.adsCount)],
+                ['Admin mövcuddur', db.adminExists, val(db.adminExists)]
+            ], Boolean(db.adminExists));
+
+            if (audit && Object.keys(audit).length > 0) {
+                html += section('🛡️ npm audit (24 saat cache)', [
+                    ['Audit alınır', audit.available, val(audit.available)],
+                    ['CRITICAL zəiflik', audit.critical === 0, val(audit.critical)],
+                    ['HIGH zəiflik', audit.high === 0, val(audit.high)],
+                    ['MODERATE zəiflik', true, val(audit.moderate)],
+                    ['LOW zəiflik', true, val(audit.low)],
+                    ['Ümumi', audit.total === 0 || audit.high === 0, val(audit.total)]
+                ], audit.available && audit.critical === 0 && audit.high === 0);
+                html += '<div class="audit-note">ℹ️ Qalan HIGH zəifliklər üçün major versiya yenilənməsi lazımdır (nodemailer, sharp) — ayrıca planla aparın: <code>npm install nodemailer@latest sharp@latest</code>.</div>';
+            }
+
+            document.getElementById('content').innerHTML = html;
+            document.getElementById('generatedAt').textContent = 'Yoxlama vaxtı: ' + (d.generatedAt ? new Date(d.generatedAt).toLocaleString('az-AZ') : '—');
+        }
+
+        (async () => {
+            // 1) Admin token varsa detallı admin endpoint-i, yoxsa public
+            const token = (localStorage.getItem('token') || sessionStorage.getItem('token')
+                || localStorage.getItem('adminToken') || sessionStorage.getItem('adminToken') || '').trim();
+            const endpoints = [];
+            if (token && token.length > 30 && token.split('.').length === 3) {
+                endpoints.push({ url: '/api/health/security-checklist', headers: { Authorization: 'Bearer ' + token } });
+            }
+            endpoints.push({ url: '/api/health/launch-checklist', headers: {} });
+
+            for (const ep of endpoints) {
+                try {
+                    const r = await fetch(ep.url, { headers: ep.headers });
+                    if (r.ok) {
+                        const d = await r.json();
+                        render(d.success === false ? d : d);
+                        return;
+                    }
+                    if (r.status === 401 || r.status === 403) continue; // növbəti endpoint
+                    const b = await r.json().catch(() => ({}));
+                    throw new Error(b.error || b.message || ('HTTP ' + r.status));
+                } catch (e) { /* növbəti endpoint */ }
+            }
+            document.getElementById('content').innerHTML =
+                '<div class="loading">⚠️ Checklist alınmadı. Server işə düşməyib və ya icazəniz yoxdur.</div>';
+        })();
+    </script>
+</body>
+</html>

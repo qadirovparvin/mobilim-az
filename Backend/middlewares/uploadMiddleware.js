@@ -362,6 +362,7 @@ const uploadErrorHandler = (err, req, res, next) => {
 
 module.exports = {
     MAX_UPLOAD_FILES,
+    MAX_UPLOAD_FILE_SIZE,
     upload,
     uploadKycDocuments,
     processImage,

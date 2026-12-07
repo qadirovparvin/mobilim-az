@@ -6,6 +6,8 @@
 const express = require('express');
 const router = express.Router();
 const Ad = require('../models/Ad');
+const { protect, adminOnly } = require('../middlewares/authMiddleware');
+const { buildChecklist } = require('../utils/securityChecklist');
 
 const IMAGE_CT_RE = /^image\/(?!svg)/i; // svg placeholder → broken
 
@@ -68,6 +70,30 @@ router.get('/images', async (req, res) => {
             healthy: checks.length > 0 && broken === 0,
             details: checks
         });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// @desc    Buraxılış (launch) yoxlaması — public, təhlükəsiz məlumat (boolean + saylar)
+// @route   GET /api/health/launch-checklist
+// @access  Public
+router.get('/launch-checklist', async (req, res) => {
+    try {
+        const checklist = await buildChecklist({ includeAudit: true });
+        res.json({ success: true, ...checklist });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// @desc    Təhlükəsizlik checklist (detallı) — yalnız admin
+// @route   GET /api/health/security-checklist
+// @access  Private/Admin
+router.get('/security-checklist', protect, adminOnly, async (req, res) => {
+    try {
+        const checklist = await buildChecklist({ includeAudit: true });
+        res.json({ success: true, requestedBy: req.user.email, ...checklist });
     } catch (error) {
         res.status(500).json({ success: false, error: error.message });
     }

@@ -543,6 +543,11 @@ app.get('/mobi', (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'Front end', 'mobi.html'));
 });
 
+// Buraxılış checklist səhifəsi — təmiz URL: /admin/security-checklist
+app.get('/admin/security-checklist', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'Front end', 'admin', 'security-checklist.html'));
+});
+
 // ── Static Files Serving ─────────────────────────────────
 const frontendDir = path.join(__dirname, '..', 'Front end');
 const frontendAltDir = path.join(__dirname, '..', 'Frontend');

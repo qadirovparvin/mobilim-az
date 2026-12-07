@@ -585,6 +585,11 @@ app.use((err, req, res, next) => {
         return res.status(413).json({ message: 'Sorğu ölçüsü icazə verilən limitdən böyükdür' });
     }
 
+    // CORS-dan rədd edilmiş origin (evil.com və s.) — client-a 403 qaytar
+    if (err.message === 'Not allowed by CORS') {
+        return res.status(403).json({ message: 'CORS bloklandı' });
+    }
+
     let statusCode = err.status || 500;
     let message = err.message || 'Server xətası';
 

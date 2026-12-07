@@ -1,5 +1,7 @@
 const DEFAULT_DEV_ORIGINS = [
     'http://localhost:3000',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
     'http://localhost:5500',
     'http://127.0.0.1:5500',
     'http://localhost:5501',
@@ -7,6 +9,18 @@ const DEFAULT_DEV_ORIGINS = [
     'http://localhost:5502',
     'http://127.0.0.1:5502'
 ];
+
+// DƏQİQ uyğunluq siyahısı — substring yox!
+// Əvvəl `origin.includes('mobilim.az')` istifadə olunurdu və
+// `https://mobilim.az.evil.com` kimi domenləri keçirirdi (CORS bypass).
+const EXACT_ALLOWED_ORIGINS = new Set([
+    'https://mobilim-az.onrender.com',
+    'https://mobil-az.onrender.com',
+    'https://mobilim.az',
+    'https://www.mobilim.az'
+]);
+
+const TRUSTED_HOSTS = new Set(['mobilim.az', 'www.mobilim.az']);
 
 const parseOriginList = (originStr) => {
     if (!originStr || typeof originStr !== 'string') return [];
@@ -44,20 +58,23 @@ const isOriginAllowed = (origin) => {
         }
     }
 
-    // Allow production Render and custom domains
-    if (origin && (
-        origin.includes('onrender.com') ||
-        origin.includes('mobilim.az') ||
-        origin === 'https://mobilim-az.onrender.com' ||
-        origin === 'https://mobil-az.onrender.com' ||
-        origin === 'https://mobilim.az' ||
-        origin === 'https://www.mobilim.az'
-    )) {
-        return true;
-    }
+    // ── Dəqiq uyğunluq (substring YOXDUR) ────────────────────────
+    if (EXACT_ALLOWED_ORIGINS.has(origin)) return true;
 
     const allowedOrigins = getAllowedOrigins();
-    return allowedOrigins.includes(origin);
+    if (allowedOrigins.includes(origin)) return true;
+
+    // HTTPS + dəqiq hostname (mobilim.az və ya www.mobilim.az)
+    if (origin && origin.startsWith('https://')) {
+        try {
+            const host = new URL(origin).hostname.toLowerCase();
+            return TRUSTED_HOSTS.has(host);
+        } catch (_) {
+            return false;
+        }
+    }
+
+    return false;
 };
 
 const buildCorsOptions = () => ({

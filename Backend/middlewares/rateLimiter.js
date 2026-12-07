@@ -103,13 +103,7 @@ const loginFailedLimiter = rateLimit({
     skipSuccessfulRequests: true, // Only count failed attempts (status >= 400)
     standardHeaders: true,
     legacyHeaders: false,
-    skip: async (req) => {
-        try {
-            return await isRequestFromAdmin(req);
-        } catch (_) {
-            return false;
-        }
-    },
+    // BYPASS YOXDUR: admin email impersonasiyası ilə brute-force qoruması keçilə bilməz.
     handler(req, res, next, options) {
         logger.warn(`Failed login rate limit exceeded: ${req.method} ${req.originalUrl} ip=${req.ip}`);
         res.status(options.statusCode).json(options.message);
@@ -160,12 +154,7 @@ async function loginRateLimiter(req, res, next) {
         return next();
     }
 
-    try {
-        if (await isRequestFromAdmin(req)) {
-            console.warn(`[RATE LIMIT] Admin login rate limit bypassed for: ${req.body?.email || req.body?.identifier || rawIp}`);
-            return next();
-        }
-    } catch (_) {}
+    // Admin bypass YOXDUR — hamısı eyni IP limitinə tabedir (brute-force qoruması).
 
     try {
         await limiter.consume(rawIp);
@@ -266,19 +255,10 @@ if (redisClient) {
     });
 }
 
-const loginLimiter = async (req, res, next) => {
-    try {
-        const isAdmin = await isRequestFromAdmin(req);
-        if (isAdmin) {
-            console.warn(`[RATE LIMIT] Admin login rate limit bypassed for: ${req.body?.email || req.body?.identifier || req.ip}`);
-            logger.info(`Admin login rate limit bypassed for ip=${req.ip}`);
-            return next();
-        }
-    } catch (err) {
-        // Fall back to currentLoginLimiter if check throws
-    }
-    return currentLoginLimiter(req, res, next);
-};
+// ── Vacib: giriş limiterində admin BYPASS YOXDUR ─────────────
+// Əvvəl email=mobilim.az@gmail.com göndərməklə limiti tam keçmək mümkün idi
+// (admin email-i impersonasiya ilə brute-force). Bütün IP-lər bərabərdir.
+const loginLimiter = (req, res, next) => currentLoginLimiter(req, res, next);
 
 const adListLimiter = (req, res, next) => currentAdListLimiter(req, res, next);
 const passwordResetLimiter = (req, res, next) => currentPasswordResetLimiter(req, res, next);

@@ -136,49 +136,43 @@ async function seedAdmin() {
         return;
     }
     try {
-        const adminsToEnsure = [
-            {
-                email: ADMIN_EMAIL,
-                password: ADMIN_PASSWORD,
-                name: 'Admin',
-                lastName: 'Mobilim.az',
-                phone: '+994120000000'
-            }
-        ];
+        const cleanEmail = ADMIN_EMAIL.trim().toLowerCase();
 
-        for (const adm of adminsToEnsure) {
-            const cleanEmail = adm.email.trim().toLowerCase();
-            const salt = await bcrypt.genSalt(10);
-            const hashed = await bcrypt.hash(adm.password, salt);
+        // ── Vacib: mövcud adminin şifrəsinə TOXUNMURUQ ──────────────
+        // Əvvəl hər restart-da `password = ADMIN_PASSWORD` yazılırdı və
+        // paneldən dəyişilmiş şifrə itirdi. İndi seed yalnız istifadəçi
+        // HEÇ YOXDURSA yaradılır. Şifrəni əl ilə dəyişmək üçün:
+        //   node scripts/reset_admin_password.js
+        const existing = await User.findOne({ email: cleanEmail })
+            .select('_id email role status')
+            .lean();
 
-            const existing = await User.findOne({ email: cleanEmail });
-            if (existing) {
-                existing.role = 'admin';
-                existing.status = 'active';
-                existing.isVerified = true;
-                existing.password = hashed;
-                existing.twoFactorEnabled = false;
-                existing.loginAttempts = 0;
-                existing.lockUntil = null;
-                if (!existing.username) existing.username = 'admin';
-                if (!existing.phone) existing.phone = adm.phone;
-                await existing.save();
-                logger.info('✅ Admin account updated & verified: ' + cleanEmail);
-            } else {
-                await User.create({
-                    name: adm.name,
-                    lastName: adm.lastName,
-                    email: cleanEmail,
-                    phone: adm.phone,
-                    password: hashed,
-                    role: 'admin',
-                    status: 'active',
-                    isVerified: true,
-                    twoFactorEnabled: false
-                });
-                logger.info('✅ Admin account seeded: ' + cleanEmail);
+        if (existing) {
+            logger.info('ℹ️ Admin exists, skipping seed (' + cleanEmail + ')');
+            if (existing.role !== 'admin' || existing.status !== 'active') {
+                logger.warn(
+                    `⚠️ ${cleanEmail} mövcuddur, amma role="${existing.role}", status="${existing.status}". ` +
+                    'Seed onu dəyişmir — lazımdırsa manual düzəldin: node scripts/reset_admin_password.js'
+                );
             }
+            return;
         }
+
+        const salt = await bcrypt.genSalt(12);
+        const hashed = await bcrypt.hash(ADMIN_PASSWORD, salt);
+
+        await User.create({
+            name: 'Admin',
+            lastName: 'Mobilim.az',
+            email: cleanEmail,
+            phone: '+994120000000',
+            password: hashed,
+            role: 'admin',
+            status: 'active',
+            isVerified: true,
+            twoFactorEnabled: false
+        });
+        logger.info('✅ Admin account seeded (first run only): ' + cleanEmail);
     } catch (err) {
         logger.error('❌ Admin seed failed:', err.message);
     }

@@ -614,6 +614,36 @@
                                                 Çıxar</button>
                                         </div>
 
+                                        <!-- KREDIT BALANSI: "X yanar (Y gün) + Z daimi" + progress + kalkulyator -->
+                                        <div id="creditsWidget" class="credits-widget">
+                                            <div class="credits-widget__head">
+                                                <i class="fas fa-coins"></i>
+                                                <b id="creditsBalanceText">0 kredit</b>
+                                                <span class="credits-widget__spacer"></span>
+                                                <button type="button" id="creditsServicesBtn" class="credits-services-btn">
+                                                    <i class="fas fa-rocket"></i> Kredit xidməti al
+                                                </button>
+                                            </div>
+                                            <div class="credits-widget__bar" title="Abunəlik kreditinin müddəti">
+                                                <div class="credits-widget__bar-fill" id="creditsExpiryBarFill"></div>
+                                            </div>
+                                            <div class="credits-widget__legend" id="creditsLegendText">—</div>
+                                            <div class="credits-calc">
+                                                <span class="credits-calc__title"><i class="fas fa-calculator"></i> Kalkulyator:
+                                                    hansı paket sərfəlidir?</span>
+                                                <div class="credits-calc__row">
+                                                    <label>Ayda neçə elan yerləşdirirsiniz?
+                                                        <input type="number" id="calcAds" min="0" max="200" value="5">
+                                                    </label>
+                                                    <label>Neçə elana VIP vitrini lazımdır?
+                                                        <input type="number" id="calcVip" min="0" max="50" value="2">
+                                                    </label>
+                                                    <button type="button" id="calcBtn">Hesabla</button>
+                                                </div>
+                                                <div class="credits-calc__result" id="calcResult" style="display:none;"></div>
+                                            </div>
+                                        </div>
+
                                         <!-- ORTA: 2 sütun - SOL paketlər, SAĞ ödəniş+xülasə -->
                                         <div class="billing-grid">
 
@@ -1093,6 +1123,80 @@
             to {
                 transform: rotate(360deg);
             }
+        }
+
+        /* ── Kredit balans widget ── */
+        .credits-widget {
+            margin: 14px 0;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: var(--bg-card, rgba(139, 92, 246, 0.06));
+            border: 1px solid rgba(139, 92, 246, 0.25);
+        }
+        .credits-widget__head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+        }
+        .credits-widget__head i { color: #a78bfa; }
+        .credits-widget__spacer { flex: 1; }
+        .credits-services-btn {
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            background: rgba(139, 92, 246, 0.14);
+            color: #a78bfa;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+        .credits-services-btn:hover { background: rgba(139, 92, 246, 0.25); }
+        .credits-widget__bar {
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.2);
+            margin: 12px 0 6px;
+            overflow: hidden;
+        }
+        .credits-widget__bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            transition: width 0.4s ease;
+        }
+        .credits-widget__legend { font-size: 12px; color: var(--text-secondary, #94a3b8); }
+        .credits-calc { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border-color, rgba(255,255,255,0.1)); }
+        .credits-calc__title { font-size: 13px; font-weight: 700; display: block; margin-bottom: 8px; }
+        .credits-calc__title i { color: #a78bfa; margin-right: 4px; }
+        .credits-calc__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+        .credits-calc__row label { font-size: 12px; display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary, #94a3b8); }
+        .credits-calc__row input {
+            width: 90px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color, rgba(255,255,255,0.15));
+            background: var(--bg-primary, #0b0f19);
+            color: var(--text-primary, #f3f4f6);
+            font-size: 13px;
+        }
+        .credits-calc__row button {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #6c5bff, #7c3aed);
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .credits-calc__result {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            font-size: 13px;
         }
     </style>
 

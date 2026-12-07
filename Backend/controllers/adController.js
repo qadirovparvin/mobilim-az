@@ -253,6 +253,11 @@ const getAds = async (req, res, next) => {
             sort = { createdAt: -1 }; // default newest
         }
 
+        // Dominance 24h: aktiv dominance olan elanlar Top 3-də sabit yer tutur
+        if (!hasTextSearch && sortParam === 'newest') {
+            sort = { dominanceUntil: -1, createdAt: -1 };
+        }
+
         const isVIPQuery = promotionType === 'VIP' && normalizedPage === 1 && !hasTextSearch;
         let cacheKey = null;
 

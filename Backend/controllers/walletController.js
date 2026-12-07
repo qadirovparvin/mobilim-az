@@ -33,6 +33,7 @@ const {
 
 const PAYMENT_SESSION_TTL_MS = Number(process.env.PAYMENT_SESSION_TTL_MS || 15 * 60 * 1000);
 const SUPPORTED_CURRENCY = 'AZN';
+const creditService = require('../services/creditService');
 const TRANSACTION_TYPES = ['deposit', 'withdrawal', 'ad_boost', 'package_purchase', 'referral_credit', 'referral_spend', 'refund'];
 
 const httpError = (status, payload) => {
@@ -435,11 +436,17 @@ const completePackagePayment = async ({ payment, useWalletBalance, session, allo
     };
     const creditsToAward = packageCreditsMap[payment.priceSnapshot.packageCode] || 0;
 
+    // ── Yeni kredit iqtisadiyyatı: subscription (yeniləmə carryover) + permanent (Mini bonusu) ──
+    const creditPlan = creditService.planPackageCredits(currentUser, payment.priceSnapshot.packageCode, creditsToAward, expiresAt);
+
     const update = {
         $set: {
             activePackage: payment.priceSnapshot.packageCode,
             packageExpiresAt: expiresAt,
-            adCredits: creditsToAward
+            subscriptionCredits: creditPlan.subscriptionCredits,
+            subscriptionCreditsExpireAt: creditPlan.expiresAt,
+            permanentCredits: creditPlan.permanentCredits,
+            miniBonusGranted: currentUser.miniBonusGranted || creditPlan.miniBonus > 0
         }
     };
     if (useWalletBalance) {
@@ -486,7 +493,7 @@ const completePackagePayment = async ({ payment, useWalletBalance, session, allo
         user: user._id,
         type: 'system',
         title: `${payment.priceSnapshot.packageCode} paket aktivləşdirildi`,
-        body: `${payment.priceSnapshot.durationDays} günlük paketiniz aktivdir.`,
+        body: `${payment.priceSnapshot.durationDays} günlük paketiniz aktivdir. ${creditPlan.subscriptionCredits} reklam krediti balansınıza əlavə olundu${creditPlan.carryover ? ` (+${creditPlan.carryover} köhnə kreditdən keçid)` : ''}${creditPlan.miniBonus ? '. 🎁 İlk Mini hədiyyə: +1 Flash Boost krediti!' : ''}.`,
         link: '/cabinet.html#packages',
         relatedId: tx._id,
         relatedType: 'Transaction'
@@ -938,7 +945,7 @@ const validatePaymentCallbackMatch = (payment, { amount, currency, productId }) 
 // @access  Private
 const getBalance = async (req, res, next) => {
     try {
-        const user = await User.findById(req.user._id).select('walletBalance walletPendingBalance walletReservedBalance walletPromoBalance referralCredits');
+        const user = await User.findById(req.user._id).select('walletBalance walletPendingBalance walletReservedBalance walletPromoBalance referralCredits subscriptionCredits subscriptionCreditsExpireAt permanentCredits');
 
         const recent = await Transaction.find({ user: req.user._id })
             .sort({ createdAt: -1 })
@@ -951,6 +958,7 @@ const getBalance = async (req, res, next) => {
             reservedBalance: user.walletReservedBalance || 0,
             promoBalance: user.walletPromoBalance || 0,
             referralCredits: user.referralCredits,
+            credits: creditService.getCreditSummary(user),
             recentTransactions: recent
         });
     } catch (error) {

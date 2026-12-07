@@ -553,7 +553,9 @@ document.addEventListener('DOMContentLoaded', () => {
             featureKeys: ['miniFeature1', 'miniFeature2', 'miniFeature3', 'miniFeature4'],
             prices: { 30: 15.90 },
             activeLimit: 15,
-            adCredits: 12
+            adCredits: 12,
+            perCredit: '1 kredit = 1.33 AZN',
+            bonusNote: '🎁 İlk Mini alımda +1 Flash Boost hədiyyə'
         },
         {
             id: 'plus',
@@ -563,6 +565,7 @@ document.addEventListener('DOMContentLoaded', () => {
             featureKeys: ['plusFeature1', 'plusFeature2', 'plusFeature3', 'plusFeature4', 'plusFeature5', 'plusFeature6'],
             prices: { 30: 26.90 },
             featuredLabelKey: 'featuredPopular',
+            perCredit: '1 kredit cəmi 0.90 AZN — Ən sərfəli ⭐',
             activeLimit: 40,
             adCredits: 30
         },
@@ -574,6 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
             featureKeys: ['maxFeature1', 'maxFeature2', 'maxFeature3', 'maxFeature4', 'maxFeature5', 'maxFeature6', 'maxFeature7'],
             prices: { 30: 49.90 },
             featuredLabelKey: 'featuredMax',
+            perCredit: '1 kredit = 0.71 AZN',
             activeLimit: 90,
             adCredits: 70
         }
@@ -743,6 +747,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `<b>0</b> <i>AZN / ${escapeHtml(billingText('freePlan', 'Pulsuz'))}</i>`
                 : `<b>${formattedPrice}</b> <i>AZN / ${durationText}</i>`;
 
+            // Kredit başına qiymət + Mini bonusu qeydi
+            const perCreditHtml = pkg.perCredit
+                ? `<div class="pkg-per-credit" style="font-size:11.5px;font-weight:700;${pkg.id === 'plus' ? 'color:#10b981;' : 'color:var(--text-secondary,#8b93ab);'}margin:6px 0 0;">${escapeHtml(pkg.perCredit)}</div>`
+                : '';
+            const bonusHtml = pkg.bonusNote
+                ? `<div style="font-size:11px;font-weight:600;color:#10b981;margin-top:4px;">${escapeHtml(pkg.bonusNote)}</div>`
+                : '';
+
             const features = pkg.featureKeys.map((key) => `
                 <li><span class="check">✓</span><span class="feature-text">${escapeHtml(billingText(key, key))}</span></li>
             `).join('');
@@ -751,7 +763,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <article class="pkg-card ${isSelected ? 'selected' : ''}" data-package="${pkg.id}" data-package-id="${pkg.id}" role="button" tabindex="0">
                     ${badgeHtml}
                     <div class="pkg-name">${escapeHtml(getBillingPackageName(pkg.id))}</div>
-                    <div class="price">${priceHtml}</div>
+                    <div class="price">${priceHtml}${perCreditHtml}${bonusHtml}</div>
                     <ul>${features}</ul>
                     <button type="button" class="select-btn">${buttonLabel}</button>
                 </article>
@@ -3975,3 +3987,213 @@ window.shareReferral = function (platform) {
     }
     window.open(url, '_blank', 'noopener');
 };
+
+/* ══════════════════════════════════════════════════════════════════
+   KREDIT BALANS WIDGET + KALKULYATOR + KREDIT XİDMƏTLƏRİ MODALI
+   (subscriptionCredits → permanentCredits qaydası ilə xərclənir)
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  const apiBase = () => (window.API_URL || window.API_BASE ||
+    (window.location && window.location.origin ? `${window.location.origin}/api` : 'http://localhost:5000/api')).replace(/\/+$/, '');
+  const authHeaders = () => {
+    const token = window.getToken ? window.getToken() : (localStorage.getItem('token') || localStorage.getItem('accessToken') || '');
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
+
+  // ── Balans göstər: "12 yanar (18 gün) + 5 daimi" ──────────────────
+  window.renderCreditsWidget = function (credits) {
+    const wrap = document.getElementById('creditsWidget');
+    if (!wrap || !credits) return;
+
+    const textEl = document.getElementById('creditsBalanceText');
+    if (textEl) {
+      textEl.textContent = `${credits.subscription} yanar (${credits.daysLeft} gün) + ${credits.permanent} daimi`;
+    }
+
+    // Expiry progress bar: abunəlik periodu 30 gündür
+    const barFill = document.getElementById('creditsExpiryBarFill');
+    if (barFill) {
+      const pct = Math.min(100, Math.max(0, Math.round((credits.daysLeft / 30) * 100)));
+      barFill.style.width = pct + '%';
+      barFill.style.background = pct > 50 ? 'linear-gradient(90deg,#10b981,#34d399)'
+        : (pct > 20 ? 'linear-gradient(90deg,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#ef4444,#f87171)');
+    }
+
+    const legend = document.getElementById('creditsLegendText');
+    if (legend) {
+      legend.textContent = credits.expiresAtFormatted
+        ? `Abunəlik kreditləri ${credits.expiresAtFormatted}-da yanır · Daimi kreditlər heç vaxt yanmır`
+        : 'Abunəlik krediti yoxdur · Daimi kreditlər heç vaxt yanmır';
+    }
+  };
+
+  async function loadCredits() {
+    try {
+      const res = await fetch(`${apiBase()}/wallet/balance`, { credentials: 'include', headers: authHeaders() });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.credits) {
+        const c = data.credits;
+        c.expiresAtFormatted = c.subscriptionExpiresAt
+          ? new Date(c.subscriptionExpiresAt).toLocaleDateString('az-AZ', { day: '2-digit', month: 'short' })
+          : '';
+        window.renderCreditsWidget(c);
+        window.__creditBalance = c;
+      }
+    } catch (_) { /* sessiya yoxdur */ }
+  }
+
+  // ── Kalkulyator: "Neçə elan? Neçə VIP?" → paket tövsiyəsi ─────────
+  function initCalculator() {
+    const btn = document.getElementById('calcBtn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const ads = Math.max(0, parseInt(document.getElementById('calcAds')?.value, 10) || 0);
+      const vips = Math.max(0, parseInt(document.getElementById('calcVip')?.value, 10) || 0);
+
+      // Ehtiyac: hər elan üçün ~1 Flash Boost (1k) + hər VIP vitrini 7 gün = 4k + ehtiyat 10%
+      const needed = Math.ceil((ads * 1 + vips * 4) * 1.1);
+
+      let rec, reason;
+      if (needed <= 12) { rec = 'MINI'; reason = `12 kredit — ehtiyacınız ~${needed} krediti ödəyir.`; }
+      else if (needed <= 30) { rec = 'PLUS'; reason = `30 kredit — ehtiyacınız ~${needed} krediti ödəyir. 1 kredit cəmi 0.90 AZN — Ən sərfəli!`; }
+      else { rec = 'MAX'; reason = `70 kredit — ayda ~${needed} kredit ehtiyacınız üçün ən sərfəli (1 kredit = 0.71 AZN).`; }
+
+      const out = document.getElementById('calcResult');
+      if (out) {
+        out.style.display = 'block';
+        out.innerHTML = `Təxmini ehtiyac: <b>${needed} kredit/ay</b> → Tövsiyə: <b>${rec}</b> paketi. <small>${reason}</small>`;
+      }
+    });
+  }
+
+  // ── Kredit xidmətləri modalı ──────────────────────────────────────
+  const SERVICES = [
+    { key: 'FLASH_BOOST', icon: 'fas fa-bolt', credits: 1, label: 'Flash Boost', desc: '3 gün / 3 irəli çəkmə' },
+    { key: 'URGENT_SALE', icon: 'fas fa-fire', credits: 2, label: 'Təcili Satış', desc: '3 gün nişan' },
+    { key: 'VIP_SHOWCASE_3', icon: 'fas fa-crown', credits: 2, label: 'VIP Vitrini', desc: '3 gün' },
+    { key: 'VIP_SHOWCASE_7', icon: 'fas fa-crown', credits: 4, label: 'VIP Vitrini', desc: '7 gün' },
+    { key: 'SMART_BOOST', icon: 'fas fa-brain', credits: 2, label: 'Smart Boost', desc: 'AI optimal saat' },
+    { key: 'DOMINANCE_24H', icon: 'fas fa-trophy', credits: 5, label: 'Dominance', desc: '24h Top 3' }
+  ];
+
+  function ensureModal() {
+    let m = document.getElementById('creditServiceModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'creditServiceModal';
+    m.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;padding:16px;';
+    m.innerHTML = `
+      <div style="background:var(--bg-secondary,#111827);color:var(--text-primary,#f3f4f6);border-radius:18px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h3 style="margin:0;font-size:18px;"><i class="fas fa-rocket"></i> Kredit xidmətləri</h3>
+          <button type="button" id="csClose" style="background:none;border:none;color:var(--text-secondary,#94a3b8);font-size:20px;cursor:pointer;">&times;</button>
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary,#94a3b8);margin-bottom:12px;" id="csBalance"></div>
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">Elan seçin:</label>
+        <select id="csAdSelect" style="width:100%;padding:11px;border-radius:10px;border:1px solid var(--border-color,#374151);background:var(--bg-primary,#0b0f19);color:inherit;margin-bottom:14px;"></select>
+        <div id="csList" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+        <div id="csMsg" style="margin-top:12px;font-size:13px;color:var(--text-secondary,#94a3b8);"></div>
+      </div>`;
+    document.body.appendChild(m);
+
+    m.querySelector('#csClose').addEventListener('click', () => { m.style.display = 'none'; });
+    m.addEventListener('click', (e) => { if (e.target === m) m.style.display = 'none'; });
+    return m;
+  }
+
+  async function getCsrfToken() {
+    try {
+      const res = await fetch(`${apiBase()}/auth/csrf-token`, { credentials: 'include' });
+      const d = await res.json();
+      return { token: d.csrfToken, signed: d.signedToken };
+    } catch (_) { return { token: '', signed: '' }; }
+  }
+
+  async function openServicesModal() {
+    const m = ensureModal();
+    m.style.display = 'flex';
+    const select = m.querySelector('#csAdSelect');
+    const list = m.querySelector('#csList');
+    const msg = m.querySelector('#csMsg');
+    msg.textContent = 'Yüklənir...';
+    list.innerHTML = '';
+
+    try {
+      const balance = window.__creditBalance;
+      if (balance) m.querySelector('#csBalance').textContent =
+        `Balans: ${balance.subscription} yanar (${balance.daysLeft} gün) + ${balance.permanent} daimi`;
+
+      const adsRes = await fetch(`${apiBase()}/credits/my-active-ads`, { credentials: 'include', headers: authHeaders() });
+      const adsData = await adsRes.json();
+      select.innerHTML = '';
+      (adsData.ads || []).forEach((a) => {
+        const o = document.createElement('option');
+        o.value = a._id;
+        o.textContent = `${a.title} — ${a.price} ₼ (${a.city})${a.hasActiveCampaign ? ' — 🔥 aktiv kampaniya' : ''}`;
+        o.disabled = Boolean(a.hasActiveCampaign);
+        select.appendChild(o);
+      });
+      if (!(adsData.ads || []).length) {
+        const o = document.createElement('option');
+        o.textContent = 'Aktiv elanınız yoxdur';
+        o.disabled = true;
+        select.appendChild(o);
+      }
+
+      list.innerHTML = SERVICES.map((s) => `
+        <button type="button" data-key="${s.key}" style="text-align:left;padding:12px;border-radius:12px;border:1px solid var(--border-color,#374151);background:var(--bg-primary,#0b0f19);color:inherit;cursor:pointer;">
+          <div style="font-weight:700;font-size:13px;"><i class="${s.icon}" style="color:#a78bfa;margin-right:6px;"></i>${s.label}</div>
+          <div style="font-size:11px;color:var(--text-secondary,#94a3b8);margin-top:3px;">${s.desc}</div>
+          <div style="margin-top:6px;font-size:12px;font-weight:700;color:#10b981;">${s.credits} kredit</div>
+        </button>
+      `).join('');
+
+      list.querySelectorAll('button[data-key]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const adId = select.value;
+          if (!adId || select.selectedOptions[0]?.disabled) { msg.textContent = 'Əvvəlcə aktiv elan seçin.'; return; }
+          const key = btn.dataset.key;
+          const svc = SERVICES.find((s) => s.key === key);
+          if (!window.confirm(`"${svc.label}" xidməti üçün ${svc.credits} kredit istifadə olunacaq. Davam edilsin?`)) return;
+          msg.textContent = 'Göndərilir...';
+          const csrf = await getCsrfToken();
+          const res = await fetch(`${apiBase()}/credits/ads/${adId}/activate`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json',
+              ...authHeaders(),
+              'X-CSRF-Token': csrf.token,
+              'X-CSRF-Signed': csrf.signed,
+              Origin: window.location.origin
+            },
+            body: JSON.stringify({ serviceKey: key })
+          });
+          const data = await res.json().catch(() => ({}));
+          msg.textContent = data.message || (res.ok ? 'Aktivləşdirildi!' : 'Xəta baş verdi.');
+          if (res.ok && data.balance) window.renderCreditsWidget({ ...data.balance, expiresAtFormatted: data.balance.subscriptionExpiresAt ? new Date(data.balance.subscriptionExpiresAt).toLocaleDateString('az-AZ', { day: '2-digit', month: 'short' }) : '' });
+          if (res.ok) openServicesModal(); // siyahını yenilə (aktiv kampaniya olanlar disable olur)
+        });
+      });
+    } catch (e) {
+      msg.textContent = 'Xəta: ' + e.message;
+    }
+  }
+
+  function init() {
+    initCalculator();
+    const btn = document.getElementById('creditsServicesBtn');
+    if (btn) btn.addEventListener('click', openServicesModal);
+    loadCredits();
+    setInterval(loadCredits, 60000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

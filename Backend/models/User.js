@@ -41,6 +41,12 @@ const userSchema = new mongoose.Schema({
     activePackage: { type: String, enum: ['none', 'VIP', 'PRO', 'MINI', 'PLUS', 'MAX'], default: 'none' },
     packageExpiresAt: { type: Date, default: null },
     adCredits: { type: Number, default: 0, min: 0 },
+    // ── Yeni kredit iqtisadiyyatı: abunəlik krediti (30 gün yanır) + daimi kredit ──
+    subscriptionCredits: { type: Number, default: 0, min: 0 },
+    subscriptionCreditsExpireAt: { type: Date, default: null },
+    permanentCredits: { type: Number, default: 0, min: 0 },
+    // İlk Mini alımında 1 Flash Boost hədiyyəsi verilibmi?
+    miniBonusGranted: { type: Boolean, default: false },
 
     // ── Referral System ───────────────────────────────────
     referralCode: { type: String, unique: true, sparse: true },

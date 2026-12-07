@@ -184,7 +184,7 @@ async function seedAdmin() {
     }
 }
 
-const { expirePromotions, expireUnverifiedUsers, expireAds, notifyExpiringAds } = require('./utils/expiryChecker');
+const { expirePromotions, expireUnverifiedUsers, expireAds, notifyExpiringAds, expireSubscriptionCredits, applyScheduledBumps } = require('./utils/expiryChecker');
 const { acquireLock } = require('./utils/redisLock');
 const { cleanupOrphanedUploads } = require('./utils/uploadCleanup');
 
@@ -205,7 +205,9 @@ const runScheduledExpiryChecks = async () => {
             expirePromotions().catch(err => logger.error('Expiry check failed:', err.message)),
             expireAds().catch(err => logger.error('Ad expiry check failed:', err.message)),
             notifyExpiringAds().catch(err => logger.error('Ad expiry warning check failed:', err.message)),
-            expireUnverifiedUsers().catch(err => logger.error('Unverified expiry check failed:', err.message))
+            expireUnverifiedUsers().catch(err => logger.error('Unverified expiry check failed:', err.message)),
+            expireSubscriptionCredits().catch(err => logger.error('Credit expiry check failed:', err.message)),
+            applyScheduledBumps().catch(err => logger.error('Scheduled bumps failed:', err.message))
         ];
 
         if (process.env.CLEANUP_ORPHANS === 'true' && process.env.NODE_ENV === 'production') {
@@ -250,6 +252,17 @@ connectDB().then(async () => {
         if (!/index not found|ns not found/i.test(indexError.message || '')) {
             logger.warn(`TTL index drop alınmadı: ${indexError.message}`);
         }
+    }
+
+    // Bir dəfəlik: köhnə adCredits → daimi kredit miqrasiyası (kredit iqtisadiyyatı v1)
+    try {
+        const creditService = require('./services/creditService');
+        const mig = await creditService.migrateLegacyAdCredits();
+        if (mig && !mig.skipped && mig.migrated > 0) {
+            console.log(`✅ Köhnə reklam kreditləri daimi balansa köçürüldü: ${mig.migrated} istifadəçi`);
+        }
+    } catch (creditMigErr) {
+        logger.warn(`Kredit miqrasiyası alınmadı: ${creditMigErr.message}`);
     }
 
     if (process.env.DISABLE_IN_PROCESS_SCHEDULER !== 'true') {
@@ -460,6 +473,8 @@ app.use('/api/elanlar', adRoutes);
 app.use('/api/stores', require('./routes/storeRoutes'));
 app.use('/api/store-waitlist', require('./routes/storeWaitlistRoutes'));
 app.use('/api/support', require('./routes/supportRoutes'));
+// Kredit xidmətləri (Flash Boost, VIP Vitrini, Dominance və s. — kredit ilə)
+app.use('/api/credits', require('./routes/creditRoutes'));
 // TEMPORARY debug routes (admin-only) — /api/debug/last-users
 app.use('/api/debug', require('./routes/debugRoutes'));
 app.use('/api/wallet', require('./routes/walletRoutes'));

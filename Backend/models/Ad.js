@@ -69,6 +69,10 @@ const adSchema = new mongoose.Schema({
     isBoosted: { type: Boolean, default: false },
     boostedAt: { type: Date, default: null },
     boostCount: { type: Number, default: 0 },
+    // Kredit xidmətləri
+    scheduledBumps: { type: [Date], default: [] },          // Flash Boost qalan irəli çəkmələri
+    urgentSaleUntil: { type: Date, default: null },          // Təcili Satış nişanı (3 gün)
+    dominanceUntil: { type: Date, default: null },           // Dominance 24h Top 3
     promotionStartedAt: { type: Date, default: null },
     promotionExpiresAt: { type: Date, default: null },
 

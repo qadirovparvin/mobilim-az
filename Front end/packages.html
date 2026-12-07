@@ -161,6 +161,35 @@
             align-items: stretch;
         }
 
+        .package-calculator {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 24px;
+            margin: 0 0 28px;
+            color: #111827;
+        }
+
+        .package-calculator h3 { margin: 0 0 18px; font-size: 21px; font-weight: 800; }
+        .package-calculator-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .package-calculator-field { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 650; }
+        .package-calculator-field input {
+            width: 100%; box-sizing: border-box; border: 1px solid #d1d5db; border-radius: 10px;
+            background: #fff; padding: 11px 12px; color: #111827; font: inherit;
+        }
+        .package-calculator-field input:focus { outline: 2px solid #8b5cf6; outline-offset: 1px; }
+        .package-calculator-result { margin-top: 18px; border-radius: 14px; background: #fff; border: 1px solid #e5e7eb; padding: 16px; }
+        .package-calculator-result p { margin: 0 0 8px; line-height: 1.5; }
+        .package-calculator-result p:last-of-type { margin-bottom: 0; }
+        .package-calculator-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 15px; }
+        .package-calculator-option { border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; padding: 12px; font-size: 13px; line-height: 1.5; }
+        .package-calculator-option strong { display: block; font-size: 14px; }
+        .package-calculator-option.is-recommended { border-color: #8b5cf6; background: #f5f3ff; box-shadow: 0 0 0 1px #8b5cf6; }
+        .package-calculator-option-badge { display: block; color: #6d28d9; font-size: 11px; font-weight: 800; }
+        .package-calculator-warning { color: #9a3412; font-size: 13px; }
+        .package-calculator-button { margin-top: 15px; border: 0; border-radius: 10px; background: #6d28d9; color: #fff; padding: 12px 16px; font: inherit; font-weight: 750; cursor: pointer; }
+        .seller-pkg-card.calculator-highlight { outline: 3px solid #8b5cf6; outline-offset: 4px; scroll-margin-top: 24px; }
+
         .seller-pkg-card {
             background: var(--bg-secondary);
             border: 2px solid var(--border-color);
@@ -639,6 +668,9 @@
         }
 
         @media (max-width: 580px) {
+            .package-calculator { padding: 20px 16px; }
+            .package-calculator-fields, .package-calculator-options { grid-template-columns: 1fr; }
+            .package-calculator h3 { font-size: 19px; }
             .packages-hero h1 {
                 font-size: 28px;
             }
@@ -700,6 +732,27 @@
             <h2 data-translate="pkg-sec-title">Fəaliyyətinizə Uyğun Satıcı Paketini Seçin</h2>
             <p data-translate="pkg-sec-desc">Bütün paketlər alış tarixindən başlayaraq 30 gün qüvvədə qalır. 90 günlük seçim yoxdur.</p>
         </div>
+
+        <section class="package-calculator" aria-labelledby="package-calculator-title">
+            <h3 id="package-calculator-title" data-translate="pkg-calc-title">Hansı paket sizə sərfəlidir? 🧮</h3>
+            <div class="package-calculator-fields">
+                <label class="package-calculator-field" for="calculator-ad-count">
+                    <span data-translate="pkg-calc-ads-label">Ayda neçə aktiv elan yerləşdirəcəksiniz?</span>
+                    <input id="calculator-ad-count" type="number" min="1" max="200" step="1" value="15" inputmode="numeric" aria-describedby="package-calculator-result">
+                </label>
+                <label class="package-calculator-field" for="calculator-vip-count">
+                    <span data-translate="pkg-calc-vip-label">Neçəsinə VIP / Təcili Satış vuracaqsınız?</span>
+                    <input id="calculator-vip-count" type="number" min="0" max="100" step="1" value="5" inputmode="numeric" aria-describedby="package-calculator-result">
+                </label>
+            </div>
+            <div class="package-calculator-result" id="package-calculator-result" aria-live="polite">
+                <p id="package-calculator-recommendation"></p>
+                <p id="package-calculator-details"></p>
+                <p id="package-calculator-warning" class="package-calculator-warning" hidden></p>
+                <div class="package-calculator-options" id="package-calculator-options"></div>
+                <button class="package-calculator-button" id="package-calculator-select" type="button"></button>
+            </div>
+        </section>
 
         <div class="seller-packages-grid">
 
@@ -1083,6 +1136,131 @@
     <script src="JS/script.js"></script>
     <script>
         let selectedPackageData = null;
+
+        (() => {
+            const plans = [
+                { id: 'mini', name: 'Mini', ads: 15, credits: 12, price: 15.9 },
+                { id: 'plus', name: 'Plus', ads: 40, credits: 30, price: 26.9 },
+                { id: 'max', name: 'Max', ads: 90, credits: 70, price: 49.9 }
+            ];
+            const copy = {
+                AZ: {
+                    enough: (name, price) => `Sizə ${name} kifayətdir — ${price} AZN.`,
+                    needs: (ads, credits) => `Hesab: ${ads} aktiv elan və təxminən ${credits} reklam krediti (hər VIP/Təcili Satış elanı üçün 2 kredit).`,
+                    savings: '2 Mini paketi ilə müqayisədə 4,90 AZN qənaət və 6 əlavə kredit.',
+                    maxWarning: 'Hesabladığınız ehtiyac Max paketinin 90 elan və 70 kredit limitini keçir. Max mövcud paketlər arasında ən yaxın seçimdir.',
+                    button: name => `Tövsiyə olunanı seç: Satıcı ${name} Seç`,
+                    recommended: 'TÖVSİYƏ OLUNUR', plusBadge: 'ƏN SƏRFƏLİ', credit: 'kredit', ads: 'aktiv elan', perCredit: 'AZN / kredit'
+                },
+                ENG: {
+                    enough: (name, price) => `${name} is enough for you — ${price} AZN.`,
+                    needs: (ads, credits) => `Estimate: ${ads} active listings and about ${credits} ad credits (2 credits per VIP/Urgent listing).`,
+                    savings: 'Save 4.90 AZN versus two Mini packages and get 6 extra credits.',
+                    maxWarning: 'Your estimate exceeds Max limits of 90 listings and 70 credits. Max is the closest available package.',
+                    button: name => `Select recommended: Seller ${name}`,
+                    recommended: 'RECOMMENDED', plusBadge: 'BEST VALUE', credit: 'credits', ads: 'active listings', perCredit: 'AZN / credit'
+                },
+                RUS: {
+                    enough: (name, price) => `Вам подойдет ${name} — ${price} AZN.`,
+                    needs: (ads, credits) => `Расчет: ${ads} активных объявлений и около ${credits} рекламных кредитов (2 кредита за VIP/Срочную продажу).`,
+                    savings: 'Экономия 4,90 AZN по сравнению с двумя пакетами Mini и на 6 кредитов больше.',
+                    maxWarning: 'Расчет превышает лимиты Max: 90 объявлений и 70 кредитов. Max — ближайший доступный пакет.',
+                    button: name => `Выбрать рекомендацию: Продавец ${name}`,
+                    recommended: 'РЕКОМЕНДУЕМ', plusBadge: 'ВЫГОДНЕЕ ВСЕГО', credit: 'кредитов', ads: 'активных объявлений', perCredit: 'AZN / кредит'
+                }
+            };
+            const adsInput = document.getElementById('calculator-ad-count');
+            const vipInput = document.getElementById('calculator-vip-count');
+            const recommendationEl = document.getElementById('package-calculator-recommendation');
+            const detailsEl = document.getElementById('package-calculator-details');
+            const warningEl = document.getElementById('package-calculator-warning');
+            const optionsEl = document.getElementById('package-calculator-options');
+            const chooseButton = document.getElementById('package-calculator-select');
+            let recommendedPlan = plans[0];
+
+            function renderCalculator() {
+                const lang = (localStorage.getItem('lang') || 'AZ').toUpperCase();
+                const text = copy[lang] || copy.AZ;
+                // İstifadəçi sahəni təmizləyəndə dəyəri dərhal dəyişmirik (yazmağı pozmasın).
+                // Hesablama üçün boş/yanlış dəyər standart hədlərə salınır; normallaşdırma blur/change-də olur.
+                const adRaw = Number.parseInt(adsInput.value, 10);
+                const vipRaw = Number.parseInt(vipInput.value, 10);
+                const adCount = Number.isFinite(adRaw) ? Math.max(1, Math.min(200, adRaw)) : 15;
+                const vipCount = Number.isFinite(vipRaw) ? Math.max(0, Math.min(100, vipRaw)) : 0;
+                const neededCredits = vipCount * 2;
+
+                recommendedPlan = neededCredits <= 12 && adCount <= 15
+                    ? plans[0]
+                    : neededCredits <= 30 && adCount <= 40 ? plans[1] : plans[2];
+                const price = recommendedPlan.price.toFixed(2).replace('.', ',');
+                recommendationEl.textContent = text.enough(recommendedPlan.name, price);
+                detailsEl.textContent = text.needs(adCount, neededCredits);
+                warningEl.hidden = adCount <= 90 && neededCredits <= 70;
+                warningEl.textContent = text.maxWarning;
+                optionsEl.replaceChildren();
+
+                plans.forEach(plan => {
+                    const card = document.createElement('div');
+                    card.className = `package-calculator-option${plan.id === recommendedPlan.id ? ' is-recommended' : ''}`;
+                    const title = document.createElement('strong');
+                    title.textContent = `${plan.name}: ${plan.credits} ${text.credit} / ${plan.price.toFixed(2).replace('.', ',')} AZN`;
+                    const capacity = document.createElement('span');
+                    const perCredit = (Math.round((plan.price / plan.credits) * 100) / 100).toFixed(2).replace('.', ',');
+                    capacity.textContent = `${plan.ads} ${text.ads} · ${perCredit} ${text.perCredit}`;
+                    card.append(title, capacity);
+                    if (plan.id === 'plus') {
+                        const plusBadge = document.createElement('span');
+                        plusBadge.className = 'package-calculator-option-badge';
+                        plusBadge.textContent = text.plusBadge;
+                        card.append(plusBadge);
+                    }
+                    if (plan.id === recommendedPlan.id) {
+                        const badge = document.createElement('span');
+                        badge.className = 'package-calculator-option-badge';
+                        badge.textContent = text.recommended;
+                        card.append(badge);
+                    }
+                    optionsEl.append(card);
+                });
+
+                detailsEl.dataset.savings = recommendedPlan.id === 'plus' ? text.savings : '';
+                if (detailsEl.dataset.savings) detailsEl.textContent += ` ${detailsEl.dataset.savings}`;
+                chooseButton.textContent = text.button(recommendedPlan.name);
+            }
+
+            function normalizeInputs() {
+                const adRaw = Number.parseInt(adsInput.value, 10);
+                const vipRaw = Number.parseInt(vipInput.value, 10);
+                adsInput.value = Number.isFinite(adRaw) ? Math.max(1, Math.min(200, adRaw)) : 15;
+                vipInput.value = Number.isFinite(vipRaw) ? Math.max(0, Math.min(100, vipRaw)) : 0;
+            }
+
+            [adsInput, vipInput].forEach(input => {
+                input.addEventListener('input', renderCalculator);
+                input.addEventListener('change', () => {
+                    normalizeInputs();
+                    renderCalculator();
+                    // Analytics (server endpoint yoxdur — console.log kifayətdir)
+                    console.log('[package-calculator]', {
+                        elanCount: Number(adsInput.value),
+                        vipCount: Number(vipInput.value),
+                        neededCredits: Number(vipInput.value) * 2,
+                        recommended: recommendedPlan.id
+                    });
+                });
+            });
+            document.addEventListener('mobilaz:languagechange', renderCalculator);
+            chooseButton.addEventListener('click', () => {
+                document.querySelectorAll('.seller-pkg-card.calculator-highlight').forEach(card => card.classList.remove('calculator-highlight'));
+                const card = document.getElementById(`card-${recommendedPlan.id}`);
+                if (!card) return;
+                card.classList.add('calculator-highlight');
+                card.setAttribute('tabindex', '-1');
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.focus({ preventScroll: true });
+            });
+            renderCalculator();
+        })();
 
         function getStoredUserSafe() {
             try {

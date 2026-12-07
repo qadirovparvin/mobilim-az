@@ -9,7 +9,7 @@
  */
 const crypto = require('crypto');
 const User = require('../models/User');
-const { RENEWAL_CARRYOVER_PERCENT, RENEWAL_CARRYOVER_MAX, PACKAGE_CREDITS } = require('../config/creditServices');
+const { RENEWAL_CARRYOVER_PERCENT, RENEWAL_CARRYOVER_MAX, EXPIRY_TRANSFER_PERCENT, EXPIRY_TRANSFER_MAX, PACKAGE_CREDITS } = require('../config/creditServices');
 const { acquireJobLock, releaseJobLock } = require('../utils/jobLock');
 
 // ── Balans xülasəsi ──────────────────────────────────────────────────────
@@ -101,17 +101,34 @@ const applyPackageCredits = async (user, { packageCode, creditsToAward, expiresA
     return plan;
 };
 
-// ── Müddəti bitmiş abunəlik kreditlərinin yandırılması ───────────────────
+// ── Müddəti bitən abunəlik kreditləri: 30% (maks 5) YANMIR → daimi balansa keçir ──
 const burnExpiredSubscriptionCredits = async () => {
     const now = new Date();
-    const res = await User.updateMany(
-        {
-            subscriptionCreditsExpireAt: { $ne: null, $lte: now },
-            subscriptionCredits: { $gt: 0 }
-        },
-        { $set: { subscriptionCredits: 0, subscriptionCreditsExpireAt: null } }
-    );
-    return res.modifiedCount || 0;
+    // Yalnız krediti >0 olanlar (İKİNCİ dəfə işləsə də təkrar keçirməsin deyə
+    // subscriptionCredits > 0 şərti qorunur — artıq keçirilənlərdə sub=0 olur)
+    const users = await User.find({
+        subscriptionCreditsExpireAt: { $ne: null, $lte: now },
+        subscriptionCredits: { $gt: 0 }
+    }).select('_id subscriptionCredits permanentCredits');
+
+    let transferred = 0;
+    let count = 0;
+    for (const u of users) {
+        const sub = Number(u.subscriptionCredits || 0);
+        const transfer = Math.min(Math.floor(sub * EXPIRY_TRANSFER_PERCENT), EXPIRY_TRANSFER_MAX);
+        const res = await User.updateOne(
+            { _id: u._id },
+            {
+                $inc: { permanentCredits: transfer },
+                $set: { subscriptionCredits: 0, subscriptionCreditsExpireAt: null }
+            }
+        );
+        if (res.modifiedCount || res.matchedCount) {
+            transferred += transfer;
+            count += 1;
+        }
+    }
+    return { transferred, users: count };
 };
 
 // ── Köhnə adCredits → daimi kredit miqrasiyası (bir dəfə, JobLock ilə) ───

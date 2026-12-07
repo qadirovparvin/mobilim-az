@@ -1028,7 +1028,7 @@
     <!-- Dynamic Footer Placeholder -->
     <div id="footer-placeholder"></div>
 
-    <!-- Purchase Confirmation Modal -->
+    <!-- Package INFO Modal (ödəniş YOXDUR — sadəcə məlumat; ödəniş mağaza aktivləşdikdən sonra başqa səhifədə) -->
     <div id="packagePurchaseModal" class="purchase-modal-overlay">
         <div class="purchase-modal-card">
             <button type="button" class="modal-close-x" onclick="closePackagePurchase()"><i class="fas fa-times"></i></button>
@@ -1037,10 +1037,10 @@
                     <i class="fas fa-shield-halved"></i>
                 </div>
                 <h3 id="modalPkgTitle" style="font-size: 20px; font-weight: 800; margin: 0 0 6px;">Satıcı Paketi</h3>
-                <p id="modalPkgDesc" style="font-size: 13.5px; color: var(--text-secondary); margin: 0;">30 günlük aktivləşdirmə</p>
+                <p id="modalPkgDesc" style="font-size: 13.5px; color: var(--text-secondary); margin: 0;">30 günlük rəsmi satıcı paketi</p>
             </div>
 
-            <!-- Details -->
+            <!-- Məlumat kartı (ödəniş/balans YOX) -->
             <div style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; margin-bottom: 20px;">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px;">
                     <span style="color: var(--text-secondary);">Qiymət:</span>
@@ -1060,29 +1060,17 @@
                 </div>
             </div>
 
-            <!-- User Balance Status -->
-            <div id="modalUserBalanceBox" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 13.5px; color: var(--text-secondary);"><i class="fas fa-wallet" style="margin-right: 6px;"></i> Daxili Balansınız:</span>
-                <strong id="modalUserBalanceVal" style="font-size: 15px; color: var(--text-primary);">0.00 AZN</strong>
+            <!-- Qeyd: ödəniş mağaza aktivləşdikdən sonra -->
+            <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: 12px; padding: 12px 14px; margin-bottom: 20px; color: var(--text-secondary); font-size: 13px;">
+                <i class="fas fa-info-circle" style="margin-right: 6px; color: #6366f1;"></i>
+                Ödəniş mağazanız aktivləşdikdən sonra ayrıca səhifədə həyata keçiriləcək.
             </div>
 
-            <!-- Shortfall Warning -->
-            <div id="modalShortfallBox" style="display:none; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 12px 14px; margin-bottom: 20px; color: #f87171; font-size: 13px;">
-                <i class="fas fa-exclamation-triangle" style="margin-right: 6px;"></i>
-                <span id="modalShortfallText">Balansınızda çatışmayan məbləğ var.</span>
-            </div>
-
-            <!-- Actions -->
+            <!-- Footer: yalnız bağla -->
             <div style="display: flex; flex-direction: column; gap: 10px;">
-                <button type="button" id="btnModalConfirm" class="btn-select-package filled" onclick="confirmPackagePurchase()">
-                    <i class="fas fa-check-circle"></i> Balansdan Ödə və Aktivləşdir
+                <button type="button" class="btn-select-package filled" onclick="closePackagePurchase()">
+                    <i class="fas fa-check-circle"></i> Anladım
                 </button>
-                <a id="btnModalTopUp" href="cabinet.html#panel-billing" class="btn-select-package gold" style="display: none; text-decoration: none;">
-                    <i class="fas fa-plus-circle"></i> Balansı Artır
-                </a>
-                <a id="btnModalLogin" href="login.html" class="btn-select-package filled" style="display: none; text-decoration: none;">
-                    <i class="fas fa-sign-in-alt"></i> Giriş Edin
-                </a>
             </div>
         </div>
     </div>
@@ -1113,50 +1101,8 @@
             document.getElementById('modalPkgAds').textContent = ads + ' elan';
             document.getElementById('modalPkgCredits').textContent = credits + ' kredit';
 
-            const user = getStoredUserSafe();
-            const token = localStorage.getItem('token');
-
-            const balanceBox = document.getElementById('modalUserBalanceBox');
-            const shortfallBox = document.getElementById('modalShortfallBox');
-            const shortfallText = document.getElementById('modalShortfallText');
-            const confirmBtn = document.getElementById('btnModalConfirm');
-            const topUpBtn = document.getElementById('btnModalTopUp');
-            const loginBtn = document.getElementById('btnModalLogin');
-
-            if (!token || !user) {
-                balanceBox.style.display = 'none';
-                shortfallBox.style.display = 'block';
-                shortfallBox.style.background = 'rgba(99, 102, 241, 0.1)';
-                shortfallBox.style.borderColor = 'rgba(99, 102, 241, 0.3)';
-                shortfallBox.style.color = 'var(--text-primary)';
-                shortfallText.textContent = 'Paketi aktivləşdirmək üçün zəhmət olmasa hesabınıza daxil olun.';
-                confirmBtn.style.display = 'none';
-                topUpBtn.style.display = 'none';
-                loginBtn.style.display = 'flex';
-            } else {
-                const balance = Number(user.walletBalance || 0);
-                balanceBox.style.display = 'flex';
-                document.getElementById('modalUserBalanceVal').textContent = balance.toFixed(2) + ' AZN';
-                loginBtn.style.display = 'none';
-
-                if (balance < price) {
-                    const diff = (price - balance).toFixed(2);
-                    shortfallBox.style.display = 'block';
-                    shortfallBox.style.background = 'rgba(239, 68, 68, 0.1)';
-                    shortfallBox.style.borderColor = 'rgba(239, 68, 68, 0.3)';
-                    shortfallBox.style.color = '#f87171';
-                    shortfallText.innerHTML = `Balansınızda <strong>${diff} AZN</strong> çatışmır. Zəhmət olmasa balansı artırın.`;
-                    confirmBtn.style.display = 'none';
-                    topUpBtn.style.display = 'flex';
-                    topUpBtn.innerHTML = `<i class="fas fa-plus-circle"></i> Balansı Artır (+${diff} AZN)`;
-                    topUpBtn.href = `cabinet.html#panel-billing`;
-                } else {
-                    shortfallBox.style.display = 'none';
-                    confirmBtn.style.display = 'flex';
-                    topUpBtn.style.display = 'none';
-                }
-            }
-
+            // SADƏ MƏLUMAT MODALI: balans/ödəniş/checkout məntiqi YOXDUR.
+            // Ödəniş mağaza aktivləşdikdən sonra ayrıca səhifədə həyata keçiriləcək.
             document.getElementById('packagePurchaseModal').style.display = 'flex';
         }
 
@@ -1172,53 +1118,6 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closePackagePurchase();
         });
-
-        async function confirmPackagePurchase() {
-            if (!selectedPackageData) return;
-            const token = localStorage.getItem('token');
-            if (!token) {
-                window.location.href = 'login.html';
-                return;
-            }
-
-            const confirmBtn = document.getElementById('btnModalConfirm');
-            confirmBtn.disabled = true;
-            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> İşlənir...';
-
-            try {
-                const productId = `${selectedPackageData.id}-30`;
-                const idempotencyKey = `pkg-${selectedPackageData.id}-${Date.now()}`;
-
-                const response = await fetch(`${API_BASE}/wallet/packages/purchase`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify({ productId, idempotencyKey })
-                });
-
-                const data = await response.json();
-                if (!response.ok) {
-                    throw new Error(data.message || 'Ödəniş zamanı xəta baş verdi');
-                }
-
-                // Update stored user
-                const user = getStoredUserSafe() || {};
-                user.walletBalance = data.walletBalance !== undefined ? data.walletBalance : user.walletBalance;
-                user.activePackage = data.activePackage;
-                user.packageExpiresAt = data.packageExpiresAt;
-                localStorage.setItem('user', JSON.stringify(user));
-
-                alert(`Təbriklər! ${selectedPackageData.name} uğurla aktivləşdirildi. Bütün imkanlar 30 gün ərzində qüvvədədir.`);
-                closePackagePurchase();
-                window.location.href = 'cabinet.html';
-            } catch (err) {
-                alert(err.message || 'Xəta baş verdi');
-                confirmBtn.disabled = false;
-                confirmBtn.innerHTML = '<i class="fas fa-check-circle"></i> Balansdan Ödə və Aktivləşdir';
-            }
-        }
     </script>
 </body>
 

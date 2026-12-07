@@ -4024,7 +4024,7 @@ window.shareReferral = function (platform) {
     const legend = document.getElementById('creditsLegendText');
     if (legend) {
       legend.textContent = credits.expiresAtFormatted
-        ? `Abunəlik kreditləri ${credits.expiresAtFormatted}-da yanır · Daimi kreditlər heç vaxt yanmır`
+        ? `Abunəlik kreditləri ${credits.expiresAtFormatted}-da yanır · Bitəndə 30%-i (maks 5) daimi balansa keçir`
         : 'Abunəlik krediti yoxdur · Daimi kreditlər heç vaxt yanmır';
     }
   };

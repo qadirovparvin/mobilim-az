@@ -325,39 +325,6 @@ async function notifyExpiringAds() {
     });
 }
 
-// ── Kredit sistemi: bitmiş abunəlik kreditləri yanır + planlı bump-lar tətbiq olunur ──
-async function expireSubscriptionCredits() {
-    const creditService = require('../services/creditService');
-    const burned = await creditService.burnExpiredSubscriptionCredits();
-    if (burned > 0) console.log(`🔥 Expiry check: ${burned} istifadəçinin müddəti bitmiş abunəlik kreditləri yandırıldı.`);
-    return burned;
-}
-
-async function applyScheduledBumps() {
-    const Ad = require('../models/Ad');
-    const now = new Date();
-    const ads = await Ad.find({
-        status: { $nin: ['deleted', 'rejected', 'expired', 'archived'] },
-        scheduledBumps: { $exists: true, $ne: [] }
-    }).select('_id createdAt boostedAt boostCount scheduledBumps').limit(200);
-
-    let applied = 0;
-    for (const ad of ads) {
-        const due = (ad.scheduledBumps || []).filter((d) => d && new Date(d) <= now);
-        if (!due.length) continue;
-        const remaining = (ad.scheduledBumps || []).filter((d) => !due.includes(d));
-        ad.createdAt = now;
-        ad.boostedAt = now;
-        ad.isBoosted = true;
-        ad.boostCount = (ad.boostCount || 0) + due.length;
-        ad.scheduledBumps = remaining;
-        await ad.save();
-        applied += due.length;
-    }
-    if (applied > 0) console.log(`🚀 Expiry check: ${applied} planlı irəli çəkmə tətbiq edildi.`);
-    return applied;
-}
-
 async function expireUnverifiedUsers() {
     const now = new Date();
     const unverifiedUsers = await User.find({
@@ -383,12 +350,12 @@ async function expireUnverifiedUsers() {
     return count;
 }
 
-// ── Kredit sistemi: bitmiş abunəlik kreditləri yanır + planlı bump-lar tətbiq olunur ──
+// ── Kredit sistemi: bitmiş abunəlik kreditləri 30% (maks 5) daimi balansa keçir + planlı bump-lar ──
 async function expireSubscriptionCredits() {
     const creditService = require('../services/creditService');
-    const burned = await creditService.burnExpiredSubscriptionCredits();
-    if (burned > 0) console.log(`🔥 Expiry check: ${burned} istifadəçinin müddəti bitmiş abunəlik kreditləri yandırıldı.`);
-    return burned;
+    const result = await creditService.burnExpiredSubscriptionCredits();
+    if (result.users > 0) console.log(`♻️ Expiry check: ${result.users} istifadəçinin bitmiş abunəlik krediti daimi balansa keçirildi (30% / maks 5).`);
+    return result;
 }
 
 async function applyScheduledBumps() {

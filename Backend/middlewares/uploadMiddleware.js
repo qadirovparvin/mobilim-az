@@ -16,19 +16,29 @@ const {
 const logger = require('../utils/logger');
 
 // ── Cloudinary (persistent şəkil saxlama) — açarlar varsa AVTOMATIK aktivləşir ──
-// Yoxdursa köhnə disk rejimi işləyir (free mode, switchable).
+// Dəstəklənən konfiqurasiya formaları:
+//   1) CLOUDINARY_URL=cloudinary://key:secret@cloud_name  (tək dəyişən)
+//   2) CLOUDINARY_CLOUD_NAME + CLOUDINARY_API_KEY + CLOUDINARY_API_SECRET
+// Heç biri yoxdursa köhnə disk rejimi işləyir (free mode, switchable).
+const CLOUDINARY_URL = process.env.CLOUDINARY_URL;
 const CLOUDINARY_CONFIGURED = Boolean(
-    process.env.CLOUDINARY_CLOUD_NAME &&
-    process.env.CLOUDINARY_API_KEY &&
-    process.env.CLOUDINARY_API_SECRET
+    CLOUDINARY_URL ||
+    (process.env.CLOUDINARY_CLOUD_NAME &&
+     process.env.CLOUDINARY_API_KEY &&
+     process.env.CLOUDINARY_API_SECRET)
 );
 if (CLOUDINARY_CONFIGURED) {
-    cloudinary.config({
-        cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-        api_key: process.env.CLOUDINARY_API_KEY,
-        api_secret: process.env.CLOUDINARY_API_SECRET,
-        secure: true
-    });
+    if (process.env.CLOUDINARY_CLOUD_NAME) {
+        cloudinary.config({
+            cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+            api_key: process.env.CLOUDINARY_API_KEY,
+            api_secret: process.env.CLOUDINARY_API_SECRET,
+            secure: true
+        });
+    } else {
+        // SDK CLOUDINARY_URL-i özü oxuyur; secure:true əlavə olunur
+        cloudinary.config({ secure: true });
+    }
     console.log('☁️ Cloudinary aktif — şəkillər persistent saxlanılacaq');
 } else {
     console.log('⚠️ Cloudinary konfiqurasiyası yoxdur — şəkillər LOKAL DISK-də saxlanılır (Render restart-da İTİRİLİR!)');

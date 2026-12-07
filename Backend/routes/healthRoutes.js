@@ -9,6 +9,14 @@ const Ad = require('../models/Ad');
 
 const IMAGE_CT_RE = /^image\/(?!svg)/i; // svg placeholder → broken
 
+// Şəkil saxlama rejimi: cloudinary (persistent) yoxsa lokal disk (ephemeral)
+const isCloudinaryConfigured = () => Boolean(
+    process.env.CLOUDINARY_URL ||
+    (process.env.CLOUDINARY_CLOUD_NAME &&
+     process.env.CLOUDINARY_API_KEY &&
+     process.env.CLOUDINARY_API_SECRET)
+);
+
 const checkOne = async (url) => {
     try {
         // lokal /uploads faylları üçün HEAD yox — GET (Express static HEAD də dəstəkləyir, amma təhlükəsiz GET)
@@ -46,8 +54,14 @@ router.get('/images', async (req, res) => {
         }
 
         const broken = checks.filter((c) => !c.ok).length;
+        const persistent = isCloudinaryConfigured();
         res.json({
             success: true,
+            storage: {
+                mode: persistent ? 'cloudinary' : 'local-disk',
+                persistent,
+                warning: persistent ? null : 'CLOUDINARY_URL və ya CLOUDINARY_* açarları təyin edilməyib — Render restart-da şəkillər itir'
+            },
             checked: checks.length,
             ok: checks.length - broken,
             broken,

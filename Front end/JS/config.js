@@ -860,16 +860,28 @@ function handleGenericApiError(status) {
                 const isAdsCall = reqUrl.includes('/ads') || reqUrl.includes('/listings') || reqUrl.includes('/items') || reqUrl.includes('/elanlar');
 
                 if ((res.status === 401 || res.status === 403) && !isLoginRequest && !isBoostRequest && !isNotifUnread && !isRefreshCall && !isAdsCall) {
+                    // ── FIX: "no token / token failed / token revoked" toast-ları SƏSSİZDİR ──
+                    // 401/403 auth xətaları raw backend mesajı ilə toast EDİLMİR:
+                    //  - qonaq üçün bu çağırışlar normaldır (auth axını özü idarə edir)
+                    //  - köhnə/expired token üçün səhifə öz redirect/state idarəetməsi var
                     try {
                         const clone = res.clone();
-                        const data = await clone.json();
-                        if (data.message) {
-                            window.toast?.show(data.message, 'error');
+                        const data = await clone.json().catch(() => ({}));
+                        const msg = String(data.message || '');
+                        const hasAuthContext = Boolean(
+                            localStorage.getItem('token') || sessionStorage.getItem('token') ||
+                            localStorage.getItem('adminToken') || sessionStorage.getItem('adminToken')
+                        );
+                        if (res.status === 401) {
+                            console.debug('[api] 401 (silent, no toast):', reqUrl, msg);
+                        } else if (!msg || !hasAuthContext || /no token|token failed|token revoked|token tapılmadı|CSRF token|Not authorized/i.test(msg)) {
+                            console.debug('[api] 403 auth-guard (silent, no toast):', reqUrl, msg);
                         } else {
-                            handleGenericApiError(res.status);
+                            // Əsl icazə (permission) xətası — məs. admin əməliyyatı → toast qalır
+                            window.toast?.show(msg, 'error');
                         }
                     } catch (e) {
-                        handleGenericApiError(res.status);
+                        console.debug('[api] auth-guard (silent):', reqUrl);
                     }
                 }
             }

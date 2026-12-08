@@ -29,6 +29,9 @@ const {
 const { getCache, setCache, invalidateCache } = require('../utils/redisClient');
 const { activeListingFilter, activeVipFilter, hasActiveVip } = require('../utils/listingVisibility');
 const { normalizePhone } = require('../utils/phoneUtils');
+const { STANDARD_BRANDS, BRAND_MODELS: STANDARD_BRAND_MODELS } = require('../utils/standardCatalog');
+
+const escapeRegex = (value) => String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // ─── Promotion pricing (AZN) ────────────────────────────────
 const BOOST_PRICES = { Urgent: 3, BumpUp: 3, VIP: 5, Premium: 10, PRO: 10 };
@@ -141,16 +144,39 @@ const getAds = async (req, res, next) => {
         }
         if (brand && brand !== 'any' && brand !== 'both') {
             const cleanBrand = readString(brand, { fieldName: 'brand', maxLength: 80 });
-            const escapedBrand = cleanBrand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            filter.brand = { $regex: new RegExp(`^${escapedBrand}$`, 'i') };
+            if (cleanBrand.toLowerCase() === 'other') {
+                // "Digər markalar" — standart kataloqda olmayan brendlər (Meizu, iTel və s.)
+                filter.brand = { $nin: STANDARD_BRANDS.map((b) => new RegExp(`^${escapeRegex(b)}$`, 'i')) };
+            } else {
+                const escapedBrand = cleanBrand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                filter.brand = { $regex: new RegExp(`^${escapedBrand}$`, 'i') };
+            }
         }
         if (model && model !== 'any' && model !== 'both') {
             const cleanModel = readString(model, { fieldName: 'model', maxLength: 120 });
-            const escapedModel = cleanModel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            filter.modelName = { $regex: escapedModel, $options: 'i' };
+            if (cleanModel.toLowerCase() === 'other') {
+                // "Digər modellər" — kataloqda olmayan (custom) model adları.
+                // Marka seçilibsə yalnız həmin markanın standart modelləri istisna edilir.
+                const brandForModels = (brand && brand !== 'any' && brand !== 'both' && String(brand).toLowerCase() !== 'other') ? brand : '';
+                const brandKey = brandForModels
+                    ? Object.keys(STANDARD_BRAND_MODELS).find((k) => k.toLowerCase() === String(brandForModels).toLowerCase())
+                    : '';
+                const modelPool = (brandKey && Array.isArray(STANDARD_BRAND_MODELS[brandKey]))
+                    ? STANDARD_BRAND_MODELS[brandKey]
+                    : Object.values(STANDARD_BRAND_MODELS).flat();
+                const uniqueModels = [...new Set(modelPool)];
+                filter.modelName = { $nin: uniqueModels.map((m) => new RegExp(`^${escapeRegex(m)}$`, 'i')) };
+            } else {
+                const escapedModel = cleanModel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                filter.modelName = { $regex: escapedModel, $options: 'i' };
+            }
         }
         if (city && city !== 'any' && city !== 'both') {
-            filter.city = readString(city, { fieldName: 'city', maxLength: 80 });
+            const cleanCity = readString(city, { fieldName: 'city', maxLength: 80 });
+            // Böyük-kiçik hərf və ə/e yazılış fərqlərinə dözümlü (Abşeron/Abşəron kimi köhnə qeydlər)
+            const accentMap = { 'ə': '[əe]', 'e': '[əe]', 'ı': '[ıi]', 'i': '[ıi]' };
+            const flexibleCity = escapeRegex(cleanCity).replace(/[əeıi]/g, (ch) => accentMap[ch] || ch);
+            filter.city = { $regex: `^${flexibleCity}$`, $options: 'i' };
         }
         if (condition && condition !== 'any' && condition !== 'both') {
             const rawCond = String(condition).trim().toLowerCase();
@@ -193,11 +219,14 @@ const getAds = async (req, res, next) => {
             const cleanStorage = readString(storageVal, { fieldName: 'storage', maxLength: 80 });
             let storageRegex;
             if (cleanStorage === 'below-64') {
-                // Köhnə "64 GB-dan az" dəyərləri də daxil edilir
+                // Köhnə "64 GB-dan az" dəyərləri də daxil edilir (köhnə URL-lər üçün backward-compat)
                 storageRegex = { $regex: '(^|\\D)(4|8|16|32)\\s*(gb|g|$)|64-dan-az|below-64', $options: 'i' };
             } else if (cleanStorage === '512+') {
-                // 512 GB, 1 TB, 2 TB və köhnə "512 GB-dan çox" dəyərləri
+                // 512 GB, 1 TB, 2 TB və köhnə "512 GB-dan çox" dəyərləri (köhnə URL-lər üçün)
                 storageRegex = { $regex: '(^|\\D)(512|1024|2048)\\s*(gb|g|$)|[12]\\s*tb|512-den-cox|512\\+', $options: 'i' };
+            } else if (cleanStorage === '1024+') {
+                // "1 TB+" — 1 TB və 2 TB yaddaşlar
+                storageRegex = { $regex: '(^|\\D)(1024|2048)\\s*(gb|g|$)|[12]\\s*tb|512-den-cox|512\\+', $options: 'i' };
             } else {
                 const escapedStorage = cleanStorage.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 storageRegex = { $regex: `(^|\\D)${escapedStorage}(\\s*gb|\\s*g|\\D|$)`, $options: 'i' };

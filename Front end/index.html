@@ -173,11 +173,18 @@
               <label class="filter-label"><i class="fas fa-map-marker-alt"></i> <span class="city"
                   data-translate="city">Şəhər</span></label>
               <select class="filter-select" data-filter="city">
-                <option value="" class="all-city" data-translate="all-city"> - Bütün şəhərlər - </option>
+                <option value="" class="all-city" data-translate="all-city">Bütün şəhərlər</option>
+                <!-- Dəyərlər DB-dəki (elan formasındaki) Azərbaycan adları ilə uyğundur -->
                 <option value="Bakı" class="Baku" data-translate="Baku"> Bakı </option>
                 <option value="Sumqayıt" class="Sumqayit" data-translate="Sumqayit"> Sumqayıt </option>
                 <option value="Gəncə" class="Ganja" data-translate="Ganja"> Gəncə </option>
+                <option value="Xırdalan" class="Xirdalan" data-translate="Xirdalan"> Xırdalan </option>
                 <option value="Abşeron" class="Absheron" data-translate="Absheron"> Abşeron </option>
+                <option value="Mingəçevir" class="Mingachevir" data-translate="Mingachevir"> Mingəçevir </option>
+                <option value="Naxçıvan" class="Nakhchivan" data-translate="Nakhchivan"> Naxçıvan </option>
+                <option value="Şəki" class="Shaki" data-translate="Shaki"> Şəki </option>
+                <option value="Şirvan" class="Shirvan" data-translate="Shirvan"> Şirvan </option>
+                <option value="Lənkəran" class="Lankaran" data-translate="Lankaran"> Lənkəran </option>
                 <option value="Ağcabədi" class="Agcabedi" data-translate="Agcabedi"> Ağcabədi </option>
                 <option value="Ağdam" class="Agdam" data-translate="Agdam"> Ağdam </option>
                 <option value="Ağdaş" class="Agdash" data-translate="Agdash"> Ağdaş </option>
@@ -202,12 +209,9 @@
                 <option value="Kəlbəcər" class="Kalbajar" data-translate="Kalbajar"> Kəlbəcər </option>
                 <option value="Kürdəmir" class="Kurdamir" data-translate="Kurdamir"> Kürdəmir </option>
                 <option value="Laçın" class="Lachin" data-translate="Lachin"> Laçın </option>
-                <option value="Lənkəran" class="Lankaran" data-translate="Lankaran"> Lənkəran </option>
                 <option value="Lerik" class="Lerik" data-translate="Lerik"> Lerik </option>
                 <option value="Masallı" class="Masalli" data-translate="Masalli"> Masallı </option>
-                <option value="Mingəçevir" class="Mingachevir" data-translate="Mingachevir"> Mingəçevir </option>
                 <option value="Naftalan" class="Naftalan" data-translate="Naftalan"> Naftalan </option>
-                <option value="Naxçıvan" class="Nakhchivan" data-translate="Nakhchivan"> Naxçıvan </option>
                 <option value="Neftçala" class="Neftchala" data-translate="Neftchala"> Neftçala </option>
                 <option value="Oğuz" class="Oguz" data-translate="Oguz"> Oğuz </option>
                 <option value="Qəbələ" class="Qabala" data-translate="Qabala"> Qəbələ </option>
@@ -220,9 +224,7 @@
                 <option value="Sabirabad" class="Sabirabad" data-translate="Sabirabad"> Sabirabad </option>
                 <option value="Salyan" class="Salyan" data-translate="Salyan"> Salyan </option>
                 <option value="Şabran" class="Shabran" data-translate="Shabran"> Şabran </option>
-                <option value="Şəki" class="Shaki" data-translate="Shaki"> Şəki </option>
                 <option value="Şamaxı" class="Shamakhi" data-translate="Shamakhi"> Şamaxı </option>
-                <option value="Şirvan" class="Shirvan" data-translate="Shirvan"> Şirvan </option>
                 <option value="Şuşa" class="Shusha" data-translate="Shusha"> Şuşa </option>
                 <option value="Siyəzən" class="Siazan" data-translate="Siazan"> Siyəzən </option>
                 <option value="Tərtər" class="Tartar" data-translate="Tartar"> Tərtər </option>
@@ -241,8 +243,12 @@
               <label class="filter-label"><i class="fas fa-hdd"></i> <span data-translate="filter-memory-label">Yaddaş
                   (ROM)</span></label>
               <div class="memory-buttons filter-btn-group" data-group="memory">
-                <button class="filter-pill memory-button" data-value="below-64"><span
-                    data-translate="memory-button-below-64">64 GB-dən az</span></button>
+                <button class="filter-pill memory-button active" data-value="any"><span
+                    data-translate="filter-all">Bütün</span></button>
+                <button class="filter-pill memory-button" data-value="16"><span class="memory-button-16"
+                    data-translate="memory-button-16">16 GB</span></button>
+                <button class="filter-pill memory-button" data-value="32"><span class="memory-button-32"
+                    data-translate="memory-button-32">32 GB</span></button>
                 <button class="filter-pill memory-button" data-value="64"><span class="memory-button-64"
                     data-translate="memory-button-64">64 GB</span></button>
                 <button class="filter-pill memory-button" data-value="128"><span class="memory-button-128"
@@ -251,8 +257,8 @@
                     data-translate="memory-button-256">256 GB</span></button>
                 <button class="filter-pill memory-button" data-value="512"><span class="memory-button-512"
                     data-translate="memory-button-512">512 GB</span></button>
-                <button class="filter-pill memory-button" data-value="512+"><span class="memory-button-512-more"
-                    data-translate="memory-button-512-more">512 GB+</span></button>
+                <button class="filter-pill memory-button" data-value="1024+"><span class="memory-button-1tb"
+                    data-translate="memory-button-1tb">1 TB+</span></button>
               </div>
             </div>
 
@@ -261,6 +267,8 @@
               <label class="filter-label"><i class="fas fa-memory"></i> <span
                   data-translate="filter-ram-label">RAM</span></label>
               <div class="ram-buttons filter-btn-group" data-group="ram">
+                <button class="filter-pill ram-button active" data-value="any"><span
+                    data-translate="filter-all">Bütün</span></button>
                 <button class="filter-pill ram-button" data-value="2"><span data-translate="ram-2gb">2
                     GB</span></button>
                 <button class="filter-pill ram-button" data-value="4"><span data-translate="ram-4gb">4
@@ -281,6 +289,8 @@
               <label class="filter-label"><i class="fas fa-expand-arrows-alt"></i> <span
                   data-translate="filter-screen-label">Ekran ölçüsü</span></label>
               <div class="screen-buttons filter-btn-group" data-group="screen">
+                <button class="filter-pill screen-button active" data-value="any"><span
+                    data-translate="filter-all">Bütün</span></button>
                 <button class="filter-pill screen-button" data-value="<5.5"><span
                     data-translate="screen-small">&lt;5.5"</span></button>
                 <button class="filter-pill screen-button" data-value="5.5-6.1"><span
@@ -297,6 +307,8 @@
               <label class="filter-label"><i class="fas fa-battery-half"></i> <span
                   data-translate="filter-battery-label">Batareya</span></label>
               <div class="battery-buttons filter-btn-group" data-group="battery">
+                <button class="filter-pill battery-button active" data-value="any"><span
+                    data-translate="filter-all">Bütün</span></button>
                 <button class="filter-pill battery-button" data-value="<3000"><span
                     data-translate="battery-low">&lt;3000
                     mAh</span></button>
@@ -550,9 +562,9 @@
   <script src="JS/axios.min.js"></script>
   <script src="JS/api.js"></script>
   <script src="JS/auth.js"></script>
-  <script src="JS/script.js"></script>
+  <script src="JS/script.js?v=20261209_v1"></script>
   <script src="JS/components.js"></script>
-  <script src="JS/filters.js"></script>
+  <script src="JS/filters.js?v=20261209_v1"></script>
   <script src="JS/favorites.js"></script>
   <script src="JS/home-listings.js?v=20261130_v2"></script>
 

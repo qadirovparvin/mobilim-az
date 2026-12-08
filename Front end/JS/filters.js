@@ -218,7 +218,9 @@ document.addEventListener('DOMContentLoaded', () => {
         Object.keys(filters).forEach(key => {
             if (key === 'q' || key === 'colors') return;
             let val = filters[key];
-            if (val !== null && val !== undefined && val !== '' && val !== 'any' && val !== 'both' && val !== '0' && val !== 0 && val !== 'Infinity' && val !== Infinity && (!Number.isNaN(val)) && isFinite(val) !== false) {
+            // Qeyd: isFinite yoxlaması YOXDUR — string dəyərlər (brand=Samsung, city=Bakı)
+            // URL-ə yazılmalıdır, əks halda paylaşıla bilən linklər işləmir
+            if (val !== null && val !== undefined && val !== '' && val !== 'any' && val !== 'both' && val !== '0' && val !== 0 && val !== 'Infinity' && val !== Infinity) {
                 urlParams.set(key, val);
             }
         });
@@ -302,6 +304,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!filterVal || filterVal === 'any' || filterVal === 'both') return true;
                 const attr = (attrVal || '').toLowerCase();
                 const num = parseInt(attr.replace(/[^0-9]/g, ''), 10);
+                if (filterVal === '1024+') {
+                    // "1 TB+" — 1 TB, 2 TB və köhnə "512 GB-dan çox" seçimi olan elanlar da daxildir
+                    if (attr.includes('1024') || attr.includes('1 tb') || attr.includes('1tb') || attr.includes('2 tb') || attr.includes('2tb') || attr.includes('512-den-cox') || attr.includes('512+')) return true;
+                    return !isNaN(num) && num >= 1024;
+                }
                 if (filterVal === 'below-64') {
                     // Köhnə "64 GB-dan az" seçimi olan elanlar da bu filtrə düşməlidir
                     if (attr.includes('64-dan-az') || attr.includes('below-64')) return true;
@@ -336,8 +343,33 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             
             // Basic checks
-            if (matches && !exactCheck(filters.brand, card.getAttribute('data-brand'))) matches = false;
-            if (matches && filters.model && filters.model !== 'other') {
+            // "Digər markalar" — kataloqda olmayan (custom) brend elanları göstər
+            const normCatForOther = normalizeCategoryKey(filters.category || '');
+            const knownBrandsForOther = (normCatForOther && CATEGORY_CATALOG[normCatForOther])
+                ? CATEGORY_CATALOG[normCatForOther].brands.filter(b => b !== 'other')
+                : getAllBrands().filter(b => b !== 'other');
+            const cardBrandOther = (card.getAttribute('data-brand') || '').toLowerCase().trim();
+
+            if (matches && filters.brand === 'other') {
+                if (!cardBrandOther || knownBrandsForOther.some(b => b.toLowerCase() === cardBrandOther)) matches = false;
+            } else if (matches && !exactCheck(filters.brand, card.getAttribute('data-brand'))) {
+                matches = false;
+            }
+
+            if (matches && filters.model === 'other') {
+                // "Digər modellər" — kataloqda olmayan (custom) model adları
+                const cardModelOther = (card.getAttribute('data-model') || '').toLowerCase().trim();
+                const cardTitleOther = (card.querySelector('.product-title, .elan-title')?.textContent || '').toLowerCase();
+                const standardModels = getStandardModelsForBrand(
+                    (filters.brand && filters.brand !== 'other') ? filters.brand : '',
+                    normCatForOther
+                );
+                const isStandardModel = standardModels.some((m) => {
+                    const ml = m.toLowerCase();
+                    return cardModelOther === ml || cardModelOther.includes(ml) || cardTitleOther.includes(ml);
+                });
+                if (isStandardModel) matches = false;
+            } else if (matches && filters.model && filters.model !== 'other') {
                 const cardModel = (card.getAttribute('data-model') || '').toLowerCase();
                 const filterModel = filters.model.toLowerCase();
                 const cardTitle = (card.querySelector('.product-title, .elan-title')?.textContent || '').toLowerCase();
@@ -425,25 +457,25 @@ document.addEventListener('DOMContentLoaded', () => {
         AZ: {
             allModels: 'Bütün modellər',
             selectBrand: 'Əvvəlcə marka seçin',
-            otherModel: 'Digər model',
+            otherModel: 'Digər modellər',
             allBrands: 'Bütün markalar',
-            otherBrand: 'Digər',
+            otherBrand: 'Digər markalar',
             filterWord: 'filtr'
         },
         ENG: {
             allModels: 'All models',
             selectBrand: 'Select brand first',
-            otherModel: 'Other model',
+            otherModel: 'Other models',
             allBrands: 'All brands',
-            otherBrand: 'Other',
+            otherBrand: 'Other brands',
             filterWord: 'filters'
         },
         RUS: {
             allModels: 'Все модели',
             selectBrand: 'Сначала выберите марку',
-            otherModel: 'Другая модель',
+            otherModel: 'Другие модели',
             allBrands: 'Все марки',
-            otherBrand: 'Другие',
+            otherBrand: 'Другие марки',
             filterWord: 'фильтра'
         }
     };
@@ -605,7 +637,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     'iPhone 11 Pro Max', 'iPhone 11 Pro', 'iPhone 11',
                     'iPhone XS Max', 'iPhone XS', 'iPhone XR', 'iPhone X',
                     'iPhone SE (3rd gen)', 'iPhone SE (2nd gen)',
-                    'iPhone 8 Plus', 'iPhone 8', 'iPhone 7 Plus', 'iPhone 7'
+                    'iPhone 8 Plus', 'iPhone 8', 'iPhone 7 Plus', 'iPhone 7',
+                    // Elan forması ilə uyğunluq: Apple brendinə iPad-lər də daxildir
+                    'iPad Pro', 'iPad Air', 'iPad mini', 'iPad'
                 ],
                 Samsung: [
                     'Galaxy S25 Ultra', 'Galaxy S25+', 'Galaxy S25',
@@ -810,6 +844,27 @@ document.addEventListener('DOMContentLoaded', () => {
         return [...brandSet, 'other'];
     }
 
+    // "Digər modellər" filtri üçün: kataloqda olan standart modellərin siyahısı
+    // (marka verilməyibsə bütün kateqoriyaların modelləri birləşdirilir)
+    function getStandardModelsForBrand(brand, categoryKey) {
+        const norm = normalizeCategoryKey(categoryKey || '');
+        if (brand) {
+            if (norm && CATEGORY_CATALOG[norm] && Array.isArray(CATEGORY_CATALOG[norm].models[brand])) {
+                return CATEGORY_CATALOG[norm].models[brand];
+            }
+            const merged = [];
+            Object.values(CATEGORY_CATALOG).forEach(cat => {
+                if (Array.isArray(cat.models[brand])) merged.push(...cat.models[brand]);
+            });
+            return [...new Set(merged)];
+        }
+        const all = [];
+        Object.values(CATEGORY_CATALOG).forEach(cat => {
+            Object.values(cat.models).forEach(list => all.push(...list));
+        });
+        return [...new Set(all)];
+    }
+
     function updateVisibleFilterSections(activeCategory) {
         const norm = normalizeCategoryKey(activeCategory || getActiveCategory());
         const hiddenGroups = (norm && CATEGORY_CATALOG[norm]) ? CATEGORY_CATALOG[norm].hiddenSections : [];
@@ -852,7 +907,12 @@ document.addEventListener('DOMContentLoaded', () => {
         brandSelect.appendChild(defaultOpt);
 
         let selectedStillExists = false;
-        brands.forEach(b => {
+        // Markalar A-Z sıralanır, "Digər markalar" həmişə sonda qalır
+        const sortedBrands = brands
+            .filter(b => b !== 'other')
+            .sort((a, b) => a.localeCompare(b, 'az', { sensitivity: 'base' }))
+            .concat(brands.filter(b => b === 'other'));
+        sortedBrands.forEach(b => {
             const opt = document.createElement('option');
             if (b === 'other') {
                 opt.value = 'other';
@@ -965,6 +1025,89 @@ document.addEventListener('DOMContentLoaded', () => {
     window.updateBrandOptions = updateBrandOptions;
     window.updateVisibleFilterSections = updateVisibleFilterSections;
 
+    // URL parametrlərindən filter UI-ni bərpa edir (paylaşıla bilən ?brand=apple&model=s23 linkləri üçün)
+    function restoreFiltersFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        if (!Array.from(params.keys()).length) return;
+
+        // Axtarış sözü
+        const q = params.get('q') || params.get('search');
+        if (q && searchInput) searchInput.value = q;
+
+        // Kateqoriya pill-i
+        const catParam = params.get('category');
+        if (catParam) {
+            const catPill = document.querySelector(`.filter-btn-group[data-group="category"] .filter-pill[data-value="${CSS.escape(catParam)}"]`);
+            if (catPill) {
+                document.querySelectorAll('.filter-btn-group[data-group="category"] .filter-pill').forEach(p => p.classList.remove('active'));
+                catPill.classList.add('active');
+                if (typeof updateVisibleFilterSections === 'function') updateVisibleFilterSections(catParam);
+            }
+        }
+
+        // Marka + Model
+        const brandParam = params.get('brand');
+        const modelParam = params.get('model');
+        const curCat = getActiveCategory();
+        if (brandParam && brandSelect) {
+            updateBrandOptions(curCat, brandParam);
+            const opt = Array.from(brandSelect.options || []).find(o => o.value.toLowerCase() === brandParam.toLowerCase());
+            if (opt) brandSelect.value = opt.value;
+        }
+        if (modelParam && modelSelect) {
+            updateModelOptions(brandSelect ? brandSelect.value : '', modelParam, curCat);
+            const mOpt = Array.from(modelSelect.options || []).find(o => o.value.toLowerCase() === modelParam.toLowerCase());
+            if (mOpt) modelSelect.value = mOpt.value;
+        }
+
+        // Şəhər
+        const cityParam = params.get('city');
+        const citySelect = document.querySelector('select[data-filter="city"]');
+        if (cityParam && citySelect) {
+            const cOpt = Array.from(citySelect.options || []).find(o => o.value === cityParam);
+            if (cOpt) citySelect.value = cOpt.value;
+        }
+
+        // Qiymət aralığı
+        const minP = params.get('minPrice');
+        const maxP = params.get('maxPrice');
+        if (minP && priceMin) priceMin.value = minP;
+        if (maxP && priceMax) priceMax.value = maxP;
+
+        // Pill qrupları (yaddaş, RAM, ekran, batareya, seçim düymələri)
+        const pillGroups = ['memory', 'ram', 'screen', 'battery', 'fingerprint', 'nfc', 'waterproof', 'expandable', 'condition', 'delivery', 'seller'];
+        pillGroups.forEach(group => {
+            const val = params.get(group) || (group === 'memory' ? params.get('storage') : null);
+            if (!val || val === 'any' || val === 'both') return;
+            const pill = document.querySelector(`.filter-btn-group[data-group="${group}"] .filter-pill[data-value="${CSS.escape(val)}"]`);
+            if (pill) {
+                pill.closest('.filter-btn-group').querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+            }
+        });
+
+        // Rənglər (multi-select, vergüllə ayrılmış)
+        const colorParam = params.get('color');
+        if (colorParam) {
+            colorParam.split(',').forEach(c => {
+                const pill = document.querySelector(`.filter-btn-group[data-group="color"] .filter-pill[data-value="${CSS.escape(c.trim())}"]`);
+                if (pill) pill.classList.add('active');
+            });
+        }
+
+        // Sıralama
+        const sortParam = (params.get('sort') || params.get('sortBy') || '').toLowerCase();
+        const sortSelect = document.getElementById('sortingOptions');
+        if (sortSelect && sortParam) {
+            if (['price-high', 'price_desc', 'price_high'].includes(sortParam)) sortSelect.value = 'price-high';
+            else if (['price-low', 'price_asc', 'price_low'].includes(sortParam)) sortSelect.value = 'price-low';
+            else if (['date', 'date_desc', 'newest', 'oldest'].includes(sortParam)) sortSelect.value = 'date';
+        }
+
+        updateActiveBadge();
+    }
+    window.restoreFiltersFromURL = restoreFiltersFromURL;
+
     // Initialize based on current category
     const curCatInit = getActiveCategory();
     updateVisibleFilterSections(curCatInit);
@@ -972,6 +1115,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const curBrandInit = brandSelect ? brandSelect.value : '';
     const curModelInit = modelSelect ? modelSelect.value : '';
     updateModelOptions(curBrandInit, curModelInit, curCatInit);
+    restoreFiltersFromURL();
 
     // Catalog helpers
     window.loadCatalog = async function() {

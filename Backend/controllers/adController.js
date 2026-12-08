@@ -35,6 +35,23 @@ const BOOST_PRICES = { Urgent: 3, BumpUp: 3, VIP: 5, Premium: 10, PRO: 10 };
 const BOOST_DAYS = { Urgent: 3, BumpUp: 3, VIP: 7, Premium: 15, PRO: 15 };
 const ALLOWED_CATEGORIES = ['Telefon', 'Planşet', 'Aksesuar', 'Qulaqlıq'];
 
+// ─── Marka/model placeholder-ləri ───────────────────────────
+// Seçim siyahılarındakı "Bütün markalar" / "Bütün modellər" / "Digər" dəyərləri
+// real marka-model kimi qəbul edilmir. İstifadəçi konkret ad seçməli/daxil etməlidir.
+const PLACEHOLDER_BRAND_VALUES = [
+    'all', 'bütün', 'butun', 'bütün markalar', 'butun markalar',
+    'digər', 'diger', 'digər marka', 'diger marka'
+];
+const PLACEHOLDER_MODEL_VALUES = [
+    'all', 'bütün', 'butun', 'bütün modellər', 'butun modeller', 'bütün modeller',
+    'butun modellər', 'digər model', 'diger model', 'digər', 'diger'
+];
+const normalizePlaceholderValue = (value) => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const isGenericOtherValue = (value) => /^dig[əe]r\b/i.test(normalizePlaceholderValue(value));
+const isPlaceholderBrand = (value) => isGenericOtherValue(value) || PLACEHOLDER_BRAND_VALUES.includes(normalizePlaceholderValue(value));
+const isPlaceholderModel = (value) => isGenericOtherValue(value) || PLACEHOLDER_MODEL_VALUES.includes(normalizePlaceholderValue(value));
+const CONCRETE_BRAND_MODEL_MESSAGE = 'Zəhmət olmasa konkret marka və model seçin';
+
 // ── "Bu gün" sayğacı üçün Bakı vaxtı ilə günün başlanğıcı (UTC+4) ──
 const BAKU_OFFSET_MS = 4 * 60 * 60 * 1000;
 const startOfBakuDay = () => {
@@ -511,6 +528,9 @@ const createAd = async (req, res, next) => {
         if (!cleanCategory || !cleanBrand || !cleanModelName || !cleanCity) {
             return res.status(400).json({ message: 'Məcburi sahələr düzgün deyil' });
         }
+        if (isPlaceholderBrand(cleanBrand) || isPlaceholderModel(cleanModelName)) {
+            return res.status(400).json({ message: CONCRETE_BRAND_MODEL_MESSAGE });
+        }
 
         let rawImages = images;
         if (typeof rawImages === 'string') {
@@ -671,6 +691,11 @@ const updateAd = async (req, res, next) => {
             return res.status(403).json({ message: 'İcazəniz yoxdur' });
         }
 
+        // Köhnə placeholder dəyərləri olan elanların redaktəsini bloklamamaq üçün
+        // yalnız dəyər dəyişdiriləndə placeholder yoxlaması aparılır.
+        const originalBrand = ad.brand;
+        const originalModelName = ad.modelName;
+
         if (req.files && req.files.length > 0) {
             const uploadedUrls = req.files.map(f => f.cloudinaryUrl || `/uploads/${f.filename}`);
             let curImgs = req.body.images;
@@ -759,6 +784,12 @@ const updateAd = async (req, res, next) => {
                 }
             }
         });
+        if (req.body.brand !== undefined && isPlaceholderBrand(ad.brand) && ad.brand !== originalBrand) {
+            throw httpError(400, { message: CONCRETE_BRAND_MODEL_MESSAGE });
+        }
+        if (req.body.modelName !== undefined && isPlaceholderModel(ad.modelName) && ad.modelName !== originalModelName) {
+            throw httpError(400, { message: CONCRETE_BRAND_MODEL_MESSAGE });
+        }
         if (req.user.role === 'admin') {
             adminOnlyAllowed.forEach((field) => {
                 if (req.body[field] !== undefined) {

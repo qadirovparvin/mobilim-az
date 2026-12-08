@@ -109,6 +109,9 @@
                   </select>
                   <i class="fas fa-chevron-down select-arrow"></i>
                 </div>
+                <!-- "Digər" seçildikdə marka adı əl ilə daxil edilir -->
+                <input type="text" id="customBrand" name="customBrand" maxlength="80" autocomplete="off"
+                       placeholder="Marka adını daxil edin" style="display:none; margin-top:8px;">
               </div>
 
               <!-- Model (dynamic by brand) -->
@@ -120,6 +123,9 @@
                   </select>
                   <i class="fas fa-chevron-down select-arrow"></i>
                 </div>
+                <!-- "Digər model" seçildikdə model adı əl ilə daxil edilir -->
+                <input type="text" id="customModel" name="customModel" maxlength="120" autocomplete="off"
+                       placeholder="Model adını daxil edin" style="display:none; margin-top:8px;">
               </div>
             </div>
 
@@ -716,7 +722,7 @@
   <script src="JS/api.js?v=20261122_v1"></script>
   <script src="JS/auth.js?v=20261122_v1"></script>
   <script src="JS/catalog.js?v=20261205_v1"></script>
-<script src="JS/elan-yerlesdir.js?v=20261208_v1"></script>
+<script src="JS/elan-yerlesdir.js?v=20261209_v1"></script>
   <script src="JS/script.js?v=20261208_v1"></script>
   <script src="JS/components.js?v=20261122_v1"></script>
 </body>

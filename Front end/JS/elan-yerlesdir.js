@@ -156,6 +156,33 @@ let existingAd = null;
 const categorySelect = document.getElementById('category');
 const brandSelect = document.getElementById('brand');
 const modelSelect = document.getElementById('model');
+const customBrandInput = document.getElementById('customBrand');
+const customModelInput = document.getElementById('customModel');
+
+// "Digər" / "Digər model" kimi seçim siyahısı dəyərləri — real ad kimi yazılmır,
+// əvəzində istifadəçi marka/model adını əl ilə daxil edir.
+function isOtherCatalogValue(value) {
+  return /^dig[əe]r\b/i.test(String(value || '').trim());
+}
+
+// Seçilmiş dəyər "Digər"dirsə custom inputu göstər/gizlət.
+function syncOtherInput(selectEl, inputEl, isOther) {
+  if (!inputEl) return;
+  if (isOther) {
+    inputEl.style.display = 'block';
+    inputEl.required = true;
+  } else {
+    inputEl.style.display = 'none';
+    inputEl.required = false;
+    inputEl.value = '';
+  }
+  if (selectEl) updateClearButtonState(selectEl);
+}
+
+function updateOtherInputs() {
+  syncOtherInput(brandSelect, customBrandInput, isOtherCatalogValue(brandSelect ? brandSelect.value : ''));
+  syncOtherInput(modelSelect, customModelInput, isOtherCatalogValue(modelSelect ? modelSelect.value : ''));
+}
 
 function resetSelectOptions(sel, placeholder) {
   if (!sel) return;
@@ -265,14 +292,22 @@ function getCatalogModels(category, brand) {
 function populateBrands(category) {
   resetSelectOptions(brandSelect, _t.brandPlaceholder);
   resetSelectOptions(modelSelect, _t.modelPlaceholderCat);
+  syncOtherInput(brandSelect, customBrandInput, false);
+  syncOtherInput(modelSelect, customModelInput, false);
 
   if (!category || !CATALOG[category]) return;
 
-  Object.keys(CATALOG[category]).forEach(brand => {
+  const brands = Object.keys(CATALOG[category]);
+  // "Digər" həmişə siyahının sonunda göstərilir
+  const sortedBrands = brands
+    .filter(b => !isOtherCatalogValue(b))
+    .concat(brands.filter(b => isOtherCatalogValue(b)));
+
+  sortedBrands.forEach(brand => {
     const opt = document.createElement('option');
     opt.value = brand;
     // Show translated label for the "other" sentinel key
-    const isOther = brand === 'Diger' || brand === 'Digər';
+    const isOther = isOtherCatalogValue(brand);
     opt.textContent = isOther ? _t.digerLabel : brand;
     brandSelect.appendChild(opt);
   });
@@ -280,14 +315,20 @@ function populateBrands(category) {
 
 function populateModels(category, brand) {
   resetSelectOptions(modelSelect, _t.modelPlaceholderBrand);
+  syncOtherInput(modelSelect, customModelInput, false);
   const models = getCatalogModels(category, brand);
-  if (!models) return;
 
-  models.forEach(m => {
+  // Model siyahısı olmayan marka üçün də "Digər model" seçimi təklif olunur
+  const safeModels = Array.isArray(models) && models.length ? models : ['Digər model'];
+  const sortedModels = safeModels
+    .filter(m => !isOtherCatalogValue(m))
+    .concat(safeModels.filter(m => isOtherCatalogValue(m)));
+
+  sortedModels.forEach(m => {
     const opt = document.createElement('option');
     opt.value = m;
     // Translate the generic "other model" sentinel
-    opt.textContent = (m === 'Digər model') ? _t.digerModel : m;
+    opt.textContent = isOtherCatalogValue(m) ? _t.digerModel : m;
     modelSelect.appendChild(opt);
   });
 }
@@ -301,9 +342,26 @@ let _t = {
   digerModel: 'Digər model',
 };
 
+// "Digər" seçildikdə açılan inputların placeholder-ləri (3 dil)
+const CUSTOM_INPUT_PLACEHOLDERS = {
+  AZ: { brand: 'Marka adını daxil edin', model: 'Model adını daxil edin' },
+  RU: { brand: 'Введите название бренда', model: 'Введите название модели' },
+  ENG: { brand: 'Enter brand name', model: 'Enter model name' }
+};
+
+function applyCustomInputPlaceholders(langValue) {
+  const lang = String(langValue || '').toUpperCase();
+  const key = lang.startsWith('RU') ? 'RU' : (lang.startsWith('EN') ? 'ENG' : 'AZ');
+  const p = CUSTOM_INPUT_PLACEHOLDERS[key];
+  if (customBrandInput) customBrandInput.placeholder = p.brand;
+  if (customModelInput) customModelInput.placeholder = p.model;
+}
+
+
 // Initialize — no category chosen yet
 resetSelectOptions(brandSelect, _t.brandPlaceholder);
 resetSelectOptions(modelSelect, _t.modelPlaceholderCat);
+applyCustomInputPlaceholders(getElanLang());
 
 // Sync with the central language switcher
 function handleElanLanguageChange(e) {
@@ -315,6 +373,7 @@ function handleElanLanguageChange(e) {
   _t.modelPlaceholderBrand = t['opt-model-placeholder-brand'] || _t.modelPlaceholderBrand;
   _t.digerLabel = t['opt-diger-brand'] || _t.digerLabel;
   _t.digerModel = t['opt-diger-model'] || _t.digerModel;
+  applyCustomInputPlaceholders(lang);
 
   // Re-apply placeholder if brand/model still show the "choose category" message
   const brandOpt = brandSelect.options[0];
@@ -492,12 +551,18 @@ window.updateDynamicSpecsUI = updateDynamicSpecsUI;
 
 categorySelect.addEventListener('change', () => {
   populateBrands(categorySelect.value);
+  updateOtherInputs();
   updateDynamicSpecsUI();
 });
 
 brandSelect.addEventListener('change', () => {
   populateModels(categorySelect.value, brandSelect.value);
+  updateOtherInputs();
   updateDynamicSpecsUI();
+});
+
+modelSelect.addEventListener('change', () => {
+  updateOtherInputs();
 });
 
 /* =========================================================
@@ -1122,6 +1187,48 @@ function setSelectValueWithFallback(selectEl, value, allowDynamicFallback = fals
 }
 
 
+// Edit rejimində kataloqda olmayan (əl ilə yazılmış) marka/modeli
+// "Digər" seçimi + custom input vasitəsilə bərpa edir.
+function setSelectWithOtherFallback(selectEl, value, customInput) {
+  if (!selectEl || value === undefined || value === null || String(value).trim() === '') return;
+  const target = String(value).trim();
+
+  if (isOtherCatalogValue(target)) {
+    const placeholderOpt = Array.from(selectEl.options || []).find((opt) => isOtherCatalogValue(opt.value));
+    if (placeholderOpt) selectEl.value = placeholderOpt.value;
+    if (customInput) {
+      customInput.value = '';
+      customInput.style.display = 'block';
+      customInput.required = true;
+    }
+    updateClearButtonState(selectEl);
+    return;
+  }
+
+  setSelectValueWithFallback(selectEl, target);
+  if (selectEl.value && selectEl.value.toLowerCase() === target.toLowerCase()) {
+    syncOtherInput(selectEl, customInput, false);
+    return;
+  }
+
+  const otherOpt = Array.from(selectEl.options || []).find((opt) => isOtherCatalogValue(opt.value));
+  if (otherOpt) {
+    selectEl.value = otherOpt.value;
+    if (customInput) {
+      customInput.value = target;
+      customInput.style.display = 'block';
+      customInput.required = true;
+    }
+  } else {
+    const opt = document.createElement('option');
+    opt.value = target;
+    opt.textContent = target;
+    selectEl.appendChild(opt);
+    selectEl.value = target;
+  }
+  updateClearButtonState(selectEl);
+}
+
 function populateFormWithAd(ad) {
   if (!ad) return;
 
@@ -1133,14 +1240,15 @@ function populateFormWithAd(ad) {
 
   // 2. Brand
   if (ad.brand) {
-    setSelectValueWithFallback(brandSelect, ad.brand);
-    populateModels(categorySelect ? categorySelect.value : '', ad.brand);
+    setSelectWithOtherFallback(brandSelect, ad.brand, customBrandInput);
+    populateModels(categorySelect ? categorySelect.value : '', brandSelect.value);
   }
 
   // 3. Model
   if (ad.modelName) {
-    setSelectValueWithFallback(modelSelect, ad.modelName, true);
+    setSelectWithOtherFallback(modelSelect, ad.modelName, customModelInput);
   }
+  updateOtherInputs();
 
 
   // 4. Price
@@ -1613,8 +1721,13 @@ if (adFormEl) {
     }
 
     const category    = categorySelect ? categorySelect.value : '';
-    const brand       = brandSelect ? brandSelect.value : '';
-    const model       = modelSelect ? modelSelect.value : '';
+    const brandRaw    = brandSelect ? brandSelect.value : '';
+    const modelRaw    = modelSelect ? modelSelect.value : '';
+    // "Digər" seçilibsə, DB-yə seçim siyahısı dəyəri deyil, istifadəçinin yazdığı ad gedir
+    const customBrandVal = customBrandInput ? customBrandInput.value.trim() : '';
+    const customModelVal = customModelInput ? customModelInput.value.trim() : '';
+    const brand       = isOtherCatalogValue(brandRaw) ? customBrandVal : brandRaw;
+    const model       = isOtherCatalogValue(modelRaw) ? customModelVal : modelRaw;
     const priceRaw    = document.getElementById('price')?.value || '';
     const priceNum    = Number(priceRaw);
     if (!priceRaw || Number.isNaN(priceNum) || priceNum <= 0) {
@@ -1628,8 +1741,21 @@ if (adFormEl) {
     const city        = cityEl ? cityEl.value : '';
 
     if (!category)           { alert('Zəhmət olmasa kateqoriya seçin.');  return; }
-    if (!brand)              { alert('Zəhmət olmasa marka seçin.');       return; }
-    if (!model)              { alert('Zəhmət olmasa model seçin.');       return; }
+    if (!brand)              {
+      if (isOtherCatalogValue(brandRaw) && customBrandInput) customBrandInput.focus();
+      alert(isOtherCatalogValue(brandRaw) ? 'Zəhmət olmasa marka adını daxil edin.' : 'Zəhmət olmasa marka seçin.');
+      return;
+    }
+    if (!model)              {
+      if (isOtherCatalogValue(modelRaw) && customModelInput) customModelInput.focus();
+      alert(isOtherCatalogValue(modelRaw) ? 'Zəhmət olmasa model adını daxil edin.' : 'Zəhmət olmasa model seçin.');
+      return;
+    }
+    // Seçim siyahısındakı ümumi dəyərlər konkret marka/model kimi qəbul edilmir
+    if (/^(all|bütün|butun)/i.test(brand) || /^(all|bütün|butun)/i.test(model)) {
+      alert('Zəhmət olmasa konkret marka və model seçin');
+      return;
+    }
     if (!city)               { alert('Zəhmət olmasa region seçin.');      return; }
     if (!phone)              { alert('Əlaqə nömrəsini daxil edin.');      return; }
 
@@ -1729,7 +1855,7 @@ if (adFormEl) {
 
       const conditionVal = getConditionValue();
       const catVal = categorySelect ? categorySelect.value : '';
-      const brandVal = brandSelect ? brandSelect.value : '';
+      const brandVal = brand;
       const profile = getSpecProfile(catVal, brandVal);
 
       const specs = {

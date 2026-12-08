@@ -16,7 +16,8 @@ const {
     confirmEmailChange,
     getPublicProfile,
     connectSocialAccount,
-    disconnectSocialAccount
+    disconnectSocialAccount,
+    getActivity
 } = require('../controllers/userController');
 
 router.route('/profile')
@@ -35,6 +36,10 @@ router.post('/social-disconnect', protect, csrfProtection, accountChangeLimiter,
 
 router.post('/freeze', protect, csrfProtection, accountChangeLimiter, freezeAccount);
 router.delete('/delete', protect, csrfProtection, accountChangeLimiter, deleteAccount);
+
+// "Son Aktivlik" — real referallar + giriş tarixçəsi + bildirişlər (kabinet dashboard)
+// Qeyd: '/:id'-dən ƏVVƏL olmalıdır ki, 'activity' ID kimi oxunmasın.
+router.get('/activity', protect, getActivity);
 
 // Public profile lookup. Keep after concrete self-service routes so "/profile" is not treated as an ID.
 router.get('/:id', validateObjectIdParam('id'), getPublicProfile);

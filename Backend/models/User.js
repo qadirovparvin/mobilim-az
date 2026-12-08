@@ -49,6 +49,16 @@ const userSchema = new mongoose.Schema({
     miniBonusGranted: { type: Boolean, default: false },
     // Sınaq (trial) paketi istifadə edilibmi? (gələcək trial funksiyası üçün təhlükəsizlik bayrağı)
     trialUsed: { type: Boolean, default: false },
+    // ── Giriş tarixçəsi (son 10) — kabinetdə real "Son Aktivlik" üçün ──
+    loginHistory: {
+        type: [{
+            ip: { type: String, default: '', maxLength: 60 },
+            userAgent: { type: String, default: '', maxLength: 250 },
+            city: { type: String, default: '', maxLength: 80 },
+            at: { type: Date, default: Date.now }
+        }],
+        default: []
+    },
 
     // ── Referral System ───────────────────────────────────
     referralCode: { type: String, unique: true, sparse: true },

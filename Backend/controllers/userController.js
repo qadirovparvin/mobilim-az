@@ -1,4 +1,6 @@
 const User = require('../models/User');
+const Ad = require('../models/Ad');
+const AdView = require('../models/AdView');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const logger = require('../utils/logger');
@@ -375,6 +377,52 @@ const updateAvatar = async (req, res, next) => {
     }
 };
 
+// @desc    Kabinet "Son Aktivlik" — REAL məlumatlar (referallar, giriş tarixçəsi, bildirişlər, baxışlar)
+// @route   GET /api/user/activity
+// @access  Private
+const getActivity = async (req, res, next) => {
+    try {
+        const me = req.user._id;
+        const since7d = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+        const [referrals, notifications, meDoc, myAdIds, views7d] = await Promise.all([
+            // Real referallar: kim, nə vaxt qeydiyyatdan keçib
+            User.find({ referredBy: me })
+                .select('name lastName createdAt')
+                .sort({ createdAt: -1 })
+                .limit(5)
+                .lean(),
+            // Real bildirişlər (bonus, kampaniya, sistem)
+            Notification.find({ user: me })
+                .select('type title body createdAt')
+                .sort({ createdAt: -1 })
+                .limit(10)
+                .lean(),
+            User.findById(me).select('loginHistory').lean(),
+            Ad.find({ author: me, status: { $ne: 'deleted' } }).select('_id').lean(),
+            Promise.resolve(null)
+        ]);
+
+        // Son 7 gün ərzində istifadəçinin elanlarına real baxış sayı (AdView kolleksiyasından)
+        const views7dCount = myAdIds.length
+            ? await AdView.countDocuments({ ad: { $in: myAdIds.map((a) => a._id) }, createdAt: { $gte: since7d } })
+            : 0;
+
+        res.json({
+            success: true,
+            referrals,
+            notifications,
+            logins: (meDoc && meDoc.loginHistory) || [],
+            adViews7d: {
+                count: views7dCount,
+                since: since7d.toISOString()
+            }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 // @desc    Get public user profile by ID
 // @route   GET /api/user/:id
 // @access  Public
@@ -627,5 +675,6 @@ module.exports = {
     confirmEmailChange,
     getPublicProfile,
     connectSocialAccount,
-    disconnectSocialAccount
+    disconnectSocialAccount,
+    getActivity
 };

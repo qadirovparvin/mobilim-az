@@ -255,6 +255,21 @@ const createWelcomeNotification = async (userId) => {
     });
 };
 
+// ─── Helper: giriş tarixçəsi — real IP + user-agent (kabinet "Son Aktivlik" üçün) ───
+const recordLoginHistory = async (userId, req) => {
+    try {
+        const xfwd = String((req && req.headers && req.headers['x-forwarded-for']) || '').split(',')[0].trim();
+        const ip = xfwd || (req && req.ip) || '';
+        const userAgent = String((req && req.headers && req.headers['user-agent']) || '').slice(0, 250);
+        await User.updateOne(
+            { _id: userId },
+            { $push: { loginHistory: { $each: [{ ip, userAgent, city: '', at: new Date() }], $slice: -10 } } }
+        );
+    } catch (e) {
+        logger.warn('[loginHistory] yazıla bilmədi:', e.message);
+    }
+};
+
 // ─── Helper: referral mükafatı (hər dost üçün 1 günlük "İrəli çəkmə" bonusu + hər 3 dost üçün 2x 1 həftəlik VIP) ──
 const grantReferralReward = async (newUserId) => {
     if (!newUserId) return null;
@@ -667,6 +682,7 @@ const login = async (req, res, next) => {
         await issueRefreshToken(user, req, res, isRemember);
 
         const accessToken = generateAccessToken(user, isRemember);
+        await recordLoginHistory(user._id, req);
         res.json(buildAuthResponse(user, accessToken, isRemember));
 
     } catch (error) {
@@ -1472,6 +1488,7 @@ const googleAuth = async (req, res, next) => {
         const isRemember = true;
         await issueRefreshToken(user, req, res, isRemember);
         const accessToken = generateAccessToken(user, isRemember);
+        await recordLoginHistory(user._id, req);
         return res.status(200).json(buildAuthResponse(user, accessToken, isRemember));
     } catch (error) {
         logger.error('[GoogleAuth] Error:', error);

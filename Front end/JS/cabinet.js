@@ -4183,12 +4183,219 @@ window.shareReferral = function (platform) {
     }
   }
 
+  // ── "Son Aktivlik": REAL məlumatlar (/api/user/activity) ─────────────
+  const ACTIVITY_I18N = {
+    AZ: {
+      referralTitle: 'Referal Bonusu',
+      referralDesc: (n) => `Dostunuz ${n} qeydiyyatdan keçdiyi üçün 1 günlük "İrəli çəkmə" bonusu qazandınız.`,
+      loginTitle: 'Sistem Girişi',
+      loginDescDevice: (d) => `Hesabınıza yeni giriş: ${d}`,
+      loginDescPrivate: 'Hesabınıza yeni cihazdan giriş aşkarlandı',
+      viewsTitle: 'Elan Baxışları',
+      viewsDesc: (n) => `Elanlarınıza son 7 gündə ${n} nəfər baxıb.`,
+      empty: 'Hələ ki aktivlik yoxdur. Elan yerləşdirəndə burada görəcəksiniz.',
+      viewAll: 'Hamısına bax',
+      viewLess: 'Daha az göstər',
+      loading: 'Yüklənir...'
+    },
+    ENG: {
+      referralTitle: 'Referral Bonus',
+      referralDesc: (n) => `Your friend ${n} signed up — you earned a 1-day "Bump Up" bonus.`,
+      loginTitle: 'System Login',
+      loginDescDevice: (d) => `New login to your account: ${d}`,
+      loginDescPrivate: 'A new device signed in to your account',
+      viewsTitle: 'Ad Views',
+      viewsDesc: (n) => `Your listings received ${n} views in the last 7 days.`,
+      empty: 'No activity yet. It will appear here once you post a listing.',
+      viewAll: 'View all',
+      viewLess: 'Show less',
+      loading: 'Loading...'
+    },
+    RUS: {
+      referralTitle: 'Реферальный Бонус',
+      referralDesc: (n) => `Ваш друг ${n} зарегистрировался — вы получили бонус «Поднять объявление» на 1 день.`,
+      loginTitle: 'Вход в систему',
+      loginDescDevice: (d) => `Новый вход в ваш аккаунт: ${d}`,
+      loginDescPrivate: 'В ваш аккаунт выполнен вход с нового устройства',
+      viewsTitle: 'Просмотры',
+      viewsDesc: (n) => `Ваши объявления просмотрели ${n} раз за последние 7 дней.`,
+      empty: 'Активности пока нет. Она появится здесь после размещения объявления.',
+      viewAll: 'Показать все',
+      viewLess: 'Показать меньше',
+      loading: 'Загрузка...'
+    }
+  };
+
+  function activityLang() {
+    const l = (localStorage.getItem('lang') || 'AZ').toUpperCase();
+    return ACTIVITY_I18N[l] || ACTIVITY_I18N.AZ;
+  }
+
+  function activityRelativeTime(dateStr) {
+    const then = new Date(dateStr).getTime();
+    if (!then || Number.isNaN(then)) return '';
+    const diff = Date.now() - then;
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'indi';
+    if (mins < 60) return `${mins} dəq əvvəl`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours} saat əvvəl`;
+    const days = Math.floor(hours / 24);
+    if (days === 1) {
+      const d = new Date(then);
+      return `Dünən ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+    if (days < 30) return `${days} gün əvvəl`;
+    const d = new Date(then);
+    return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+  }
+
+  const ACTIVITY_ICONS = {
+    referral: '🎁',
+    login: '🔐',
+    views: '👀',
+    promo: '🚀',
+    system: '⚙️',
+    wallet: '💰',
+    message: '💬',
+    default: '📌'
+  };
+
+  function isPrivateIp(ip) {
+    return /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1|localhost)/i.test(String(ip || ''));
+  }
+
+  function maskPublicIp(ip) {
+    // Son hissəni gizlət (məxfilik): 88.99.12.x
+    const parts = String(ip).split('.');
+    if (parts.length === 4) return `${parts[0]}.${parts[1]}.${parts[2]}.x`;
+    return '';
+  }
+
+  function parseDevice(userAgent) {
+    const ua = String(userAgent || '');
+    const browser = /Edg\//.test(ua) ? 'Edge'
+      : /OPR\/|Opera/.test(ua) ? 'Opera'
+      : /Firefox\//.test(ua) ? 'Firefox'
+      : /Chrome\//.test(ua) ? 'Chrome'
+      : /Safari\//.test(ua) ? 'Safari'
+      : null;
+    const os = /Windows/.test(ua) ? 'Windows'
+      : /Android/.test(ua) ? 'Android'
+      : /iPhone|iPad|iOS/.test(ua) ? 'iOS'
+      : /Mac OS X/.test(ua) ? 'macOS'
+      : /Linux/.test(ua) ? 'Linux'
+      : null;
+    return [browser, os].filter(Boolean).join(', ');
+  }
+
+  function activityItem({ icon, title, desc, time, success }) {
+    return `<div class="timeline-item${success ? ' success' : ''}">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+            <h4>${icon} ${title}</h4>
+            <p>${desc}</p>
+            <span class="timeline-time">${time}</span>
+        </div>
+    </div>`;
+  }
+
+  async function loadActivity() {
+    const feed = document.getElementById('activityFeed');
+    if (!feed) return;
+    const t = activityLang();
+    const token = getToken();
+    if (!token) { feed.innerHTML = ''; return; }
+    try {
+      const API = resolveCabinetApi();
+      const res = await fetch(`${API}/user/activity`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) { feed.innerHTML = ''; return; }
+      const data = await res.json();
+
+      const items = [];
+      // 1) Real bildirişlər (bonus, kampaniya, sistem) — DB-dən
+      (data.notifications || []).forEach((n) => {
+        const icon = ACTIVITY_ICONS[n.type] || ACTIVITY_ICONS.default;
+        const success = n.type === 'referral' || n.type === 'promo';
+        items.push({
+          createdAt: n.createdAt,
+          html: activityItem({ icon, title: n.title || 'Bildiriş', desc: n.body || '', time: activityRelativeTime(n.createdAt), success })
+        });
+      });
+      // 2) Real referallar — "Hasan Ə." fake deyil, DB-dən ad + real tarix
+      (data.referrals || []).forEach((r) => {
+        const name = [r.name, r.lastName].filter(Boolean).join(' ').trim() || 'Dostunuz';
+        items.push({
+          createdAt: r.createdAt,
+          html: activityItem({ icon: ACTIVITY_ICONS.referral, title: t.referralTitle, desc: t.referralDesc(name), time: activityRelativeTime(r.createdAt), success: true })
+        });
+      });
+      // 3) Real giriş tarixçəsi — fake 192.168.1.1 YOXDUR: private IP gizlədilir, cihaz göstərilir
+      (data.logins || []).forEach((l) => {
+        const device = parseDevice(l.userAgent);
+        let desc;
+        if (l.city) desc = t.loginDescDevice(l.city);
+        else if (l.ip && !isPrivateIp(l.ip)) desc = t.loginDescDevice(maskPublicIp(l.ip) || device || 'internet');
+        else desc = device ? t.loginDescDevice(device) : t.loginDescPrivate;
+        items.push({
+          createdAt: l.at,
+          html: activityItem({ icon: ACTIVITY_ICONS.login, title: t.loginTitle, desc, time: activityRelativeTime(l.at) })
+        });
+      });
+      // 4) Real elan baxışları (son 7 gün, AdView kolleksiyasından)
+      if (data.adViews7d && data.adViews7d.count > 0) {
+        items.push({
+          createdAt: new Date().toISOString(),
+          html: activityItem({ icon: ACTIVITY_ICONS.views, title: t.viewsTitle, desc: t.viewsDesc(data.adViews7d.count), time: activityRelativeTime(data.adViews7d.since) })
+        });
+      }
+
+      // Real tarixə görə sırala
+      items.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      if (items.length === 0) {
+        feed.innerHTML = `<div class="activity-empty" style="text-align:center; color:#9ca3af; padding:18px 8px; font-size:.9rem;">
+            <div style="font-size:1.8rem; margin-bottom:6px;">🌱</div>${t.empty}
+        </div>`;
+        const toggle = document.getElementById('activityToggle');
+        if (toggle) toggle.style.display = 'none';
+        return;
+      }
+
+      const MAX_VISIBLE = 5;
+      const renderItems = (all) => items.slice(0, all ? items.length : MAX_VISIBLE).map((i) => i.html).join('');
+      feed.innerHTML = renderItems(false);
+
+      const toggle = document.getElementById('activityToggle');
+      if (toggle) {
+        if (items.length > MAX_VISIBLE) {
+          toggle.style.display = 'inline-block';
+          toggle.textContent = t.viewAll;
+          let expanded = false;
+          toggle.onclick = () => {
+            expanded = !expanded;
+            feed.innerHTML = renderItems(expanded);
+            toggle.textContent = expanded ? t.viewLess : t.viewAll;
+          };
+        } else {
+          toggle.style.display = 'none';
+        }
+      }
+    } catch (e) {
+      console.warn('[cabinet] activity yüklənmədi:', e.message);
+      feed.innerHTML = '';
+    }
+  }
+
   function init() {
     initCalculator();
     const btn = document.getElementById('creditsServicesBtn');
     if (btn) btn.addEventListener('click', openServicesModal);
     loadCredits();
     setInterval(loadCredits, 60000);
+    loadActivity();
+    // Dil dəyişəndə feed-i yeni dildə yenidən qur
+    document.addEventListener('mobilaz:languagechange', loadActivity);
   }
 
   if (document.readyState === 'loading') {

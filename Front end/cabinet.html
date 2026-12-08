@@ -212,30 +212,14 @@
                             </div>
                         </div>
 
-                        <!-- Timeline / Activity Feed -->
+                        <!-- Timeline / Activity Feed — REAL məlumatlar (/api/user/activity) -->
                         <div class="dash-panel cab-glass">
                             <div class="panel-header">
                                 <h2 data-translate="cab-recent-activity">Son Aktivlik</h2>
+                                <button id="activityToggle" type="button" style="display:none; background:none; border:none; color:var(--accent, #7c3aed); font-weight:600; font-size:.85rem; cursor:pointer;" data-translate="cab-activity-view-all">Hamısına bax</button>
                             </div>
-                            <div class="timeline">
-                                <div class="timeline-item success">
-                                    <div class="timeline-dot"></div>
-                                    <div class="timeline-content">
-                                        <h4 data-translate="cab-ref-bonus">Referal Bonusu</h4>
-                                        <p data-translate="cab-ref-bonus-desc">Dostunuz qeydiyyatdan keçdiyi üçün 1 ədəd
-                                            1 günlük "İrəli çəkmə" bonusu qazandınız.</p>
-                                        <span class="timeline-time">2 saat əvvəl</span>
-                                    </div>
-                                </div>
-                                <div class="timeline-item">
-                                    <div class="timeline-dot"></div>
-                                    <div class="timeline-content">
-                                        <h4 data-translate="cab-sys-login">Sistem Girişi</h4>
-                                        <p data-translate="cab-sys-login-desc">Hesabınıza yeni giriş aşkarlandı (Bakı,
-                                            192.168.1.1)</p>
-                                        <span class="timeline-time">Dünən 14:20</span>
-                                    </div>
-                                </div>
+                            <div class="timeline" id="activityFeed">
+                                <div class="activity-loading" style="color:#9ca3af; font-size:.9rem; padding:8px 2px;">Yüklənir...</div>
                             </div>
                         </div>
                     </div>

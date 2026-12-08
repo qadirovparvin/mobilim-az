@@ -823,6 +823,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             const s = String(val).trim();
             if (s === '64-dan-az' || s === 'below-64' || s.toLowerCase() === '< 64' || s.toLowerCase() === '<64') return '< 64 GB';
             if (s === '512-den-cox' || s === '512+' || s === '512-plus') return '512+ GB';
+            if (s === '1024' || s.toLowerCase() === '1024 gb' || s.toLowerCase() === '1 tb') return '1 TB';
+            if (s === '2048' || s.toLowerCase() === '2048 gb' || s.toLowerCase() === '2 tb') return '2 TB';
             if (/^\d+$/.test(s)) return `${s} GB`;
             if (/^\d+\s*gb$/i.test(s)) return s.toUpperCase();
             return s;
@@ -846,7 +848,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         function formatBattery(val) {
             if (!val) return '';
             const s = String(val).trim();
-            if (/^\d+$/.test(s)) return `${s} mAh`;
+            if (/^[<>]?\d+(-\d+)?$/.test(s)) return `${s} mAh`;
             return s;
         }
 

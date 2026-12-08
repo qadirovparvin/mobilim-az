@@ -303,10 +303,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const attr = (attrVal || '').toLowerCase();
                 const num = parseInt(attr.replace(/[^0-9]/g, ''), 10);
                 if (filterVal === 'below-64') {
+                    // Köhnə "64 GB-dan az" seçimi olan elanlar da bu filtrə düşməlidir
+                    if (attr.includes('64-dan-az') || attr.includes('below-64')) return true;
                     return !isNaN(num) && num < 64;
                 }
                 if (filterVal === '512+') {
-                    return (!isNaN(num) && num >= 512) || attr.includes('1 tb') || attr.includes('1tb');
+                    // 512 GB, 1 TB, 2 TB və köhnə "512 GB-dan çox" seçimi
+                    if (attr.includes('512-den-cox') || attr.includes('512+')) return true;
+                    return (!isNaN(num) && num >= 512) || attr.includes('1 tb') || attr.includes('1tb') || attr.includes('2 tb') || attr.includes('2tb');
                 }
                 const filterNum = parseInt(filterVal.replace(/[^0-9]/g, ''), 10);
                 if (!isNaN(filterNum) && !isNaN(num)) {
@@ -319,6 +323,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!filterVal || filterVal === 'any' || filterVal === 'both') return true;
                 const attr = (attrVal || '').toLowerCase();
                 const num = parseInt(attr.replace(/[^0-9]/g, ''), 10);
+                // "16 GB+" — 16 və daha yuxarı (24, 32, köhnə "16-dan-cox" daxil)
+                if (filterVal === '16+') {
+                    if (attr.includes('16-dan-cox') || attr.includes('16+')) return true;
+                    return !isNaN(num) && num >= 16;
+                }
                 const filterNum = parseInt(filterVal.replace(/[^0-9]/g, ''), 10);
                 if (!isNaN(filterNum) && !isNaN(num)) {
                     return num === filterNum;

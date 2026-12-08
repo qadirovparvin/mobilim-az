@@ -70,8 +70,8 @@ const ALLOWED_FEATURE_FIELDS = [
 const ALLOWED_SPEC_VALUES = {
     screenSize: ['<5.5', '5.5-6.1', '6.1-6.7', '>6.7', 'other'],
     battery: ['<3000', '3000-4000', '3000-4500', '4000-5000', '5000+', '>4500', 'other'],
-    memory: ['16', '32', '64', '64-dan-az', 'below-64', '128', '256', '512', '1024', '512-den-cox', '512+', 'other'],
-    ram: ['2', '3', '4', '6', '8', '12', '16', '16-dan-cox', '16+', 'other'],
+    memory: ['16', '32', '64', '128', '256', '512', '1024', '2048', '64-dan-az', 'below-64', '512-den-cox', '512+', 'other'],
+    ram: ['2', '3', '4', '6', '8', '12', '16', '24', '32', '16-dan-cox', '16+', 'other'],
     color: ['black', 'white', 'gold', 'silver', 'grey', 'blue', 'other']
 };
 

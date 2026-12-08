@@ -230,19 +230,18 @@
             <div id="groupPhoneTabletSpecs">
               <div class="form-row">
                 <div class="form-group">
-                  <label for="memory" data-translate="elan-memory">Yaddaş (GB)</label>
+                  <label for="memory" data-translate="elan-memory">Yaddaş (GB / TB)</label>
                   <div class="select-wrapper">
                     <select id="memory" name="memory">
                       <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
                       <option value="16">16 GB</option>
                       <option value="32">32 GB</option>
                       <option value="64">64 GB</option>
-                      <option value="64-dan-az" data-translate-option="opt-64-az">64 GB-dan az</option>
                       <option value="128">128 GB</option>
                       <option value="256">256 GB</option>
                       <option value="512">512 GB</option>
                       <option value="1024">1 TB (1024 GB)</option>
-                      <option value="512-den-cox" data-translate-option="opt-512-cox">512 GB-dan daha çox</option>
+                      <option value="2048">2 TB (2048 GB)</option>
                     </select>
                     <button type="button" class="clear-select" onclick="clearSelect('memory')" title="Təmizlə">✕</button>
                     <i class="fas fa-chevron-down select-arrow"></i>
@@ -260,7 +259,8 @@
                       <option value="8">8 GB</option>
                       <option value="12">12 GB</option>
                       <option value="16">16 GB</option>
-                      <option value="16-dan-cox" data-translate-option="opt-16-cox">16 GB-dan çox</option>
+                      <option value="24">24 GB</option>
+                      <option value="32">32 GB</option>
                     </select>
                     <button type="button" class="clear-select" onclick="clearSelect('ram')" title="Təmizlə">✕</button>
                     <i class="fas fa-chevron-down select-arrow"></i>
@@ -289,9 +289,8 @@
                     <select id="battery" name="battery">
                       <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
                       <option value="<3000">&lt;3000</option>
-                      <option value="3000-4000">3000-4000</option>
-                      <option value="4000-5000">4000-5000</option>
-                      <option value="5000+">5000+ mAh</option>
+                      <option value="3000-4500">3000-4500</option>
+                      <option value=">4500">&gt;4500 mAh</option>
                     </select>
                     <button type="button" class="clear-select" onclick="clearSelect('battery')" title="Təmizlə">✕</button>
                     <i class="fas fa-chevron-down select-arrow"></i>
@@ -385,11 +384,11 @@
                   <div class="select-wrapper">
                     <select id="chargerPower" name="chargerPower">
                       <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
-                      <option value="20W">18W - 20W</option>
-                      <option value="25W-35W">25W - 35W</option>
-                      <option value="45W-65W">45W - 65W</option>
-                      <option value="67W-100W">67W - 100W</option>
-                      <option value="120W+" data-translate-option="opt-ch-120w">120W və daha yüksək</option>
+                      <option value="18W-20W">18W - 20W</option>
+                      <option value="21W-35W">21W - 35W</option>
+                      <option value="36W-65W">36W - 65W</option>
+                      <option value="66W-100W">66W - 100W</option>
+                      <option value="101W+">101W və daha yüksək</option>
                     </select>
                     <button type="button" class="clear-select" onclick="clearSelect('chargerPower')" title="Təmizlə">✕</button>
                     <i class="fas fa-chevron-down select-arrow"></i>
@@ -615,7 +614,7 @@
                   <p><span data-translate="elan-upload-text">Şəkilləri buraya sürükleyin və ya</span> <span
                       data-translate="elan-upload-span"
                       style="color:#6a35b5;font-weight:600;text-decoration:underline">seçin</span></p>
-                  <small data-translate="elan-images-small">Ən az 1, maksimum 10 şəkil (JPG, PNG, WEBP, GIF, HEIC). Hər biri max 5MB.</small>
+                  <small data-translate="elan-images-small">Ən az 1, maksimum 10 şəkil (JPG, PNG, WEBP, HEIC). Hər biri max 5MB.</small>
                 </div>
                 <div class="image-preview-grid" id="imagePreviewGrid"></div>
               </div>
@@ -717,8 +716,8 @@
   <script src="JS/api.js?v=20261122_v1"></script>
   <script src="JS/auth.js?v=20261122_v1"></script>
   <script src="JS/catalog.js?v=20261205_v1"></script>
-<script src="JS/elan-yerlesdir.js?v=20261204_v2"></script>
-  <script src="JS/script.js?v=20261122_v1"></script>
+<script src="JS/elan-yerlesdir.js?v=20261208_v1"></script>
+  <script src="JS/script.js?v=20261208_v1"></script>
   <script src="JS/components.js?v=20261122_v1"></script>
 </body>
 

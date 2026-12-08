@@ -14,7 +14,7 @@ const isAllowedImage = (file) => {
   const normalized = mime === 'image/jpg' ? 'image/jpeg' : mime;
   const heicByExt = /\.(heic|heif)$/i.test(file.name || '');
   const heicByMime = ['image/heic', 'image/heif'].includes(normalized);
-  const extOk = /\.(jpe?g|png|webp|gif)$/i.test(file.name || '');
+  const extOk = /\.(jpe?g|png|webp)$/i.test(file.name || '');
   if (heicByExt || heicByMime) return true;
   return (ALLOWED_IMAGE_TYPES.includes(normalized) || (extOk && (mime === '' || mime === 'application/octet-stream')));
 };
@@ -720,10 +720,10 @@ async function appendFiles(sourceFiles) {
   if (invalidFiles.length) {
     const names = invalidFiles.map(f => f.name).join(', ');
     const msg = lang === 'RU'
-      ? `Bu fayllar dəstəklənmir və əlavə edilmədi: ${names}. Yalnız JPG, PNG, WEBP, GIF, HEIC formatları qəbul olunur.`
+      ? `Эти файлы не поддерживаются и не были добавлены: ${names}. Принимаются только форматы JPG, PNG, WEBP, HEIC.`
       : (lang === 'ENG'
-          ? `These files are not supported and were skipped: ${names}. Only JPG, PNG, WEBP, GIF, HEIC formats are accepted.`
-          : `Bu fayllar dəstəklənmir və əlavə edilmədi: ${names}. Yalnız JPG, PNG, WEBP, GIF, HEIC formatları qəbul olunur.`);
+          ? `These files are not supported and were skipped: ${names}. Only JPG, PNG, WEBP, HEIC formats are accepted.`
+          : `Bu fayllar dəstəklənmir və əlavə edilmədi: ${names}. Yalnız JPG, PNG, WEBP, HEIC formatları qəbul olunur.`);
     alert(msg);
   }
 
@@ -956,6 +956,16 @@ const COLOR_VALUE_ALIASES = {
   'şəffaf': 'transparent', 'seffaf': 'transparent', 'transparent': 'transparent'
 };
 
+// Köhnə (silinmiş) seçim dəyərini formada saxlayır — edit zamanı məlumat itməsin.
+function appendLegacySelectOption(selectEl, value, label) {
+  const opt = document.createElement('option');
+  opt.value = value;
+  opt.textContent = label;
+  opt.dataset.legacy = '1';
+  selectEl.appendChild(opt);
+  return opt;
+}
+
 function setSelectValueWithFallback(selectEl, value, allowDynamicFallback = false) {
   if (!selectEl || value === undefined || value === null) return;
   const rawStr = String(value).trim();
@@ -992,22 +1002,25 @@ function setSelectValueWithFallback(selectEl, value, allowDynamicFallback = fals
     }
   }
 
-  // 4. Memory matching (128GB, 128 GB, 64-dan-az, 512-den-cox)
+  // 4. Memory matching (128GB, 128 GB, köhnə 64-dan-az / 512-den-cox)
   if (!matchingOpt && (selectEl.id === 'memory' || selectEl.name === 'memory')) {
     if (norm === 'below-64' || norm === '64-dan-az' || norm.includes('< 64') || norm.includes('<64')) {
-      matchingOpt = Array.from(selectEl.options || []).find((opt) => opt.value === '64-dan-az' || opt.value === 'below-64');
+      matchingOpt = Array.from(selectEl.options || []).find((opt) => opt.value === '64-dan-az' || opt.value === 'below-64')
+        || appendLegacySelectOption(selectEl, rawStr, '< 64 GB');
     } else if (norm === '512+' || norm === '512-den-cox' || norm.includes('512+')) {
-      matchingOpt = Array.from(selectEl.options || []).find((opt) => opt.value === '512-den-cox' || opt.value === '512+');
+      matchingOpt = Array.from(selectEl.options || []).find((opt) => opt.value === '512-den-cox' || opt.value === '512+')
+        || appendLegacySelectOption(selectEl, rawStr, '512+ GB');
     } else {
       const numOnly = norm.replace(/\s*gb$/i, '').trim();
       matchingOpt = Array.from(selectEl.options || []).find((opt) => opt.value === numOnly || opt.value.toLowerCase() === numOnly);
     }
   }
 
-  // 5. RAM matching (8GB, 8 GB, 16+, 16-dan-cox)
+  // 5. RAM matching (8GB, 8 GB, köhnə 16-dan-cox)
   if (!matchingOpt && (selectEl.id === 'ram' || selectEl.name === 'ram')) {
     if (norm === '16+' || norm === '16-dan-cox' || norm.includes('16+')) {
-      matchingOpt = Array.from(selectEl.options || []).find((opt) => opt.value === '16-dan-cox' || opt.value === '16+');
+      matchingOpt = Array.from(selectEl.options || []).find((opt) => opt.value === '16-dan-cox' || opt.value === '16+')
+        || appendLegacySelectOption(selectEl, rawStr, '16+ GB');
     } else {
       const numOnly = norm.replace(/\s*gb$/i, '').trim();
       matchingOpt = Array.from(selectEl.options || []).find((opt) => opt.value === numOnly || opt.value.toLowerCase() === numOnly);
@@ -1021,6 +1034,30 @@ function setSelectValueWithFallback(selectEl, value, allowDynamicFallback = fals
       const optValNorm = opt.value.toLowerCase().replace(/\s*mah$/i, '').replace(/,/g, '').trim();
       return optValNorm === numOnly;
     });
+  }
+
+  // 6b. Köhnə batareya aralıqlarını yeni bucket-lərə map et (edit zamanı)
+  if (!matchingOpt && selectEl.id === 'battery') {
+    if (norm === '3000-4000' || norm === '4000-5000') {
+      matchingOpt = Array.from(selectEl.options || []).find((opt) => opt.value === '3000-4500');
+    } else if (norm === '5000+') {
+      matchingOpt = Array.from(selectEl.options || []).find((opt) => opt.value === '>4500');
+    }
+  }
+
+  // 6c. Köhnə charger gücü dəyərlərini yeni bucket-lərə map et
+  if (!matchingOpt && selectEl.id === 'chargerPower') {
+    const powerLegacyMap = {
+      '20w': '18W-20W',
+      '25w-35w': '21W-35W',
+      '45w-65w': '36W-65W',
+      '67w-100w': '66W-100W',
+      '120w+': '101W+'
+    };
+    const targetPower = powerLegacyMap[norm];
+    if (targetPower) {
+      matchingOpt = Array.from(selectEl.options || []).find((opt) => opt.value === targetPower);
+    }
   }
 
   // 7. Condition & General Aliases
@@ -1638,10 +1675,10 @@ if (adFormEl) {
       const lang = getElanLang();
       const names = invalidAtSubmit.map(f => f.name).join(', ');
       const msg = lang === 'RU'
-        ? `${names} — неподдерживаемый формат. Только JPG, PNG, WEBP, GIF. Удалите эти фото и попробуйте снова.`
+        ? `${names} — неподдерживаемый формат. Только JPG, PNG, WEBP, HEIC. Удалите эти фото и попробуйте снова.`
         : (lang === 'ENG'
-            ? `${names} — unsupported format. Only JPG, PNG, WEBP, GIF. Please remove these photos and try again.`
-            : `${names} — dəstəklənməyən format. Yalnız JPG, PNG, WEBP, GIF. Bu şəkilləri silib yenidən cəhd edin.`);
+            ? `${names} — unsupported format. Only JPG, PNG, WEBP, HEIC. Please remove these photos and try again.`
+            : `${names} — dəstəklənməyən format. Yalnız JPG, PNG, WEBP, HEIC. Bu şəkilləri silib yenidən cəhd edin.`);
       alert(msg);
       return;
     }

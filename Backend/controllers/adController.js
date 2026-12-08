@@ -176,9 +176,11 @@ const getAds = async (req, res, next) => {
             const cleanStorage = readString(storageVal, { fieldName: 'storage', maxLength: 80 });
             let storageRegex;
             if (cleanStorage === 'below-64') {
-                storageRegex = { $regex: '(^|\\D)(4|8|16|32)\\s*(gb|g|$)', $options: 'i' };
+                // Köhnə "64 GB-dan az" dəyərləri də daxil edilir
+                storageRegex = { $regex: '(^|\\D)(4|8|16|32)\\s*(gb|g|$)|64-dan-az|below-64', $options: 'i' };
             } else if (cleanStorage === '512+') {
-                storageRegex = { $regex: '(^|\\D)(512|1024)\\s*(gb|g|$)|1\\s*tb', $options: 'i' };
+                // 512 GB, 1 TB, 2 TB və köhnə "512 GB-dan çox" dəyərləri
+                storageRegex = { $regex: '(^|\\D)(512|1024|2048)\\s*(gb|g|$)|[12]\\s*tb|512-den-cox|512\\+', $options: 'i' };
             } else {
                 const escapedStorage = cleanStorage.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 storageRegex = { $regex: `(^|\\D)${escapedStorage}(\\s*gb|\\s*g|\\D|$)`, $options: 'i' };
@@ -193,8 +195,14 @@ const getAds = async (req, res, next) => {
         }
         if (ram && ram !== 'any' && ram !== 'both') {
             const cleanRam = readString(ram, { fieldName: 'ram', maxLength: 80 });
-            const escapedRam = cleanRam.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const ramRegex = { $regex: `(^|\\D)${escapedRam}(\\s*gb|\\s*g|\\D|$)`, $options: 'i' };
+            let ramRegex;
+            if (cleanRam === '16+') {
+                // "16 GB+" — 16 və daha yuxarı (24, 32, köhnə "16-dan-cox" daxil)
+                ramRegex = { $regex: '(^|\\D)(16|24|32|48|64)\\s*(gb|g|$)|16-dan-cox|16\\+', $options: 'i' };
+            } else {
+                const escapedRam = cleanRam.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                ramRegex = { $regex: `(^|\\D)${escapedRam}(\\s*gb|\\s*g|\\D|$)`, $options: 'i' };
+            }
             filter.$and = filter.$and || [];
             filter.$and.push({
                 $or: [

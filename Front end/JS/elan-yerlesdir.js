@@ -290,8 +290,8 @@ function getCatalogModels(category, brand) {
 }
 
 function populateBrands(category) {
-  resetSelectOptions(brandSelect, _t.brandPlaceholder);
-  resetSelectOptions(modelSelect, _t.modelPlaceholderCat);
+  resetSelectOptions(brandSelect, category ? _t.brandSelectPlaceholder : _t.brandPlaceholder);
+  resetSelectOptions(modelSelect, category ? _t.modelPlaceholderNoBrand : _t.modelPlaceholderCat);
   syncOtherInput(brandSelect, customBrandInput, false);
   syncOtherInput(modelSelect, customModelInput, false);
 
@@ -336,7 +336,9 @@ function populateModels(category, brand) {
 // Translation strings for dynamic placeholders — updated via langchange
 let _t = {
   brandPlaceholder: 'Əvvəlcə kateqoriya seçin',
+  brandSelectPlaceholder: 'Marka seçin',
   modelPlaceholderCat: 'Əvvəlcə kateqoriya seçin',
+  modelPlaceholderNoBrand: 'Əvvəlcə marka seçin',
   modelPlaceholderBrand: 'Model seçin',
   digerLabel: 'Digər',
   digerModel: 'Digər model',
@@ -369,7 +371,9 @@ function handleElanLanguageChange(e) {
   const t = e?.detail?.t || (window.translations && (window.translations[lang] || window.translations['AZ'])) || {};
   if (!t) return;
   _t.brandPlaceholder = t['opt-brand-placeholder'] || _t.brandPlaceholder;
+  _t.brandSelectPlaceholder = t['opt-brand-select'] || _t.brandSelectPlaceholder;
   _t.modelPlaceholderCat = t['opt-model-placeholder-cat'] || _t.modelPlaceholderCat;
+  _t.modelPlaceholderNoBrand = t['opt-model-placeholder-nobrand'] || _t.modelPlaceholderNoBrand;
   _t.modelPlaceholderBrand = t['opt-model-placeholder-brand'] || _t.modelPlaceholderBrand;
   _t.digerLabel = t['opt-diger-brand'] || _t.digerLabel;
   _t.digerModel = t['opt-diger-model'] || _t.digerModel;
@@ -377,14 +381,15 @@ function handleElanLanguageChange(e) {
 
   // Re-apply placeholder if brand/model still show the "choose category" message
   const brandOpt = brandSelect.options[0];
-  if (brandOpt && brandOpt.disabled) brandOpt.textContent = _t.brandPlaceholder;
+  if (brandOpt && brandOpt.disabled) {
+    brandOpt.textContent = categorySelect.value ? _t.brandSelectPlaceholder : _t.brandPlaceholder;
+  }
 
   const modelOpt = modelSelect.options[0];
   if (modelOpt && modelOpt.disabled) {
-    // If no brand selected yet, keep "category" message; otherwise "brand" message
-    modelOpt.textContent = categorySelect.value
-      ? _t.modelPlaceholderBrand
-      : _t.modelPlaceholderCat;
+    modelOpt.textContent = !categorySelect.value
+      ? _t.modelPlaceholderCat
+      : (brandSelect.value ? _t.modelPlaceholderBrand : _t.modelPlaceholderNoBrand);
   }
 
   // Re-render current brand list with translated labels if a category is already selected
@@ -423,12 +428,16 @@ function getSpecProfile(category, brand) {
   const cat = String(category || '').trim().toLowerCase();
   const br = String(brand || '').trim().toLowerCase();
 
+  // Kateqoriya hələ seçilməyib → heç bir profilə xas sahə göstərilmir
+  if (!cat) return 'none';
   if (cat === 'telefon') return 'phone';
   if (cat === 'planşet' || cat === 'planset') return 'tablet';
+  // "Korpus" dəyəri köhnə elanlarla uyğunluq üçün saxlanılır — istifadəçiyə "Qoruyucu / Kabro" kimi görünür
+  if (['korpus', 'qoruyucu / kabro', 'qoruyucu', 'kabro', 'case', 'cover'].includes(cat)) return 'case';
   if (cat === 'qulaqlıq' || cat === 'qulaqliq' || (cat === 'aksesuar' && br.includes('qulaqlıq'))) return 'headphone';
 
   if (cat === 'aksesuar') {
-    if (br.includes('örtük') || br.includes('ortuk') || br.includes('keys') || br.includes('case')) return 'case';
+    if (br.includes('örtük') || br.includes('ortuk') || br.includes('kabro') || br.includes('qoruyucu') || br.includes('keys') || br.includes('case')) return 'case';
     if (br.includes('ekran qoruyucu') || br.includes('şüşə') || br.includes('suse') || br.includes('glass')) return 'glass';
     if (br.includes('şarj') || br.includes('sarj') || br.includes('adapter') || br.includes('charger')) return 'charger';
     if (br.includes('kabel')) return 'cable';
@@ -530,7 +539,7 @@ function updateDynamicSpecsUI() {
   }
 
   if (colorRowEl) {
-    colorRowEl.style.display = (profile === 'glass') ? 'none' : 'block';
+    colorRowEl.style.display = (profile === 'glass' || profile === 'none') ? 'none' : 'block';
   }
 
   // Toggle feature chips

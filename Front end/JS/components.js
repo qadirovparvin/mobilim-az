@@ -394,6 +394,12 @@ function applyAppLanguage(lang) {
     }
   });
 
+  // Update <option> elements (select dropdowns) — yalnız mətn dəyişir, value qalır
+  document.querySelectorAll('[data-translate-option]').forEach(el => {
+    const key = el.getAttribute('data-translate-option');
+    if (key && dict[key]) el.textContent = dict[key];
+  });
+
   // Update stores tooltip
   const tooltipHeader = document.querySelector('.nav-stores-tooltip .tooltip-header');
   if (tooltipHeader && dict['stores-tooltip-title']) {

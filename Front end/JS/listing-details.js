@@ -303,6 +303,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 catTablet: 'Planşet',
                 catHeadphones: 'Qulaqlıqlar',
                 catAccessories: 'Aksesuarlar',
+                catCase: 'Qoruyucu / Kabro',
                 
                 condNew: 'Yeni',
                 condUsed: 'İşlənmiş',
@@ -402,6 +403,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 catTablet: 'Tablets',
                 catHeadphones: 'Headphones',
                 catAccessories: 'Accessories',
+                catCase: 'Case / Cover',
                 
                 condNew: 'New',
                 condUsed: 'Used',
@@ -501,6 +503,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 catTablet: 'Планшеты',
                 catHeadphones: 'Наушники',
                 catAccessories: 'Аксессуары',
+                catCase: 'Чехол',
                 
                 condNew: 'Новый',
                 condUsed: 'Б/У',
@@ -846,6 +849,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             if (s.includes('qulaq') || s.includes('headphone') || s.includes('наушник')) {
                 return t.catHeadphones;
+            }
+            if (s.includes('qoruyucu') || s.includes('korpus') || s.includes('kabro') || s.includes('case') || s.includes('cover') || s.includes('чехол')) {
+                return t.catCase;
             }
             if (s.includes('aksesuar') || s.includes('accessory') || s.includes('aksessuar') || s.includes('аксессуар')) {
                 return t.catAccessories;

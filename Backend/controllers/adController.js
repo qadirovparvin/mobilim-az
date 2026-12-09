@@ -49,7 +49,7 @@ const escapeRegex = (value) => String(value || '').replace(/[.*+?^${}()|[\]\\]/g
 // ─── Promotion pricing (AZN) ────────────────────────────────
 const BOOST_PRICES = { Urgent: 3, BumpUp: 3, VIP: 5, Premium: 10, PRO: 10 };
 const BOOST_DAYS = { Urgent: 3, BumpUp: 3, VIP: 7, Premium: 15, PRO: 15 };
-const ALLOWED_CATEGORIES = ['Telefon', 'Planşet', 'Aksesuar', 'Qulaqlıq'];
+const ALLOWED_CATEGORIES = ['Telefon', 'Planşet', 'Aksesuar', 'Qulaqlıq', 'Korpus'];
 
 // ─── Marka/model placeholder-ləri ───────────────────────────
 // Seçim siyahılarındakı "Bütün markalar" / "Bütün modellər" / "Digər" dəyərləri
@@ -146,7 +146,12 @@ const getAds = async (req, res, next) => {
                 headphone: '^(Qulaqlıq|Headphone|Qulaqliq)$',
                 'qulaqlıq': '^(Qulaqlıq|Headphone|Qulaqliq)$',
                 accessory: '^(Aksesuar|Accessory|Saat)$',
-                aksesuar: '^(Aksesuar|Accessory|Saat)$'
+                aksesuar: '^(Aksesuar|Accessory|Saat)$',
+                case: '^(Korpus|Case|Cover|Kabro)$',
+                cover: '^(Korpus|Case|Cover|Kabro)$',
+                korpus: '^(Korpus|Case|Cover|Kabro)$',
+                kabro: '^(Korpus|Case|Cover|Kabro)$',
+                qoruyucu: '^(Korpus|Case|Cover|Kabro)$'
             };
             const mappedPattern = catMap[catVal.toLowerCase()];
             if (mappedPattern) {

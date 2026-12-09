@@ -92,7 +92,8 @@
                   <option value="Telefon" data-translate-option="opt-telefon">Telefon</option>
                   <option value="Planşet" data-translate-option="opt-planshet">Planşet</option>
                   <option value="Aksesuar" data-translate-option="opt-aksesuar">Aksesuar</option>
-                  <option value="Korpus">Korpus</option>
+                  <!-- Dəyər "Korpus" olaraq qalır (köhnə elanlarla uyğunluq), göstərilən ad dəyişib -->
+                  <option value="Korpus" data-translate-option="opt-korpus">Qoruyucu / Kabro</option>
                   <option value="Qulaqlıq" data-translate-option="opt-headphone">Qulaqlıq</option>
                 </select>
                 <i class="fas fa-chevron-down select-arrow"></i>
@@ -105,12 +106,13 @@
                 <label for="brand" data-translate="elan-brand">Marka <span class="required">*</span></label>
                 <div class="select-wrapper">
                   <select id="brand" name="brand" required>
-                    <option disabled selected value="">Əvvəlcə kateqoriya seçin</option>
+                    <option disabled selected value="" data-translate-option="opt-brand-placeholder">Əvvəlcə kateqoriya seçin</option>
                   </select>
                   <i class="fas fa-chevron-down select-arrow"></i>
                 </div>
                 <!-- "Digər" seçildikdə marka adı əl ilə daxil edilir -->
                 <input type="text" id="customBrand" name="customBrand" maxlength="80" autocomplete="off"
+                       data-translate-placeholder="elan-custom-brand-placeholder"
                        placeholder="Marka adını daxil edin" style="display:none; margin-top:8px;">
               </div>
 
@@ -119,22 +121,23 @@
                 <label for="model" data-translate="elan-model">Model <span class="required">*</span></label>
                 <div class="select-wrapper" id="model-select-wrapper">
                   <select id="model" name="model" required>
-                    <option disabled selected value="">Əvvəlcə kateqoriya seçin</option>
+                    <option disabled selected value="" data-translate-option="opt-brand-placeholder">Əvvəlcə kateqoriya seçin</option>
                   </select>
                   <i class="fas fa-chevron-down select-arrow"></i>
                 </div>
                 <!-- "Digər model" seçildikdə model adı əl ilə daxil edilir -->
                 <input type="text" id="customModel" name="customModel" maxlength="120" autocomplete="off"
+                       data-translate-placeholder="elan-custom-model-placeholder"
                        placeholder="Model adını daxil edin" style="display:none; margin-top:8px;">
               </div>
             </div>
 
             <!-- Region -->
             <div class="form-group">
-              <label for="city" data-translate="elan-region">Region <span class="required">*</span></label>
+              <label for="city" data-translate="elan-city">Şəhər <span class="required">*</span></label>
               <div class="select-wrapper">
                 <select id="city" name="city" data-translate-placeholder="elan-select" required>
-                  <option disabled selected value="">Seçin</option>
+                  <option disabled selected value="" data-translate-option="elan-select">Seçin</option>
                   <option value="Bakı">Bakı</option>
                   <option value="Gəncə">Gəncə</option>
                   <option value="Sumqayıt">Sumqayıt</option>
@@ -218,10 +221,10 @@
                 </div>
               </div>
               <div class="form-group">
-                <label for="condition" data-translate="elan-condition">Vəziyyəti</label>
+                <label for="condition" data-translate="elan-condition">Vəziyyət</label>
                 <div class="select-wrapper">
                   <select id="condition" name="condition">
-                    <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                    <option value="" data-translate-option="opt-select-empty">Seçin</option>
                     <option value="Yeni" data-translate-option="opt-yeni">Yeni</option>
                     <option value="İşlənmiş" data-translate-option="opt-islenmiş">İşlənmiş</option>
                     <option value="Təmir olunub" data-translate-option="opt-temir">Təmir olunub</option>
@@ -236,10 +239,10 @@
             <div id="groupPhoneTabletSpecs">
               <div class="form-row">
                 <div class="form-group">
-                  <label for="memory" data-translate="elan-memory">Yaddaş (GB / TB)</label>
+                  <label for="memory" data-translate="elan-memory">Yaddaş</label>
                   <div class="select-wrapper">
                     <select id="memory" name="memory">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="16">16 GB</option>
                       <option value="32">32 GB</option>
                       <option value="64">64 GB</option>
@@ -257,7 +260,7 @@
                   <label for="ram" data-translate="elan-ram">RAM (GB)</label>
                   <div class="select-wrapper">
                     <select id="ram" name="ram">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="2">2 GB</option>
                       <option value="3">3 GB</option>
                       <option value="4">4 GB</option>
@@ -279,7 +282,7 @@
                   <label for="screen_size" data-translate="elan-screen">Ekran ölçüsü</label>
                   <div class="select-wrapper">
                     <select id="screen_size" name="screen_size">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="<5.5">&lt;5.5"</option>
                       <option value="5.5-6.1">5.5" – 6.1"</option>
                       <option value="6.1-6.7">6.1" – 6.7"</option>
@@ -293,7 +296,7 @@
                   <label for="battery" data-translate="elan-battery">Batareya (mAh)</label>
                   <div class="select-wrapper">
                     <select id="battery" name="battery">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="<3000">&lt;3000</option>
                       <option value="3000-4500">3000-4500</option>
                       <option value=">4500">&gt;4500 mAh</option>
@@ -312,7 +315,7 @@
                   <label for="caseMaterial" data-translate="spec-material">Material</label>
                   <div class="select-wrapper">
                     <select id="caseMaterial" name="caseMaterial">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="Silikon" data-translate-option="opt-case-silicone">Silikon (Soft Silicone)</option>
                       <option value="Şəffaf plastik" data-translate-option="opt-case-plastic">Şəffaf plastik / Akril</option>
                       <option value="Dəri" data-translate-option="opt-case-leather">Dəri / Eko-dəri</option>
@@ -335,7 +338,7 @@
                   <label for="glassType" data-translate="spec-glass-type">Qoruyucu növü</label>
                   <div class="select-wrapper">
                     <select id="glassType" name="glassType">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="Tam örtən şüşə" data-translate-option="opt-glass-full">Tam örtən şüşə (Tempered Glass 9D/11D)</option>
                       <option value="Anti-Spy" data-translate-option="opt-glass-antispy">Anti-Spy (Məxfilik / Gizlilik)</option>
                       <option value="Keramika" data-translate-option="opt-glass-ceramic">Keramika (Sınmayan elastik)</option>
@@ -357,7 +360,7 @@
                   <label for="headphoneConnection" data-translate="spec-headphone-conn">Qoşulma növü</label>
                   <div class="select-wrapper">
                     <select id="headphoneConnection" name="headphoneConnection">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="Simsiz (Bluetooth / TWS)" data-translate-option="opt-hp-wireless">Simsiz (Bluetooth / TWS)</option>
                       <option value="Naqilli (3.5 mm)" data-translate-option="opt-hp-wired">Naqilli (3.5 mm jack)</option>
                       <option value="Type-C / Lightning" data-translate-option="opt-hp-typec">Type-C / Lightning naqilli</option>
@@ -370,7 +373,7 @@
                   <label for="headphoneType" data-translate="spec-headphone-type">Qulaqlıq forması</label>
                   <div class="select-wrapper">
                     <select id="headphoneType" name="headphoneType">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="Qulaqdaxili (In-Ear)" data-translate-option="opt-hp-inear">Qulaqdaxili (In-Ear / Vakuum)</option>
                       <option value="Qulaqüstü (Over-Ear)" data-translate-option="opt-hp-overear">Qulaqüstü (Over-Ear)</option>
                       <option value="Açıq tipli (Earbuds)" data-translate-option="opt-hp-earbuds">Açıq tipli (Earbuds / AirPods stili)</option>
@@ -389,7 +392,7 @@
                   <label for="chargerPower" data-translate="spec-charger-power">Çıxış gücü (Vt)</label>
                   <div class="select-wrapper">
                     <select id="chargerPower" name="chargerPower">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="18W-20W">18W - 20W</option>
                       <option value="21W-35W">21W - 35W</option>
                       <option value="36W-65W">36W - 65W</option>
@@ -404,7 +407,7 @@
                   <label for="chargerPort" data-translate="spec-charger-port">Port növü</label>
                   <div class="select-wrapper">
                     <select id="chargerPort" name="chargerPort">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="Type-C">Type-C</option>
                       <option value="USB-A">USB-A</option>
                       <option value="İkili port (Type-C + USB-A)" data-translate-option="opt-ch-dual">İkili port (Type-C + USB-A)</option>
@@ -424,7 +427,7 @@
                   <label for="cableType" data-translate="spec-cable-type">Kabel növü</label>
                   <div class="select-wrapper">
                     <select id="cableType" name="cableType">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="Type-C to Type-C">Type-C to Type-C</option>
                       <option value="Type-C to Lightning">Type-C to Lightning</option>
                       <option value="USB to Type-C">USB to Type-C</option>
@@ -440,7 +443,7 @@
                   <label for="cableLength" data-translate="spec-cable-length">Uzunluq</label>
                   <div class="select-wrapper">
                     <select id="cableLength" name="cableLength">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="1 metr" data-translate-option="opt-cable-1m">1 metr</option>
                       <option value="1.5 metr" data-translate-option="opt-cable-15m">1.5 metr</option>
                       <option value="2 metr" data-translate-option="opt-cable-2m">2 metr</option>
@@ -460,7 +463,7 @@
                   <label for="powerbankCapacity" data-translate="spec-powerbank-cap">Tutumu (mAh)</label>
                   <div class="select-wrapper">
                     <select id="powerbankCapacity" name="powerbankCapacity">
-                      <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                      <option value="" data-translate-option="opt-select-empty">Seçin</option>
                       <option value="5000 mAh">5,000 mAh</option>
                       <option value="10000 mAh">10,000 mAh</option>
                       <option value="20000 mAh">20,000 mAh</option>
@@ -480,7 +483,7 @@
                 <label for="color" data-translate="elan-color">Rəng</label>
                 <div class="select-wrapper">
                   <select id="color" name="color">
-                    <option value="" data-translate-option="opt-select-empty">Seçin (boş burax)</option>
+                    <option value="" data-translate-option="opt-select-empty">Seçin</option>
                     <option value="black" data-translate-option="opt-qara">Qara (Black / Kosmik Qara)</option>
                     <option value="white" data-translate-option="opt-ag">Ağ (White / Starlight)</option>
                     <option value="gold" data-translate-option="opt-qizili">Qızılı (Gold)</option>
@@ -607,7 +610,7 @@
               <label for="description" data-translate="elan-desc">Təsvir (Ətraflı məlumat)</label>
               <textarea id="description" name="description" rows="4" data-translate-placeholder="elan-desc-placeholder"
                 placeholder="Telefonun ümumi vəziyyəti, nəyə görə satılır, zəmanətin mövcudluğu və s."></textarea>
-              <div class="char-counter"><span id="descCount">0</span> / 1000 simvol</div>
+              <div class="char-counter"><span id="descCount">0</span> / 1000 <span data-translate="elan-char-unit">simvol</span></div>
             </div>
 
             <!-- Şəkil yüklə -->
@@ -651,7 +654,7 @@
                   </select>
                 </div>
                 <div class="number-wrap" style="flex:1; position:relative;">
-                  <input type="tel" id="phone" name="phone" placeholder="(50) 000-00-00" required maxlength="15"
+                  <input type="tel" id="phone" name="phone" data-translate-placeholder="elan-phone-placeholder" placeholder="(50) 000-00-00" required maxlength="15"
                     style="width:100%; height:46px; border:1px solid var(--border-color, #e2e8f0); border-radius:10px; padding:0 14px; font-size:15px; background:var(--input-bg, #fff); color:var(--text-color, #111); box-sizing:border-box;">
                 </div>
               </div>
@@ -722,9 +725,9 @@
   <script src="JS/api.js?v=20261122_v1"></script>
   <script src="JS/auth.js?v=20261122_v1"></script>
   <script src="JS/catalog.js?v=20261205_v1"></script>
-<script src="JS/elan-yerlesdir.js?v=20261209_v1"></script>
-  <script src="JS/script.js?v=20261209_v1"></script>
-  <script src="JS/components.js?v=20261122_v1"></script>
+<script src="JS/elan-yerlesdir.js?v=20261209_v2"></script>
+  <script src="JS/script.js?v=20261209_v2"></script>
+  <script src="JS/components.js?v=20261209_v2"></script>
 </body>
 
 </html>

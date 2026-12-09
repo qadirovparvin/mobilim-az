@@ -80,6 +80,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (val === 'tablet' || val === 'planşet' || val === 'planset') return 'Planşet';
         if (val === 'headphone' || val === 'qulaqlıq' || val === 'qulaqliq') return 'Qulaqlıq';
         if (val === 'accessory' || val === 'aksesuar' || val === 'aksessuar' || val === 'saat' || val === 'watch') return 'Aksesuar';
+        if (val === 'korpus' || val === 'kabro' || val === 'qoruyucu' || val === 'case' || val === 'cover' || val === 'чехол') return 'Korpus';
         return category || 'Telefon';
     }
 

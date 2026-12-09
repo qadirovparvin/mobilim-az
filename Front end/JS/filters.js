@@ -786,6 +786,31 @@ document.addEventListener('DOMContentLoaded', () => {
             hiddenSections: ['memory', 'ram', 'screen', 'fingerprint', 'expandable']
         },
 
+        Korpus: {
+            brands: ['Apple', 'Samsung', 'Xiaomi', 'Universal', 'other'],
+            models: {
+                Apple: [
+                    'iPhone 16 seriyası üçün', 'iPhone 15 seriyası üçün',
+                    'iPhone 14 seriyası üçün', 'iPhone 13 seriyası üçün',
+                    'MagSafe korpus', 'Dəri korpus', 'Silikon korpus'
+                ],
+                Samsung: [
+                    'Galaxy S seriyası üçün', 'Galaxy A seriyası üçün',
+                    'Galaxy Z Fold/Flip üçün', 'Silikon korpus'
+                ],
+                Xiaomi: [
+                    'Redmi üçün korpus', 'POCO üçün korpus'
+                ],
+                Universal: [
+                    'iPhone 15/14/13 üçün korpus', 'iPhone 12/11 üçün korpus',
+                    'Samsung S24/S23 üçün korpus', 'Samsung A seriyası üçün korpus',
+                    'Xiaomi üçün korpus', 'Universal korpus', 'Şəffaf korpus',
+                    'Dəri korpus', 'MagSafe korpus'
+                ]
+            },
+            hiddenSections: ['memory', 'ram', 'screen', 'battery', 'fingerprint', 'nfc', 'waterproof', 'expandable']
+        },
+
         Aksesuar: {
             brands: ['Apple', 'Samsung', 'Xiaomi', 'Huawei', 'Anker', 'Baseus', 'JBL', 'Sony', 'other'],
             models: {
@@ -825,6 +850,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (['tablet', 'planşet', 'planset', 'planşetlər', 'plansetler'].includes(s)) return 'Planşet';
         if (['headphone', 'headphones', 'qulaqlıq', 'qulaqliq', 'qulaqcıqlar', 'qulaqciqlar'].includes(s)) return 'Qulaqlıq';
         if (['accessory', 'accessories', 'aksesuar', 'aksessuar', 'aksesuarlar'].includes(s)) return 'Aksesuar';
+        if (['case', 'cover', 'korpus', 'kabro', 'qoruyucu', 'qoruyucu / kabro'].includes(s)) return 'Korpus';
         return '';
     }
 

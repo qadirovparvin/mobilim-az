@@ -27,7 +27,10 @@ const BRAND_MODELS = {
         'AirPods Pro', 'AirPods 2',
         // Aksesuar
         'Apple 20W USB-C', 'Apple 30W MagSafe', 'Apple 35W Dual',
-        'MagSafe Charger', 'MagSafe Battery Pack', 'iPhone Case'
+        'MagSafe Charger', 'MagSafe Battery Pack', 'iPhone Case',
+        // Qoruyucu / Kabro
+        'iPhone 16 seriyası üçün', 'iPhone 15 seriyası üçün', 'iPhone 14 seriyası üçün',
+        'iPhone 13 seriyası üçün', 'MagSafe korpus', 'Dəri korpus', 'Silikon korpus'
     ],
     Samsung: [
         'Galaxy S25 Ultra', 'Galaxy S25+', 'Galaxy S25',
@@ -52,7 +55,10 @@ const BRAND_MODELS = {
         'Galaxy Buds FE', 'Galaxy Buds Live',
         // Aksesuar
         'Samsung 25W Super Fast', 'Samsung 45W Power Adapter',
-        'Samsung Wireless Trio', 'Samsung Power Bank 10000mAh'
+        'Samsung Wireless Trio', 'Samsung Power Bank 10000mAh',
+        // Qoruyucu / Kabro
+        'Galaxy S seriyası üçün', 'Galaxy A seriyası üçün',
+        'Galaxy Z Fold/Flip üçün'
     ],
     Xiaomi: [
         'Xiaomi 14 Ultra', 'Xiaomi 14 Pro', 'Xiaomi 14',
@@ -72,7 +78,9 @@ const BRAND_MODELS = {
         'Redmi Buds 6 Pro', 'Redmi Buds 6', 'Redmi Buds 5 Pro',
         // Aksesuar
         'Xiaomi 67W Turbo', 'Xiaomi 120W HyperCharge',
-        'Xiaomi Power Bank 10000mAh', 'Xiaomi Power Bank 20000mAh'
+        'Xiaomi Power Bank 10000mAh', 'Xiaomi Power Bank 20000mAh',
+        // Qoruyucu / Kabro
+        'Redmi üçün korpus', 'POCO üçün korpus'
     ],
     Huawei: [
         'Pura 70 Ultra', 'Pura 70 Pro+', 'Pura 70 Pro', 'Pura 70',
@@ -155,10 +163,16 @@ const BRAND_MODELS = {
     Anker: [
         'Anker 65W GaN', 'Anker 30W Nano',
         'Anker PowerCore 10000', 'Anker PowerCore 20000', 'Anker MagGo'
+    ],
+    Universal: [
+        'iPhone 15/14/13 üçün korpus', 'iPhone 12/11 üçün korpus',
+        'Samsung S24/S23 üçün korpus', 'Samsung A seriyası üçün korpus',
+        'Xiaomi üçün korpus', 'Universal korpus', 'Şəffaf korpus',
+        'Dəri korpus', 'MagSafe korpus'
     ]
 };
 
 // "Digər markalar" filtri üçün istisna siyahısı
-const STANDARD_BRANDS = Object.keys(BRAND_MODELS).concat(['Universal']);
+const STANDARD_BRANDS = [...new Set(Object.keys(BRAND_MODELS).concat(['Universal']))];
 
 module.exports = { STANDARD_BRANDS, BRAND_MODELS };

@@ -19,10 +19,10 @@ router.post('/', protect, csrfProtection, upload.single('image'), processImage, 
         return res.status(400).json({ message: 'Şəkil seçilməyib' });
     }
     
-    // Return relative URL that will be used by frontend
+    // Cloudinary rejimində tam URL, fallback rejimində lokal /uploads yolu qaytarılır
     res.json({ 
         message: 'Şəkil uğurla yükləndi və optimallaşdırıldı',
-        url: `/uploads/${req.file.filename}` 
+        url: req.file.cloudinaryUrl || `/uploads/${req.file.filename}` 
     });
 });
 
@@ -34,8 +34,8 @@ router.post('/multiple', protect, csrfProtection, upload.array('images', MAX_UPL
         return res.status(400).json({ message: 'Şəkillər seçilməyib' });
     }
     
-    // Return array of relative URLs
-    const fileUrls = req.files.map(file => `/uploads/${file.filename}`);
+    // Return array of URLs (Cloudinary tam URL / lokal /uploads yolu)
+    const fileUrls = req.files.map(file => file.cloudinaryUrl || `/uploads/${file.filename}`);
     res.json({ 
         message: 'Şəkillər uğurla yükləndi və optimallaşdırıldı',
         urls: fileUrls 

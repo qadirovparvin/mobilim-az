@@ -8,16 +8,9 @@ const router = express.Router();
 const Ad = require('../models/Ad');
 const { protect, adminOnly } = require('../middlewares/authMiddleware');
 const { buildChecklist } = require('../utils/securityChecklist');
+const { isCloudinaryConfigured } = require('../middlewares/cloudinaryUpload');
 
 const IMAGE_CT_RE = /^image\/(?!svg)/i; // svg placeholder → broken
-
-// Şəkil saxlama rejimi: cloudinary (persistent) yoxsa lokal disk (ephemeral)
-const isCloudinaryConfigured = () => Boolean(
-    process.env.CLOUDINARY_URL ||
-    (process.env.CLOUDINARY_CLOUD_NAME &&
-     process.env.CLOUDINARY_API_KEY &&
-     process.env.CLOUDINARY_API_SECRET)
-);
 
 const checkOne = async (url) => {
     try {
@@ -60,9 +53,11 @@ router.get('/images', async (req, res) => {
         res.json({
             success: true,
             storage: {
-                // Cloudinary yoxdursa şəkillər disk + MongoDB-də saxlanılır (DB nüsxəsi daimidir)
+                // Cloudinary varsa əsas saxlama oradır; yoxdursa disk + MongoDB fallback
                 mode: cloudinaryMode ? 'cloudinary' : 'mongodb',
                 persistent: true,
+                cloudinaryConfigured: cloudinaryMode,
+                fallback: 'mongodb',
                 warning: null
             },
             checked: checks.length,

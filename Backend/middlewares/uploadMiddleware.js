@@ -4,7 +4,6 @@ const fs = require('fs');
 const os = require('os');
 const sharp = require('sharp'); // Sharp library for image optimization
 const crypto = require('crypto');
-const { v2: cloudinary } = require('cloudinary');
 const {
     KYC_ROOT,
     buildKycStorageKey,
@@ -15,50 +14,12 @@ const {
 } = require('../utils/privateFileService');
 const logger = require('../utils/logger');
 const { saveImageAsset } = require('../utils/imageAssetStore');
-
-// ── Cloudinary (persistent şəkil saxlama) — açarlar varsa AVTOMATIK aktivləşir ──
-// Dəstəklənən konfiqurasiya formaları:
-//   1) CLOUDINARY_URL=cloudinary://key:secret@cloud_name  (tək dəyişən)
-//   2) CLOUDINARY_CLOUD_NAME + CLOUDINARY_API_KEY + CLOUDINARY_API_SECRET
-// Heç biri yoxdursa köhnə disk rejimi işləyir (free mode, switchable).
-const CLOUDINARY_URL = process.env.CLOUDINARY_URL;
-const CLOUDINARY_CONFIGURED = Boolean(
-    CLOUDINARY_URL ||
-    (process.env.CLOUDINARY_CLOUD_NAME &&
-     process.env.CLOUDINARY_API_KEY &&
-     process.env.CLOUDINARY_API_SECRET)
-);
-if (CLOUDINARY_CONFIGURED) {
-    if (process.env.CLOUDINARY_CLOUD_NAME) {
-        cloudinary.config({
-            cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-            api_key: process.env.CLOUDINARY_API_KEY,
-            api_secret: process.env.CLOUDINARY_API_SECRET,
-            secure: true
-        });
-    } else {
-        // SDK CLOUDINARY_URL-i özü oxuyur; secure:true əlavə olunur
-        cloudinary.config({ secure: true });
-    }
-    console.log('☁️ Cloudinary aktif — şəkillər persistent saxlanılacaq');
-} else {
-    console.log('⚠️ Cloudinary konfiqurasiyası yoxdur — şəkillər disk + MongoDB-də saxlanılır (DB nüsxəsi sayəsində restart-da İTMİR)');
-}
-
-// Cloudinary-yə buffer yüklə (upload_stream)
-const uploadBufferToCloudinary = (buffer, publicId) => new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-        {
-            public_id: publicId,
-            folder: 'mobilim/ads',
-            format: 'webp',
-            resource_type: 'image',
-            overwrite: false
-        },
-        (err, result) => (err ? reject(err) : resolve(result))
-    );
-    stream.end(buffer);
-});
+// Cloudinary (persistent şəkil saxlama) — açarlar varsa AVTOMATIK aktivləşir.
+// Konfiqurasiya: CLOUDINARY_URL və ya CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET
+const {
+    CLOUDINARY_CONFIGURED,
+    uploadBufferToCloudinary
+} = require('./cloudinaryUpload');
 
 const MAX_UPLOAD_FILE_SIZE = Number(process.env.MAX_UPLOAD_FILE_SIZE || 5 * 1024 * 1024);
 const MAX_UPLOAD_FILES = Number(process.env.MAX_UPLOAD_FILES || 10);
@@ -290,20 +251,31 @@ const processImage = async (req, res, next) => {
                 pipeline = pipeline.composite([{ input: svgWatermark, gravity: 'center' }]);
             }
 
+            // WebP buffer bir dəfə hazırlanır — həm Cloudinary, həm fallback üçün istifadə olunur
+            const webpBuffer = await pipeline.webp({ quality: 80 }).toBuffer();
+            let storedOnCloudinary = false;
+
             if (CLOUDINARY_CONFIGURED) {
                 // ── PERSISTENT: sharp → webp buffer → Cloudinary (Render restart-da itmir) ──
-                const webpBuffer = await pipeline.webp({ quality: 80 }).toBuffer();
-                const result = await uploadBufferToCloudinary(webpBuffer, baseId);
-                file.filename = `${result.public_id}.webp`;
-                file.cloudinaryUrl = result.secure_url;
-                file.path = result.secure_url; // downstream `/uploads/${filename}` istifadə ETMƏMƏLİDİR
-                file.mimetype = 'image/webp';
-            } else {
-                // ── FREE MODE: disk + MongoDB (PERSISTENT) ──
+                try {
+                    const result = await uploadBufferToCloudinary(webpBuffer, baseId);
+                    file.filename = `${result.public_id}.webp`;
+                    file.cloudinaryUrl = result.secure_url;
+                    file.path = result.secure_url; // downstream `/uploads/${filename}` istifadə ETMƏMƏLİDİR
+                    file.mimetype = 'image/webp';
+                    storedOnCloudinary = true;
+                } catch (cloudinaryError) {
+                    // Açarlar səhvdirsə / Cloudinary əlçatmazsa elan yüklənməsi DAYANMIR —
+                    // şəkil MongoDB fallback ilə daimi saxlanılır.
+                    logger.error(`Cloudinary yükləmə alınmadı, MongoDB fallback: ${cloudinaryError.message}`);
+                }
+            }
+
+            if (!storedOnCloudinary) {
+                // ── FALLBACK: disk + MongoDB (PERSISTENT) ──
                 // Render-in diski müvəqqətidir — hər deploy/restart-da silinir.
                 // Ona görə şəkil həm diskə (sürətli oxuma üçün), həm DB-yə yazılır;
                 // diskdə olmayanda server.js `/uploads/:fayl` sorğusunu DB-dən cavablandırır.
-                const webpBuffer = await pipeline.webp({ quality: 80 }).toBuffer();
                 const filepath = path.join(uploadDir, filename);
                 await fs.promises.writeFile(filepath, webpBuffer);
 

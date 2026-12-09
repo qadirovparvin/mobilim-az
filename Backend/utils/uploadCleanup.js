@@ -55,6 +55,18 @@ const deleteUploadFiles = async (fileUrls = []) => {
         logger.warn(`DB şəkil nüsxələri silinmədi: ${error.message}`);
     }
 
+    // Cloudinary-də saxlanılan şəkilləri də sil (əks halda orphan resurslar qalır)
+    const cloudinaryUrls = (Array.isArray(fileUrls) ? fileUrls : [fileUrls])
+        .filter((url) => typeof url === 'string' && /res\.cloudinary\.com\//i.test(url));
+    if (cloudinaryUrls.length > 0) {
+        try {
+            const { destroyCloudinaryByUrl } = require('../middlewares/cloudinaryUpload');
+            await Promise.all(cloudinaryUrls.map((url) => destroyCloudinaryByUrl(url)));
+        } catch (error) {
+            logger.warn(`Cloudinary şəkilləri silinmədi: ${error.message}`);
+        }
+    }
+
     return {
         attempted: uniquePaths.length,
         deleted: results.filter((result) => result.deleted).length,

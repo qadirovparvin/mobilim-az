@@ -30,6 +30,19 @@ const { getCache, setCache, invalidateCache } = require('../utils/redisClient');
 const { activeListingFilter, activeVipFilter, hasActiveVip } = require('../utils/listingVisibility');
 const { normalizePhone } = require('../utils/phoneUtils');
 const { STANDARD_BRANDS, BRAND_MODELS: STANDARD_BRAND_MODELS } = require('../utils/standardCatalog');
+const { imageExists } = require('../utils/imageAssetStore');
+
+// Köhnə (Render restartında silinmiş) şəkil URL-lərini at — yalnız həqiqətən mövcud olanlar qalır.
+// Bu, istifadəçi redaktədə itmiş şəkilləri əl ilə silməsə də, yeni yükləmənin görünməsini təmin edir.
+const dropMissingImages = async (urls = []) => {
+    const list = Array.isArray(urls) ? urls : [urls];
+    const checked = await Promise.all(list.map(async (url) => ((await imageExists(url)) ? url : null)));
+    const alive = checked.filter(Boolean);
+    if (alive.length !== list.length) {
+        logger.warn(`[ad-images] ${list.length - alive.length} itmiş şəkil URL-i atıldı`);
+    }
+    return alive;
+};
 
 const escapeRegex = (value) => String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -734,6 +747,7 @@ const updateAd = async (req, res, next) => {
                 try { curImgs = JSON.parse(curImgs); } catch (e) { curImgs = [curImgs]; }
             }
             if (!Array.isArray(curImgs)) curImgs = curImgs ? [curImgs] : [];
+            curImgs = await dropMissingImages(curImgs);
             req.body.images = curImgs.concat(uploadedUrls);
         } else if (req.file) {
             const uploadedUrl = req.file.cloudinaryUrl || `/uploads/${req.file.filename}`;
@@ -744,6 +758,7 @@ const updateAd = async (req, res, next) => {
                 try { curImgs = JSON.parse(curImgs); } catch (e) { curImgs = [curImgs]; }
             }
             if (!Array.isArray(curImgs)) curImgs = curImgs ? [curImgs] : [];
+            curImgs = await dropMissingImages(curImgs);
             req.body.images = curImgs.concat([uploadedUrl]);
         }
         if (typeof req.body.specs === 'string') {

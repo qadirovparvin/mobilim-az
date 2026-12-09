@@ -15,6 +15,7 @@
     "test:security": "node tests/security-regression.test.js",
     "test:brandmodel": "node tests/brand-model-validation.test.js",
     "test:images": "node tests/image-persistence.test.js",
+    "test:adimages": "node tests/ad-image-refresh.test.js",
     "check": "node --check server.js && node --check controllers/authController.js && node --check controllers/adController.js && node --check controllers/storeController.js && node --check controllers/adminController.js && node --check middlewares/authMiddleware.js",
     "pm2:start": "pm2 start ecosystem.config.js --env production",
     "pm2:reload": "pm2 reload ecosystem.config.js --env production",

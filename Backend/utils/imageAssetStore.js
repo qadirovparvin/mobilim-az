@@ -1,4 +1,5 @@
 const path = require('path');
+const fs = require('fs');
 const logger = require('./logger');
 
 // Mongoose modeli yalnız ilk istifadədə yüklənir (startup-da model sırası problemi olmasın)
@@ -67,9 +68,32 @@ const deleteImageAssets = async (filenames = []) => {
     }
 };
 
+// Şəkil həqiqətən mövcuddur? (xarici URL-lər mövcud sayılır; /uploads üçün disk + DB yoxlanır)
+const UPLOADS_ROOT = path.resolve(__dirname, '../uploads');
+
+const imageExists = async (value) => {
+    if (!value || typeof value !== 'string') return false;
+    const raw = value.trim();
+    if (!raw) return false;
+    if (/^(https?:)?\/\//i.test(raw) || /^(data:image\/|blob:)/i.test(raw)) return true;
+    // /uploads, uploads və ya başqa yol deyilsə — yoxlamaq mümkün deyil, saxlanılır
+    if (!/\/?uploads\//i.test(raw)) return true;
+
+    const name = normalizeFilename(raw);
+    if (!name) return false;
+    if (fs.existsSync(path.join(UPLOADS_ROOT, name))) return true;
+
+    try {
+        return Boolean(await getModel().exists({ filename: name }));
+    } catch {
+        return false;
+    }
+};
+
 module.exports = {
     normalizeFilename,
     saveImageAsset,
     getImageAsset,
-    deleteImageAssets
+    deleteImageAssets,
+    imageExists
 };

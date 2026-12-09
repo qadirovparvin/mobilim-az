@@ -812,7 +812,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
 
         Aksesuar: {
-            brands: ['Apple', 'Samsung', 'Xiaomi', 'Huawei', 'Anker', 'Baseus', 'JBL', 'Sony', 'other'],
+            brands: ['Apple', 'Samsung', 'Xiaomi', 'Huawei', 'OPPO', 'Vivo', 'Honor', 'Realme', 'Anker', 'Baseus', 'JBL', 'Sony', 'Spigen', 'UAG', 'Nillkin', 'ESR', 'OtterBox', 'Belkin', 'Hoco', 'WiWU', 'Green Lion', 'Devia', 'Marshall', 'Beats', 'Bose', 'Sennheiser', 'Soundcore', 'QCY', 'other'],
             models: {
                 Apple: [
                     'Apple 20W USB-C', 'Apple 30W MagSafe', 'Apple 35W Dual', 'MagSafe Charger', 'MagSafe Battery Pack', 'iPhone Case'
@@ -826,6 +826,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 Huawei: [
                     'Huawei 66W SuperCharge', 'Huawei 88W SuperCharge', 'Huawei SuperCharge Wireless'
                 ],
+                OPPO: [
+                    'Enco X3', 'Enco Air4 Pro', 'Enco Buds3', 'OPPO 33W SuperVOOC'
+                ],
+                Vivo: [
+                    'TWS 4', 'TWS 3 Pro', 'TWS Air Pro', 'Vivo 44W FlashCharge'
+                ],
+                Honor: [
+                    'Earbuds 3 Pro', 'Earbuds X6', 'Honor 66W SuperCharge'
+                ],
+                Realme: [
+                    'Buds Air 6 Pro', 'Buds T310', 'Power Bank 20000mAh'
+                ],
                 Anker: [
                     'Anker 65W GaN', 'Anker 30W Nano', 'Anker PowerCore 10000', 'Anker PowerCore 20000', 'Anker MagGo'
                 ],
@@ -837,11 +849,91 @@ document.addEventListener('DOMContentLoaded', () => {
                 ],
                 Sony: [
                     'Sony SRS-XB13', 'Sony SRS-XB23', 'Sony SRS-XE200'
+                ],
+                Spigen: [
+                    'iPhone üçün', 'Samsung üçün', 'Ultra Hybrid', 'Tough Armor'
+                ],
+                UAG: [
+                    'iPhone üçün', 'Samsung üçün', 'Monarch', 'Pathfinder'
+                ],
+                Nillkin: [
+                    'Apple üçün', 'Samsung üçün', 'CamShield'
+                ],
+                ESR: [
+                    'iPhone üçün', 'Samsung üçün', 'HaloLock'
+                ],
+                OtterBox: [
+                    'iPhone üçün', 'Samsung üçün', 'Defender'
+                ],
+                Belkin: [
+                    'Belkin 30W', 'BoostCharge 10000', 'MagSafe charger'
+                ],
+                Hoco: [
+                    'Hoco 20W', 'Hoco kabel', 'Hoco power bank'
+                ],
+                WiWU: [
+                    'WiWU kabel', 'WiWU adapter', 'WiWU power bank'
+                ],
+                'Green Lion': [
+                    'Green Lion adapter', 'Green Lion power bank'
+                ],
+                Devia: [
+                    'Devia kabel', 'Devia adapter'
+                ],
+                Marshall: [
+                    'Major V', 'Emberton II'
+                ],
+                Beats: [
+                    'Studio Pro', 'Fit Pro', 'Solo 4'
+                ],
+                Bose: [
+                    'QuietComfort Ultra', 'QuietComfort 45'
+                ],
+                Sennheiser: [
+                    'Momentum 4', 'Accentum'
+                ],
+                Soundcore: [
+                    'Liberty 4 NC', 'Space One'
+                ],
+                QCY: [
+                    'T13', 'HT05', 'MeloBuds Pro'
                 ]
             },
             hiddenSections: ['memory', 'ram', 'screen', 'battery', 'fingerprint', 'nfc', 'expandable']
         }
     };
+
+    // ── Kataloq sinxronizasiyası ─────────────────────────────────────────
+    // catalog.js (window.MOBILIM_CATALOG) yüklənibsə, brend/model siyahılarını
+    // oradan götürürük — tək mənbə, iki səhifə arasında fərq qalmır.
+    // Aksesuar-ın brend məntiqi fərqli olduğu üçün (növ əsaslı) onu toxunmuruq.
+    (function syncCatalogFromGlobal() {
+        const globalCatalog = window.MOBILIM_CATALOG && window.MOBILIM_CATALOG.catalog;
+        if (!globalCatalog) return;
+        const isOtherValue = (value) => /^dig[əe]r\b/i.test(String(value || '').trim());
+
+        Object.keys(CATEGORY_CATALOG).forEach((catKey) => {
+            if (catKey === 'Aksesuar') return;
+            const source = globalCatalog[catKey];
+            if (!source) return;
+
+            const brands = [];
+            const models = {};
+            Object.keys(source).forEach((brand) => {
+                if (isOtherValue(brand)) {
+                    models.other = [];
+                    return;
+                }
+                brands.push(brand);
+                models[brand] = Array.isArray(source[brand])
+                    ? source[brand].filter((model) => !isOtherValue(model))
+                    : [];
+            });
+
+            CATEGORY_CATALOG[catKey].brands = brands.concat('other');
+            CATEGORY_CATALOG[catKey].models = models;
+        });
+    })();
 
     function normalizeCategoryKey(raw) {
         if (!raw) return '';

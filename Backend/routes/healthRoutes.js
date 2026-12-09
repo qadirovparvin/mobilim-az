@@ -56,13 +56,14 @@ router.get('/images', async (req, res) => {
         }
 
         const broken = checks.filter((c) => !c.ok).length;
-        const persistent = isCloudinaryConfigured();
+        const cloudinaryMode = isCloudinaryConfigured();
         res.json({
             success: true,
             storage: {
-                mode: persistent ? 'cloudinary' : 'local-disk',
-                persistent,
-                warning: persistent ? null : 'CLOUDINARY_URL və ya CLOUDINARY_* açarları təyin edilməyib — Render restart-da şəkillər itir'
+                // Cloudinary yoxdursa şəkillər disk + MongoDB-də saxlanılır (DB nüsxəsi daimidir)
+                mode: cloudinaryMode ? 'cloudinary' : 'mongodb',
+                persistent: true,
+                warning: null
             },
             checked: checks.length,
             ok: checks.length - broken,

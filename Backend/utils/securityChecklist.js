@@ -211,9 +211,10 @@ const buildChecklist = async ({ includeAudit = false } = {}) => {
     const business = checkBusiness();
 
     const storage = {
-        mode: cloudinaryConfigured ? 'cloudinary' : 'local-disk',
-        persistent: cloudinaryConfigured,
-        ok: cloudinaryConfigured
+        // Cloudinary yoxdursa da şəkillər MongoDB-də saxlanılır (daimi) — bax imageAssetStore
+        mode: cloudinaryConfigured ? 'cloudinary' : 'mongodb',
+        persistent: true,
+        ok: true
     };
 
     const [usersCount, adsCount, adminExists, audit] = await Promise.all([

@@ -47,6 +47,14 @@ const deleteUploadFiles = async (fileUrls = []) => {
         }
     }));
 
+    // Şəkillərin MongoDB nüsxələrini də sil (disk müvəqqəti olduğu üçün əsas mənbə DB-dir)
+    try {
+        const { deleteImageAssets } = require('./imageAssetStore');
+        await deleteImageAssets(fileUrls);
+    } catch (error) {
+        logger.warn(`DB şəkil nüsxələri silinmədi: ${error.message}`);
+    }
+
     return {
         attempted: uniquePaths.length,
         deleted: results.filter((result) => result.deleted).length,

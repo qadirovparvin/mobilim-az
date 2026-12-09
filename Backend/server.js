@@ -450,8 +450,23 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 // ── FIX (P1): Əvvəl itmiş şəkillər üçün SVG placeholder 200 ilə qaytarılırdı —
 // monitoring "uğurlu" görürdü. İndi: fayl yoxdursa → 404 JSON (placeholder-i
 // FRONTEND göstərir, backend FAKE 200 qaytarmır).
-app.use('/uploads', (req, res) => {
-    logger.warn(`[uploads] Şəkil tapılmadı (Render restart / itkin fayl): ${req.path}`);
+// ── FIX: Render diski müvəqqətidir (restart-da silinir). Diskdə fayl yoxdursa,
+// şəkil MongoDB-dəki `image_assets` kolleksiyasından qaytarılır (daimi saxlama).
+app.use('/uploads', async (req, res) => {
+    try {
+        const { getImageAsset } = require('./utils/imageAssetStore');
+        const asset = await getImageAsset(req.path);
+        if (asset && asset.data) {
+            res.set('Content-Type', asset.contentType || 'image/webp');
+            res.set('Cache-Control', 'public, max-age=31536000, immutable');
+            res.set('X-Content-Type-Options', 'nosniff');
+            if (asset.size) res.set('Content-Length', String(asset.size));
+            return res.send(asset.data);
+        }
+    } catch (error) {
+        logger.error(`[uploads] DB-dən şəkil oxunmadı (${req.path}): ${error.message}`);
+    }
+    logger.warn(`[uploads] Şəkil tapılmadı (disk və DB-də yoxdur): ${req.path}`);
     res.status(404).json({ error: 'Image not found', path: req.path });
 });
 app.use('/images', express.static(path.join(__dirname, '../Front end/images')));

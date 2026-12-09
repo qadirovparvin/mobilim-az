@@ -14,6 +14,7 @@ const {
     safeJoinPrivate
 } = require('../utils/privateFileService');
 const logger = require('../utils/logger');
+const { saveImageAsset } = require('../utils/imageAssetStore');
 
 // ── Cloudinary (persistent şəkil saxlama) — açarlar varsa AVTOMATIK aktivləşir ──
 // Dəstəklənən konfiqurasiya formaları:
@@ -41,7 +42,7 @@ if (CLOUDINARY_CONFIGURED) {
     }
     console.log('☁️ Cloudinary aktif — şəkillər persistent saxlanılacaq');
 } else {
-    console.log('⚠️ Cloudinary konfiqurasiyası yoxdur — şəkillər LOKAL DISK-də saxlanılır (Render restart-da İTİRİLİR!)');
+    console.log('⚠️ Cloudinary konfiqurasiyası yoxdur — şəkillər disk + MongoDB-də saxlanılır (DB nüsxəsi sayəsində restart-da İTMİR)');
 }
 
 // Cloudinary-yə buffer yüklə (upload_stream)
@@ -298,13 +299,22 @@ const processImage = async (req, res, next) => {
                 file.path = result.secure_url; // downstream `/uploads/${filename}` istifadə ETMƏMƏLİDİR
                 file.mimetype = 'image/webp';
             } else {
-                // ── FREE MODE: lokal disk (Render restart-da İTİRİLİR — Cloudinary açarlarını əlavə edin) ──
+                // ── FREE MODE: disk + MongoDB (PERSISTENT) ──
+                // Render-in diski müvəqqətidir — hər deploy/restart-da silinir.
+                // Ona görə şəkil həm diskə (sürətli oxuma üçün), həm DB-yə yazılır;
+                // diskdə olmayanda server.js `/uploads/:fayl` sorğusunu DB-dən cavablandırır.
+                const webpBuffer = await pipeline.webp({ quality: 80 }).toBuffer();
                 const filepath = path.join(uploadDir, filename);
-                await pipeline
-                    .webp({ quality: 80 })
-                    .toFile(filepath);
+                await fs.promises.writeFile(filepath, webpBuffer);
 
                 if (file.path) await fs.promises.unlink(file.path).catch(() => {});
+
+                try {
+                    await saveImageAsset({ filename, data: webpBuffer, contentType: 'image/webp' });
+                } catch (dbError) {
+                    // DB yazısı alınmasa belə yükləmə dayanmır (disk nüsxəsi mövcuddur)
+                    logger.error(`Şəkil DB-yə yazılmadı (${filename}): ${dbError.message}`);
+                }
 
                 // Mutate the original file object so downstream routes work normally
                 file.filename = filename;

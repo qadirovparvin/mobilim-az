@@ -5,6 +5,10 @@
  * Frontend: `Front end/JS/catalog.js` (tək mənbə — elan formu + filtr səhifəsi
  * oradan oxuyur) ilə sinxron saxlanılır. Yeni marka/model əlavə olunanda buranı
  * da yeniləyin.
+ *
+ * Qulaqlıq kateqoriyası TİP-əsaslıdır (TWS / Naqilli / Over-Ear / In-Ear /
+ * mikrofonlu) — "Qulaqlıq" Aksesuar-ın içində YOXDUR (duplikasiya aradan
+ * qaldırılıb). Aksesuar-ın marka sahəsi də növ qruplarıdır.
  */
 const BRAND_MODELS = {
     Apple: [
@@ -18,14 +22,11 @@ const BRAND_MODELS = {
         'iPhone XS Max', 'iPhone XS', 'iPhone XR', 'iPhone X',
         'iPhone SE (3rd gen)', 'iPhone SE (2nd gen)',
         'iPhone 8 Plus', 'iPhone 8', 'iPhone 7 Plus', 'iPhone 7',
-        // Planşet (iPhone elanı kimi yerləşdirilə bilər)
+        // Planşet
         'iPad Pro', 'iPad Air', 'iPad mini', 'iPad',
         'iPad Pro 13" (M4)', 'iPad Pro 11" (M4)', 'iPad Pro 13" (M2)', 'iPad Pro 11" (M2)',
         'iPad Air 13" (M2)', 'iPad Air 11" (M2)', 'iPad Air (M1)', 'iPad Air (5th gen)',
         'iPad mini 7', 'iPad mini 6', 'iPad mini 5', 'iPad (10th gen)', 'iPad (9th gen)', 'iPad (8th gen)',
-        // Qulaqlıq
-        'AirPods Pro 2', 'AirPods 4', 'AirPods 3', 'AirPods Max (USB-C)', 'AirPods Max',
-        'AirPods Pro', 'AirPods 2',
         // Aksesuar
         'Apple 20W USB-C', 'Apple 30W MagSafe', 'Apple 35W Dual',
         'MagSafe Charger', 'MagSafe Battery Pack', 'iPhone Case',
@@ -57,9 +58,6 @@ const BRAND_MODELS = {
         'Galaxy Tab S8 Ultra', 'Galaxy Tab S8+', 'Galaxy Tab S8',
         'Galaxy Tab S7 FE', 'Galaxy Tab S7+', 'Galaxy Tab S7',
         'Galaxy Tab A9+', 'Galaxy Tab A9', 'Galaxy Tab A8', 'Galaxy Tab A7 Lite',
-        // Qulaqlıq
-        'Galaxy Buds3 Pro', 'Galaxy Buds3', 'Galaxy Buds2 Pro', 'Galaxy Buds2',
-        'Galaxy Buds FE', 'Galaxy Buds Live',
         // Aksesuar
         'Samsung 25W Super Fast', 'Samsung 45W Power Adapter', 'Samsung 45W',
         'Samsung Wireless Trio', 'Samsung Power Bank 10000mAh',
@@ -84,9 +82,6 @@ const BRAND_MODELS = {
         'Xiaomi Pad 7 Pro', 'Xiaomi Pad 7', 'Xiaomi Pad 6S Pro', 'Xiaomi Pad 6 Pro', 'Xiaomi Pad 6',
         'Xiaomi Pad 5 Pro', 'Xiaomi Pad 5',
         'Redmi Pad SE 8.7', 'Redmi Pad SE', 'Redmi Pad Pro', 'Redmi Pad',
-        // Qulaqlıq
-        'Buds 5 Pro', 'Buds 5', 'Buds 4 Pro', 'Buds 4',
-        'Redmi Buds 6 Pro', 'Redmi Buds 6', 'Redmi Buds 5 Pro',
         // Aksesuar
         'Xiaomi 67W Turbo', 'Xiaomi 120W HyperCharge',
         'Xiaomi Power Bank 10000mAh', 'Xiaomi Power Bank 20000mAh',
@@ -110,9 +105,6 @@ const BRAND_MODELS = {
         'MatePad 12 X', 'MatePad 11.5" S', 'MatePad 11.5"', 'MatePad 11"',
         'MatePad SE 11"', 'MatePad SE 10.4"',
         'MatePad T10s', 'MatePad T10', 'MatePad üçün',
-        // Qulaqlıq
-        'FreeBuds Pro 3', 'FreeBuds Pro 2', 'FreeBuds 6i',
-        'FreeBuds 5i', 'FreeBuds SE 2', 'FreeLace Pro 2',
         // Aksesuar
         'Huawei 66W SuperCharge', 'Huawei 88W SuperCharge', 'Huawei SuperCharge Wireless',
         'Huawei Watch GT 5', 'Huawei Watch Fit 3',
@@ -129,8 +121,6 @@ const BRAND_MODELS = {
         'A3 Pro', 'A3', 'A78', 'A77', 'A55',
         // Planşet
         'Pad 3 Pro', 'Pad 2', 'Pad Air 2', 'Pad Air', 'Pad Neo', 'Pad SE',
-        // Qulaqlıq
-        'Enco X3', 'Enco X2', 'Enco Air4 Pro', 'Enco Air3 Pro', 'Enco Buds3', 'Enco Free3',
         // Aksesuar
         'OPPO 33W SuperVOOC',
         // Qoruyucu / Kabro
@@ -145,8 +135,6 @@ const BRAND_MODELS = {
         'V29 Pro', 'V29 Lite', 'V29',
         'V27 Pro', 'V27 Lite', 'V27',
         'Y200 Pro', 'Y200', 'Y100', 'Y78', 'Y55', 'Y36',
-        // Qulaqlıq
-        'TWS 4', 'TWS 3 Pro', 'TWS 3', 'TWS 2', 'TWS Air Pro',
         // Aksesuar
         'Vivo 44W FlashCharge',
         // Qoruyucu / Kabro
@@ -161,8 +149,6 @@ const BRAND_MODELS = {
         'Play 8T', 'Play 7T', 'Play 6T',
         // Planşet
         'Honor Pad V9', 'Honor Pad 9', 'Honor Pad X9', 'Honor Pad X8a', 'Honor Pad 8',
-        // Qulaqlıq
-        'Earbuds 3 Pro', 'Earbuds X6', 'Earbuds X5', 'Earbuds Open',
         // Aksesuar
         'Honor 66W SuperCharge',
         // Qoruyucu / Kabro
@@ -177,11 +163,6 @@ const BRAND_MODELS = {
         'Narzo 70 Pro', 'Narzo 60 Pro', 'Narzo 50',
         // Planşet
         'Realme Pad 2', 'Realme Pad X', 'Realme Pad Mini', 'Realme Pad',
-        // Qulaqlıq
-        'Buds Air 6 Pro', 'Buds Air 6', 'Buds Air 5 Pro', 'Buds T310',
-        'Buds T110', 'Techlife Buds',
-        // Aksesuar
-        'Power Bank 20000mAh',
         // Qoruyucu / Kabro
         'GT 6 üçün', 'GT 5 Pro üçün', '12 Pro+ üçün', '12 üçün',
         '11 Pro+ üçün', 'C67 üçün', 'C55 üçün', 'Narzo 70 Pro üçün'
@@ -233,9 +214,6 @@ const BRAND_MODELS = {
         'Xperia 1 VI', 'Xperia 1 V', 'Xperia 1 IV',
         'Xperia 5 V', 'Xperia 5 IV',
         'Xperia 10 VI', 'Xperia 10 V', 'Xperia 10 IV',
-        // Qulaqlıq
-        'WH-1000XM5', 'WH-1000XM4', 'WH-CH720N', 'WH-CH520',
-        'WF-1000XM5', 'WF-1000XM4', 'LinkBuds S', 'LinkBuds Open',
         // Aksesuar (dinamik)
         'Sony SRS-XB13', 'Sony SRS-XB23', 'Sony SRS-XE200',
         // Qoruyucu / Kabro
@@ -259,8 +237,6 @@ const BRAND_MODELS = {
         'Tab P12 Pro', 'Tab P12', 'Tab P11 Pro Gen 2',
         'Tab P11 Gen 2', 'Tab P11', 'Tab M11', 'Tab M10 Plus Gen 3',
         'Tab M10 HD Gen 2', 'Tab M8 Gen 3', 'Legion Tab Y700',
-        // Qulaqlıq
-        'Lenovo LP40 Pro', 'Lenovo XT90', 'Lenovo XT80', 'Lenovo Thinkplus GM2 Pro',
         // Qoruyucu / Kabro
         'Legion Y700 üçün', 'Lenovo Tab P12 üçün', 'Lenovo Tab P11 üçün'
     ],
@@ -295,8 +271,6 @@ const BRAND_MODELS = {
     ],
     Nothing: [
         'Nothing Phone (2a) Plus', 'Nothing Phone (2a)', 'Nothing Phone (2)', 'Nothing Phone (1)',
-        // Qulaqlıq
-        'Nothing Ear (a)', 'Nothing Ear (2)', 'Nothing Ear (1)', 'Nothing Ear (open)',
         // Qoruyucu / Kabro
         'Phone (2a) üçün', 'Phone (2) üçün', 'Phone (1) üçün'
     ],
@@ -319,101 +293,23 @@ const BRAND_MODELS = {
         'Teclast T60', 'Teclast P50', 'Teclast M50', 'Teclast T50'
     ],
     JBL: [
-        // Qulaqlıq
-        'Tune 770NC', 'Tune 760NC', 'Tune 670NC', 'Tune 520BT',
-        'Live Pro 2', 'Live Flex', 'Vibe Beam', 'Free NC+',
-        // Aksesuar
+        // Aksesuar (dinamik) — qulaqlıq modelləri "Qulaqlıq" kateqoriyasının tiplərindədir
         'JBL Go 3', 'JBL Clip 4', 'JBL Flip 6', 'JBL Charge 5'
     ],
     Baseus: [
-        // Qulaqlıq
-        'Bowie EZ10', 'Bowie MA10', 'Bowie WM02',
-        'Encok W04', 'Encok H04', 'Bowie 30 Max',
         // Aksesuar
         'Baseus 65W GaN', 'Baseus 20000mAh', 'Baseus 30000mAh', 'Baseus Blade 100W',
+        'Baseus Magnetic Wireless', 'Baseus qulaqlıq',
         // Qoruyucu / Kabro
         'iPhone üçün', 'Samsung üçün', 'Xiaomi üçün',
         'Şəffaf korpus', 'Silikon korpus', 'Magnetic korpus',
-        'Rugged korpus', 'Kitab korpus', 'Məxfilik şüşəsi', 'Baseus qulaqlıq'
+        'Rugged korpus', 'Kitab korpus', 'Məxfilik şüşəsi'
     ],
     Anker: [
         'Anker 65W GaN', 'Anker 30W Nano',
         'Anker PowerCore 10000', 'Anker PowerCore 20000', 'Anker MagGo',
-        // Qulaqlıq
-        'Anker Soundcore Life P3', 'Anker Soundcore Life Q35', 'Anker Soundcore Sleep A20'
+        'Anker MagGo Wireless', 'Anker Soundcore Motion 300'
     ],
-    // ── Aksesuar-ın "növ" qrupları (elan formunda marka sahəsinə düşür) ──
-    // Bunlar brend deyil, amma "Digər markalar" filtrində yanlış çıxmasın deyə
-    // standart siyahıya daxildir.
-    'Qulaqlıq': ['AirPods Pro 2', 'AirPods 4', 'AirPods 3', 'AirPods Max', 'Baseus qulaqlıq'],
-    'Şarj cihazı': [
-        'Apple 20W USB-C', 'Apple 30W MagSafe', 'Apple 35W Dual',
-        'Samsung 25W Super Fast', 'Samsung 45W',
-        'Xiaomi 67W Turbo', 'Xiaomi 120W HyperCharge',
-        'Huawei 66W SuperCharge', 'Huawei 88W SuperCharge',
-        'Anker 65W GaN', 'Anker 30W Nano', 'Baseus 65W GaN',
-        'Belkin 30W', 'Hoco 20W', 'OPPO 33W SuperVOOC', 'Vivo 44W FlashCharge', 'Honor 66W SuperCharge'
-    ],
-    'Kabellər': [
-        'Lightning kabel', 'USB-C kabel', 'MicroUSB kabel',
-        'MagSafe kabel', 'Type-C to Lightning', 'USB-C to USB-C',
-        'USB-A to USB-C', 'HDMI kabel', 'Aux kabel', '3-in-1 kabel'
-    ],
-    'Qoruyucu örtük': [
-        'iPhone üçün keys', 'Samsung üçün keys',
-        'Xiaomi üçün keys', 'Huawei üçün keys',
-        'OPPO üçün keys', 'Vivo üçün keys',
-        'Universal keys', 'Flip keys', 'Şüşə keys', 'Silikon keys'
-    ],
-    'Ekran qoruyucu': [
-        'iPhone tempered glass', 'Samsung tempered glass',
-        'Xiaomi tempered glass', 'Huawei tempered glass',
-        'Universal ekran qoruyucu', 'Privacy (məxfilik) şüşə',
-        'Ceramic film', 'Hydrogel film'
-    ],
-    'Power Bank': [
-        'Xiaomi Power Bank 10000mAh', 'Xiaomi Power Bank 20000mAh',
-        'Anker PowerCore 10000', 'Anker PowerCore 20000', 'Anker MagGo',
-        'Samsung Power Bank 10000mAh',
-        'Baseus 20000mAh', 'Baseus 30000mAh', 'Baseus Blade 100W',
-        'Belkin BoostCharge 10000', 'Power Bank 20000mAh'
-    ],
-    'Simsiz şarj': [
-        'Apple MagSafe Charger', 'Samsung Wireless Charger Duo',
-        'Xiaomi Wireless 30W', 'Anker MagGo Wireless',
-        'Baseus Magnetic Wireless', '15W Qi şarj'
-    ],
-    'Smart saat': [
-        'Apple Watch Series 10', 'Apple Watch Ultra 2', 'Apple Watch SE 2',
-        'Samsung Galaxy Watch7', 'Samsung Galaxy Watch Ultra', 'Samsung Galaxy Watch FE',
-        'Xiaomi Watch S3', 'Xiaomi Redmi Watch 5', 'Huawei Watch GT 5',
-        'Huawei Watch Fit 3', 'Amazfit GTR 4'
-    ],
-    'Dinamik (speaker)': [
-        'JBL Go 3', 'JBL Clip 4', 'JBL Flip 6', 'JBL Charge 5',
-        'Sony SRS-XB13', 'Sony SRS-XE200', 'Xiaomi Sound Pocket',
-        'Anker Soundcore Motion 300'
-    ],
-    'Mikrofon': [
-        'Boya BY-M1', 'Boya BY-MM1', 'Wireless lavalier mikrofon',
-        'Youtuber mikrofonu'
-    ],
-    'USB hub / adapter': [
-        'USB-C to HDMI adapter', 'USB-C 4-in-1 hub', 'USB-C 7-in-1 hub',
-        'OTG adapter', 'Lightning to USB adapter'
-    ],
-    'Tripod / Selfie stick': [
-        'Telefon tripodu', 'Selfie stick', 'Ring light + tripod',
-        'Maqnit telefoni tutacağı'
-    ],
-    'Oyun aksesuarı': [
-        'Mobil oyun pultu', 'PUBG trigger', 'Telefon soyuducusu', 'Gaming qulaqlıq'
-    ],
-    'Avtomobil aksesuarı': [
-        'Telefon maqnit tutacağı', 'Avtomobil şarj cihazı',
-        'Avtomobil telefon tutacağı', 'AUX adapter'
-    ],
-    'Digər aksesuar': ['Digər model'],
     Spigen: [
         'iPhone 16/15/14 seriyası üçün', 'iPhone 13/12 seriyası üçün',
         'Samsung S24/S23 seriyası üçün', 'Samsung A seriyası üçün',
@@ -460,33 +356,119 @@ const BRAND_MODELS = {
     Devia: [
         'Devia kabel', 'Devia adapter'
     ],
-    Marshall: [
-        'Major V', 'Major IV', 'Minor IV', 'Emberton II', 'Willen'
+    // ── QULAQLIQ — tip-əsaslı (kateqoriya daxilində marka sahəsində seçilir) ──
+    'TWS (tam simsiz)': [
+        'AirPods Pro 2', 'AirPods 4', 'AirPods 3', 'AirPods 2', 'AirPods Pro',
+        'Galaxy Buds3 Pro', 'Galaxy Buds3', 'Galaxy Buds2 Pro', 'Galaxy Buds2',
+        'Galaxy Buds FE', 'Galaxy Buds Live',
+        'WF-1000XM5', 'WF-1000XM4', 'LinkBuds S', 'LinkBuds Open',
+        'Live Pro 2', 'Vibe Beam', 'Free NC+',
+        'Buds 5 Pro', 'Buds 5', 'Buds 4 Pro', 'Buds 4',
+        'Redmi Buds 6 Pro', 'Redmi Buds 6', 'Redmi Buds 5 Pro',
+        'FreeBuds Pro 3', 'FreeBuds Pro 2', 'FreeBuds 6i', 'FreeBuds 5i', 'FreeBuds SE 2',
+        'Enco X3', 'Enco X2', 'Enco Air4 Pro', 'Enco Air3 Pro', 'Enco Buds3', 'Enco Free3',
+        'TWS 4', 'TWS 3 Pro', 'TWS 3', 'TWS 2', 'TWS Air Pro',
+        'Earbuds 3 Pro', 'Earbuds X6', 'Earbuds X5', 'Earbuds Open',
+        'Buds Air 6 Pro', 'Buds Air 6', 'Buds Air 5 Pro', 'Buds T310', 'Buds T110', 'Techlife Buds',
+        'Ear (a)', 'Ear (2)', 'Ear (1)', 'Ear (open)',
+        'Beats Studio Buds', 'Beats Studio Buds +',
+        'QuietComfort Earbuds II', 'SoundSport Free',
+        'Momentum True Wireless 4', 'Minor IV',
+        'NeoBuds Pro 2', 'NeoBuds Pro', 'W240TN', 'TWS1 Pro 2',
+        'Bowie EZ10', 'Bowie MA10', 'Bowie WM02', 'Encok W04',
+        'Liberty 4 NC', 'Liberty 4 Pro', 'Space A40', 'P20i',
+        'QCY T13', 'QCY T13 ANC', 'QCY HT05', 'QCY MeloBuds Pro', 'QCY Crossky Link',
+        'Lenovo LP40 Pro', 'XT90', 'Thinkplus GM2 Pro'
     ],
-    Beats: [
-        'Beats Studio Pro', 'Beats Fit Pro', 'Beats Solo 4',
-        'Beats Powerbeats Pro', 'Beats Flex',
-        'Studio Pro', 'Fit Pro', 'Solo 4'
+    'Naqilli': [
+        'FreeLace Pro 2', 'Beats Flex', 'JBL Tune 115'
     ],
-    Bose: [
-        'QuietComfort Ultra', 'QuietComfort 45', 'QuietComfort Earbuds II',
-        'SoundSport Free'
+    'Qulaq üstü (Over-Ear)': [
+        'AirPods Max (USB-C)', 'AirPods Max',
+        'WH-1000XM5', 'WH-1000XM4', 'WH-CH720N', 'WH-CH520',
+        'Tune 770NC', 'Tune 760NC', 'Tune 670NC', 'Tune 520BT', 'Live Flex',
+        'Beats Studio Pro', 'Beats Solo 4',
+        'QuietComfort Ultra', 'QuietComfort 45',
+        'Momentum 4', 'Accentum Plus', 'Accentum', 'HD 350BT',
+        'Major V', 'Major IV', 'W820NB Plus',
+        'Space One', 'Life Q30', 'Soundcore Life Q35', 'Bowie 30 Max'
     ],
-    Sennheiser: [
-        'Momentum 4', 'Momentum True Wireless 4', 'Accentum Plus',
-        'Accentum', 'HD 350BT'
+    'Qulaqdaxili (In-Ear)': [
+        '3.5mm jack qulaqlıq', 'Type-C qulaqlıq', 'Lightning qulaqlıq'
     ],
-    Edifier: [
-        'NeoBuds Pro 2', 'NeoBuds Pro', 'W820NB Plus', 'W240TN', 'TWS1 Pro 2'
+    'Qulaqlıqlı mikrofon': [
+        'HyperX Cloud II', 'JBL Quantum 100', 'Razer BlackShark V2',
+        'Call-center headset', 'Gaming headset (mikrofonlu)'
     ],
-    Soundcore: [
-        'Liberty 4 NC', 'Liberty 4 Pro', 'Space One', 'Space A40',
-        'Life Q30', 'P20i'
+    // ── AKSESUAR — "növ" qrupları (elan formunda marka sahəsinə düşür) ──
+    'Şarj cihazı': [
+        'Apple 20W USB-C', 'Apple 30W MagSafe', 'Apple 35W Dual',
+        'Samsung 25W Super Fast', 'Samsung 45W',
+        'Xiaomi 67W Turbo', 'Xiaomi 120W HyperCharge',
+        'Huawei 66W SuperCharge', 'Huawei 88W SuperCharge',
+        'Anker 65W GaN', 'Anker 30W Nano', 'Baseus 65W GaN',
+        'Belkin 30W', 'Hoco 20W', 'OPPO 33W SuperVOOC', 'Vivo 44W FlashCharge', 'Honor 66W SuperCharge'
     ],
-    QCY: [
-        'QCY T13', 'QCY T13 ANC', 'QCY HT05', 'QCY MeloBuds Pro',
-        'QCY Crossky Link', 'T13', 'HT05', 'MeloBuds Pro'
+    'Kabellər': [
+        'Lightning kabel', 'USB-C kabel', 'MicroUSB kabel',
+        'MagSafe kabel', 'Type-C to Lightning', 'USB-C to USB-C',
+        'USB-A to USB-C', 'HDMI kabel', 'Aux kabel', '3-in-1 kabel'
     ],
+    'Qoruyucu örtük': [
+        'iPhone üçün keys', 'Samsung üçün keys',
+        'Xiaomi üçün keys', 'Huawei üçün keys',
+        'OPPO üçün keys', 'Vivo üçün keys',
+        'Universal keys', 'Flip keys', 'Şüşə keys', 'Silikon keys'
+    ],
+    'Ekran qoruyucu': [
+        'iPhone tempered glass', 'Samsung tempered glass',
+        'Xiaomi tempered glass', 'Huawei tempered glass',
+        'Universal ekran qoruyucu', 'Privacy (məxfilik) şüşə',
+        'Ceramic film', 'Hydrogel film'
+    ],
+    'Power Bank': [
+        'Xiaomi Power Bank 10000mAh', 'Xiaomi Power Bank 20000mAh',
+        'Anker PowerCore 10000', 'Anker PowerCore 20000', 'Anker MagGo',
+        'Samsung Power Bank 10000mAh',
+        'Baseus 20000mAh', 'Baseus 30000mAh', 'Baseus Blade 100W',
+        'Belkin BoostCharge 10000'
+    ],
+    'Simsiz şarj': [
+        'Apple MagSafe Charger', 'Samsung Wireless Charger Duo',
+        'Xiaomi Wireless 30W', 'Anker MagGo Wireless',
+        'Baseus Magnetic Wireless', '15W Qi şarj'
+    ],
+    'Smart saat': [
+        'Apple Watch Series 10', 'Apple Watch Ultra 2', 'Apple Watch SE 2',
+        'Samsung Galaxy Watch7', 'Samsung Galaxy Watch Ultra', 'Samsung Galaxy Watch FE',
+        'Xiaomi Watch S3', 'Xiaomi Redmi Watch 5', 'Huawei Watch GT 5',
+        'Huawei Watch Fit 3', 'Amazfit GTR 4'
+    ],
+    'Dinamik (speaker)': [
+        'JBL Go 3', 'JBL Clip 4', 'JBL Flip 6', 'JBL Charge 5',
+        'Sony SRS-XB13', 'Sony SRS-XE200', 'Xiaomi Sound Pocket',
+        'Anker Soundcore Motion 300'
+    ],
+    'Mikrofon': [
+        'Boya BY-M1', 'Boya BY-MM1', 'Wireless lavalier mikrofon',
+        'Youtuber mikrofonu'
+    ],
+    'USB hub / adapter': [
+        'USB-C to HDMI adapter', 'USB-C 4-in-1 hub', 'USB-C 7-in-1 hub',
+        'OTG adapter', 'Lightning to USB adapter'
+    ],
+    'Tripod / Selfie stick': [
+        'Telefon tripodu', 'Selfie stick', 'Ring light + tripod',
+        'Maqnit telefoni tutacağı'
+    ],
+    'Oyun aksesuarı': [
+        'Mobil oyun pultu', 'PUBG trigger', 'Telefon soyuducusu', 'Gaming qulaqlıq'
+    ],
+    'Avtomobil aksesuarı': [
+        'Telefon maqnit tutacağı', 'Avtomobil şarj cihazı',
+        'Avtomobil telefon tutacağı', 'AUX adapter'
+    ],
+    'Digər aksesuar': ['Digər model'],
     Universal: [
         // Qoruyucu / Kabro
         'iPhone 16/15/14/13 üçün universal', 'iPhone 12/11 üçün universal',

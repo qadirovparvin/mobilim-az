@@ -308,7 +308,7 @@ function populateBrands(category) {
     opt.value = brand;
     // Show translated label for the "other" sentinel key
     const isOther = isOtherCatalogValue(brand);
-    opt.textContent = isOther ? _t.digerLabel : brand;
+    opt.textContent = isOther ? _t.digerLabel : catalogTypeLabel(brand);
     brandSelect.appendChild(opt);
   });
 }
@@ -350,6 +350,61 @@ const CUSTOM_INPUT_PLACEHOLDERS = {
   RU: { brand: 'Введите название бренда', model: 'Введите название модели' },
   ENG: { brand: 'Enter brand name', model: 'Enter model name' }
 };
+
+// Növ qrupu etiketləri — Qulaqlıq tipləri və Aksesuar növləri üçün göstərilən ad.
+// DƏYƏR həmişə AZ saxlanılır (DB + backend filtri üçün), yalnız etiket tərcümə olunur.
+const CATALOG_TYPE_LABELS = {
+  ENG: {
+    'TWS (tam simsiz)': 'TWS (True Wireless)',
+    'Naqilli': 'Wired',
+    'Qulaq üstü (Over-Ear)': 'Over-Ear',
+    'Qulaqdaxili (In-Ear)': 'In-Ear',
+    'Qulaqlıqlı mikrofon': 'Headset with mic',
+    'Şarj cihazı': 'Charger',
+    'Kabellər': 'Cables',
+    'Qoruyucu örtük': 'Cases & covers',
+    'Ekran qoruyucu': 'Screen protector',
+    'Power Bank': 'Power bank',
+    'Simsiz şarj': 'Wireless charger',
+    'Smart saat': 'Smart watch',
+    'Dinamik (speaker)': 'Speaker',
+    'Mikrofon': 'Microphone',
+    'USB hub / adapter': 'USB hub & adapter',
+    'Tripod / Selfie stick': 'Tripod & selfie stick',
+    'Oyun aksesuarı': 'Gaming accessories',
+    'Avtomobil aksesuarı': 'Car accessories',
+    'Digər aksesuar': 'Other accessories'
+  },
+  RU: {
+    'TWS (tam simsiz)': 'TWS (полностью беспроводные)',
+    'Naqilli': 'Проводные',
+    'Qulaq üstü (Over-Ear)': 'Полноразмерные (Over-Ear)',
+    'Qulaqdaxili (In-Ear)': 'Внутриканальные (In-Ear)',
+    'Qulaqlıqlı mikrofon': 'Гарнитура с микрофоном',
+    'Şarj cihazı': 'Зарядное устройство',
+    'Kabellər': 'Кабели',
+    'Qoruyucu örtük': 'Чехлы и накладки',
+    'Ekran qoruyucu': 'Защитное стекло',
+    'Power Bank': 'Внешний аккумулятор',
+    'Simsiz şarj': 'Беспроводная зарядка',
+    'Smart saat': 'Смарт-часы',
+    'Dinamik (speaker)': 'Колонка',
+    'Mikrofon': 'Микрофон',
+    'USB hub / adapter': 'USB-хаб и адаптер',
+    'Tripod / Selfie stick': 'Штатив и монопод',
+    'Oyun aksesuarı': 'Игровые аксессуары',
+    'Avtomobil aksesuarı': 'Автоаксессуары',
+    'Digər aksesuar': 'Другие аксессуары'
+  }
+};
+
+// Növ etiketini seçilmiş dilə görə qaytarır (dəyər özü dəyişmir)
+function catalogTypeLabel(value) {
+  const lang = String(getElanLang() || 'AZ').toUpperCase();
+  const map = lang.startsWith('RU') ? CATALOG_TYPE_LABELS.RU : (lang.startsWith('EN') ? CATALOG_TYPE_LABELS.ENG : null);
+  if (!map) return value;
+  return map[value] || value;
+}
 
 function applyCustomInputPlaceholders(langValue) {
   const lang = String(langValue || '').toUpperCase();

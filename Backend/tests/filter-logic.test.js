@@ -23,7 +23,9 @@ async function seedAds() {
 
     const base = { author: user._id, status: 'active', price: 500, condition: 'Yeni' };
     const ads = [
-        { ...base, category: 'Telefon', brand: 'Meizu', modelName: 'M6 Note', city: 'Bakı', specs: { memory: '64', ram: '4' } },
+        // Qeyd: 'iTel' kataloqda OLMAYAN brenddir — "Digər markalar" filtri üçün test brendi
+        // (əvvəl 'Meizu' idi, amma Meizu indi standart kataloqa əlavə olundu)
+        { ...base, category: 'Telefon', brand: 'iTel', modelName: 'M6 Note', city: 'Bakı', specs: { memory: '64', ram: '4' } },
         { ...base, category: 'Telefon', brand: 'Apple', modelName: 'iPhone 15', city: 'Bakı', specs: { memory: '128', ram: '8' } },
         { ...base, category: 'Telefon', brand: 'Apple', modelName: 'iPad Pro', city: 'Abşəron', specs: { memory: '2048', ram: '16' } },
         { ...base, category: 'Telefon', brand: 'Samsung', modelName: 'Galaxy S23', city: 'Abşeron', specs: { memory: '256', ram: '8' } },
@@ -60,10 +62,10 @@ function check(name, cond, extra = '') {
     try {
         await seedAds();
 
-        // 1. brand=other → yalnız Meizu (standart olmayan brend)
+        // 1. brand=other → yalnız iTel (standart olmayan brend)
         let ads = await query({ brand: 'other', limit: 50 });
         const brands = ads.map(a => a.brand);
-        check('brand=other → Meizu daxildir', brands.includes('Meizu'));
+        check('brand=other → iTel daxildir', brands.includes('iTel'));
         check('brand=other → Apple/Samsung yoxdur', !brands.includes('Apple') && !brands.includes('Samsung'), JSON.stringify([...new Set(brands)]));
 
         // 2. model=other (markasız) → custom model "M6 Note", standart "iPhone 15" yox

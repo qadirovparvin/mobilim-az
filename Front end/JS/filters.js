@@ -460,7 +460,9 @@ document.addEventListener('DOMContentLoaded', () => {
             otherModel: 'Digər modellər',
             allBrands: 'Bütün markalar',
             otherBrand: 'Digər markalar',
-            filterWord: 'filtr'
+            filterWord: 'filtr',
+            // Növ qrupu adları (Qulaqlıq tipləri + Aksesuar növləri) — AZ = dəyərin özü
+            brandLabels: {}
         },
         ENG: {
             allModels: 'All models',
@@ -468,7 +470,27 @@ document.addEventListener('DOMContentLoaded', () => {
             otherModel: 'Other models',
             allBrands: 'All brands',
             otherBrand: 'Other brands',
-            filterWord: 'filters'
+            filterWord: 'filters',
+            brandLabels: {
+                'TWS (tam simsiz)': 'TWS (True Wireless)',
+                'Naqilli': 'Wired',
+                'Qulaq üstü (Over-Ear)': 'Over-Ear',
+                'Qulaqdaxili (In-Ear)': 'In-Ear',
+                'Qulaqlıqlı mikrofon': 'Headset with mic',
+                'Şarj cihazı': 'Charger',
+                'Kabellər': 'Cables',
+                'Qoruyucu örtük': 'Cases & covers',
+                'Ekran qoruyucu': 'Screen protector',
+                'Power Bank': 'Power bank',
+                'Simsiz şarj': 'Wireless charger',
+                'Smart saat': 'Smart watch',
+                'Dinamik (speaker)': 'Speaker',
+                'Mikrofon': 'Microphone',
+                'USB hub / adapter': 'USB hub & adapter',
+                'Tripod / Selfie stick': 'Tripod & selfie stick',
+                'Oyun aksesuarı': 'Gaming accessories',
+                'Avtomobil aksesuarı': 'Car accessories'
+            }
         },
         RUS: {
             allModels: 'Все модели',
@@ -476,9 +498,35 @@ document.addEventListener('DOMContentLoaded', () => {
             otherModel: 'Другие модели',
             allBrands: 'Все марки',
             otherBrand: 'Другие марки',
-            filterWord: 'фильтра'
+            filterWord: 'фильтра',
+            brandLabels: {
+                'TWS (tam simsiz)': 'TWS (полностью беспроводные)',
+                'Naqilli': 'Проводные',
+                'Qulaq üstü (Over-Ear)': 'Полноразмерные (Over-Ear)',
+                'Qulaqdaxili (In-Ear)': 'Внутриканальные (In-Ear)',
+                'Qulaqlıqlı mikrofon': 'Гарнитура с микрофоном',
+                'Şarj cihazı': 'Зарядное устройство',
+                'Kabellər': 'Кабели',
+                'Qoruyucu örtük': 'Чехлы и накладки',
+                'Ekran qoruyucu': 'Защитное стекло',
+                'Power Bank': 'Внешний аккумулятор',
+                'Simsiz şarj': 'Беспроводная зарядка',
+                'Smart saat': 'Смарт-часы',
+                'Dinamik (speaker)': 'Колонка',
+                'Mikrofon': 'Микрофон',
+                'USB hub / adapter': 'USB-хаб и адаптер',
+                'Tripod / Selfie stick': 'Штатив и монопод',
+                'Oyun aksesuarı': 'Игровые аксессуары',
+                'Avtomobil aksesuarı': 'Автоаксессуары'
+            }
         }
     };
+
+    // Növ qrupu dəyəri göstərilən dilə tərcümə edir (value AZ qalır — backend üçün)
+    function brandDisplayLabel(value, t) {
+        const labels = t.brandLabels || {};
+        return labels[value] || value;
+    }
 
     function getFilterLang() {
         let lang = (localStorage.getItem('lang') || 'AZ').trim().toUpperCase();
@@ -812,91 +860,77 @@ document.addEventListener('DOMContentLoaded', () => {
         },
 
         Aksesuar: {
-            brands: ['Apple', 'Samsung', 'Xiaomi', 'Huawei', 'OPPO', 'Vivo', 'Honor', 'Realme', 'Anker', 'Baseus', 'JBL', 'Sony', 'Spigen', 'UAG', 'Nillkin', 'ESR', 'OtterBox', 'Belkin', 'Hoco', 'WiWU', 'Green Lion', 'Devia', 'Marshall', 'Beats', 'Bose', 'Sennheiser', 'Soundcore', 'QCY', 'other'],
+            // "Qulaqlıq" burada YOXDUR — ayrıca kateqoriyadır. Elan formasında
+            // Aksesuar-ın marka sahəsi növ qruplarıdır (Şarj cihazı, Power Bank...),
+            // ona görə filtdə də eyni növlər göstərilir ki, nəticə 0 olmasın.
+            brands: ['Şarj cihazı', 'Kabellər', 'Qoruyucu örtük', 'Ekran qoruyucu', 'Power Bank', 'Simsiz şarj', 'Smart saat', 'Dinamik (speaker)', 'Mikrofon', 'USB hub / adapter', 'Tripod / Selfie stick', 'Oyun aksesuarı', 'Avtomobil aksesuarı', 'other'],
             models: {
-                Apple: [
-                    'Apple 20W USB-C', 'Apple 30W MagSafe', 'Apple 35W Dual', 'MagSafe Charger', 'MagSafe Battery Pack', 'iPhone Case'
+                'Şarj cihazı': [
+                    'Apple 20W USB-C', 'Apple 30W MagSafe', 'Apple 35W Dual',
+                    'Samsung 25W Super Fast', 'Samsung 45W', 'Samsung 45W Power Adapter',
+                    'Xiaomi 67W Turbo', 'Xiaomi 120W HyperCharge',
+                    'Huawei 66W SuperCharge', 'Huawei 88W SuperCharge',
+                    'Anker 65W GaN', 'Anker 30W Nano', 'Baseus 65W GaN',
+                    'Belkin 30W', 'Hoco 20W', 'OPPO 33W SuperVOOC', 'Vivo 44W FlashCharge', 'Honor 66W SuperCharge'
                 ],
-                Samsung: [
-                    'Samsung 25W Super Fast', 'Samsung 45W Power Adapter', 'Samsung Wireless Trio', 'Samsung Power Bank 10000mAh'
+                'Kabellər': [
+                    'Lightning kabel', 'USB-C kabel', 'MicroUSB kabel',
+                    'MagSafe kabel', 'Type-C to Lightning', 'USB-C to USB-C',
+                    'USB-A to USB-C', 'HDMI kabel', 'Aux kabel', '3-in-1 kabel'
                 ],
-                Xiaomi: [
-                    'Xiaomi 67W Turbo', 'Xiaomi 120W HyperCharge', 'Xiaomi Power Bank 10000mAh', 'Xiaomi Power Bank 20000mAh'
+                'Qoruyucu örtük': [
+                    'iPhone üçün keys', 'Samsung üçün keys',
+                    'Xiaomi üçün keys', 'Huawei üçün keys',
+                    'OPPO üçün keys', 'Vivo üçün keys',
+                    'Universal keys', 'Flip keys', 'Şüşə keys', 'Silikon keys'
                 ],
-                Huawei: [
-                    'Huawei 66W SuperCharge', 'Huawei 88W SuperCharge', 'Huawei SuperCharge Wireless'
+                'Ekran qoruyucu': [
+                    'iPhone tempered glass', 'Samsung tempered glass',
+                    'Xiaomi tempered glass', 'Huawei tempered glass',
+                    'Universal ekran qoruyucu', 'Privacy (məxfilik) şüşə',
+                    'Ceramic film', 'Hydrogel film'
                 ],
-                OPPO: [
-                    'Enco X3', 'Enco Air4 Pro', 'Enco Buds3', 'OPPO 33W SuperVOOC'
+                'Power Bank': [
+                    'Xiaomi Power Bank 10000mAh', 'Xiaomi Power Bank 20000mAh',
+                    'Anker PowerCore 10000', 'Anker PowerCore 20000', 'Anker MagGo',
+                    'Samsung Power Bank 10000mAh',
+                    'Baseus 20000mAh', 'Baseus 30000mAh', 'Baseus Blade 100W',
+                    'Belkin BoostCharge 10000'
                 ],
-                Vivo: [
-                    'TWS 4', 'TWS 3 Pro', 'TWS Air Pro', 'Vivo 44W FlashCharge'
+                'Simsiz şarj': [
+                    'Apple MagSafe Charger', 'Samsung Wireless Charger Duo',
+                    'Xiaomi Wireless 30W', 'Anker MagGo Wireless',
+                    'Baseus Magnetic Wireless', '15W Qi şarj'
                 ],
-                Honor: [
-                    'Earbuds 3 Pro', 'Earbuds X6', 'Honor 66W SuperCharge'
+                'Smart saat': [
+                    'Apple Watch Series 10', 'Apple Watch Ultra 2', 'Apple Watch SE 2',
+                    'Samsung Galaxy Watch7', 'Samsung Galaxy Watch Ultra', 'Samsung Galaxy Watch FE',
+                    'Xiaomi Watch S3', 'Xiaomi Redmi Watch 5', 'Huawei Watch GT 5',
+                    'Huawei Watch Fit 3', 'Amazfit GTR 4'
                 ],
-                Realme: [
-                    'Buds Air 6 Pro', 'Buds T310', 'Power Bank 20000mAh'
+                'Dinamik (speaker)': [
+                    'JBL Go 3', 'JBL Clip 4', 'JBL Flip 6', 'JBL Charge 5',
+                    'Sony SRS-XB13', 'Sony SRS-XB23', 'Sony SRS-XE200',
+                    'Xiaomi Sound Pocket', 'Anker Soundcore Motion 300'
                 ],
-                Anker: [
-                    'Anker 65W GaN', 'Anker 30W Nano', 'Anker PowerCore 10000', 'Anker PowerCore 20000', 'Anker MagGo'
+                'Mikrofon': [
+                    'Boya BY-M1', 'Boya BY-MM1', 'Wireless lavalier mikrofon',
+                    'Youtuber mikrofonu'
                 ],
-                Baseus: [
-                    'Baseus 65W GaN', 'Baseus 20000mAh', 'Baseus 30000mAh', 'Baseus Blade 100W'
+                'USB hub / adapter': [
+                    'USB-C to HDMI adapter', 'USB-C 4-in-1 hub', 'USB-C 7-in-1 hub',
+                    'OTG adapter', 'Lightning to USB adapter'
                 ],
-                JBL: [
-                    'JBL Go 3', 'JBL Clip 4', 'JBL Flip 6', 'JBL Charge 5'
+                'Tripod / Selfie stick': [
+                    'Telefon tripodu', 'Selfie stick', 'Ring light + tripod',
+                    'Maqnit telefoni tutacağı'
                 ],
-                Sony: [
-                    'Sony SRS-XB13', 'Sony SRS-XB23', 'Sony SRS-XE200'
+                'Oyun aksesuarı': [
+                    'Mobil oyun pultu', 'PUBG trigger', 'Telefon soyuducusu', 'Gaming qulaqlıq'
                 ],
-                Spigen: [
-                    'iPhone üçün', 'Samsung üçün', 'Ultra Hybrid', 'Tough Armor'
-                ],
-                UAG: [
-                    'iPhone üçün', 'Samsung üçün', 'Monarch', 'Pathfinder'
-                ],
-                Nillkin: [
-                    'Apple üçün', 'Samsung üçün', 'CamShield'
-                ],
-                ESR: [
-                    'iPhone üçün', 'Samsung üçün', 'HaloLock'
-                ],
-                OtterBox: [
-                    'iPhone üçün', 'Samsung üçün', 'Defender'
-                ],
-                Belkin: [
-                    'Belkin 30W', 'BoostCharge 10000', 'MagSafe charger'
-                ],
-                Hoco: [
-                    'Hoco 20W', 'Hoco kabel', 'Hoco power bank'
-                ],
-                WiWU: [
-                    'WiWU kabel', 'WiWU adapter', 'WiWU power bank'
-                ],
-                'Green Lion': [
-                    'Green Lion adapter', 'Green Lion power bank'
-                ],
-                Devia: [
-                    'Devia kabel', 'Devia adapter'
-                ],
-                Marshall: [
-                    'Major V', 'Emberton II'
-                ],
-                Beats: [
-                    'Studio Pro', 'Fit Pro', 'Solo 4'
-                ],
-                Bose: [
-                    'QuietComfort Ultra', 'QuietComfort 45'
-                ],
-                Sennheiser: [
-                    'Momentum 4', 'Accentum'
-                ],
-                Soundcore: [
-                    'Liberty 4 NC', 'Space One'
-                ],
-                QCY: [
-                    'T13', 'HT05', 'MeloBuds Pro'
+                'Avtomobil aksesuarı': [
+                    'Telefon maqnit tutacağı', 'Avtomobil şarj cihazı',
+                    'Avtomobil telefon tutacağı', 'AUX adapter'
                 ]
             },
             hiddenSections: ['memory', 'ram', 'screen', 'battery', 'fingerprint', 'nfc', 'expandable']
@@ -1038,7 +1072,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 opt.textContent = t.otherBrand;
             } else {
                 opt.value = b;
-                opt.textContent = b;
+                opt.textContent = brandDisplayLabel(b, t);
             }
             if (currentVal && (currentVal.toLowerCase() === b.toLowerCase())) {
                 opt.selected = true;

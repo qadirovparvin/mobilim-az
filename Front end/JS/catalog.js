@@ -364,16 +364,7 @@ window.MOBILIM_CATALOG = {
   },
 
   Aksesuar: {
-    'Qulaqlıq': [
-      'AirPods Pro 2', 'AirPods 4', 'AirPods 3', 'AirPods Max',
-      'Samsung Galaxy Buds3 Pro', 'Samsung Galaxy Buds3',
-      'Samsung Galaxy Buds2 Pro', 'Samsung Galaxy Buds2',
-      'Sony WH-1000XM5', 'Sony WH-1000XM4', 'Sony WF-1000XM5',
-      'JBL Tune 770NC', 'JBL Tune 760NC', 'JBL Live Pro 2',
-      'Xiaomi Buds 4 Pro', 'Xiaomi Buds 4',
-      'Huawei FreeBuds 6i', 'Huawei FreeBuds Pro 3',
-      'Baseus qulaqlıq', 'Digər model',
-    ],
+    // Qeyd: "Qulaqlıq" burada YOXDUR — ayrıca yuxarı kateqoriyadır (duplikasiya aradan qaldırıldı)
     'Şarj cihazı': [
       'Apple 20W USB-C', 'Apple 30W MagSafe', 'Apple 35W Dual',
       'Samsung 25W Super Fast', 'Samsung 45W',
@@ -447,85 +438,49 @@ window.MOBILIM_CATALOG = {
   },
 
   'Qulaqlıq': {
-    'Apple': [
-      'AirPods Pro 2', 'AirPods 4', 'AirPods 3', 'AirPods Max (USB-C)', 'AirPods Max', 'AirPods Pro', 'AirPods 2', 'Digər model',
-    ],
-    'Samsung': [
+    // Kateqoriya öz alt-tipləri ilə (marka sahəsində seçilir, dəyər AZ saxlanılır)
+    'TWS (tam simsiz)': [
+      'AirPods Pro 2', 'AirPods 4', 'AirPods 3', 'AirPods 2',
       'Galaxy Buds3 Pro', 'Galaxy Buds3', 'Galaxy Buds2 Pro', 'Galaxy Buds2',
-      'Galaxy Buds FE', 'Galaxy Buds Live', 'Digər model',
-    ],
-    'Sony': [
-      'WH-1000XM5', 'WH-1000XM4', 'WH-CH720N', 'WH-CH520',
-      'WF-1000XM5', 'WF-1000XM4', 'LinkBuds S', 'LinkBuds Open', 'Digər model',
-    ],
-    'JBL': [
-      'Tune 770NC', 'Tune 760NC', 'Tune 670NC', 'Tune 520BT',
-      'Live Pro 2', 'Live Flex', 'Vibe Beam', 'Free NC+', 'Digər model',
-    ],
-    'Xiaomi': [
+      'Galaxy Buds FE', 'Galaxy Buds Live',
+      'WF-1000XM5', 'WF-1000XM4', 'LinkBuds S', 'LinkBuds Open',
+      'Live Pro 2', 'Vibe Beam', 'Free NC+',
       'Buds 5 Pro', 'Buds 5', 'Buds 4 Pro', 'Buds 4',
-      'Redmi Buds 6 Pro', 'Redmi Buds 6', 'Redmi Buds 5 Pro', 'Digər model',
+      'Redmi Buds 6 Pro', 'Redmi Buds 6', 'Redmi Buds 5 Pro',
+      'FreeBuds Pro 3', 'FreeBuds Pro 2', 'FreeBuds 6i', 'FreeBuds 5i', 'FreeBuds SE 2',
+      'Enco X3', 'Enco X2', 'Enco Air4 Pro', 'Enco Air3 Pro', 'Enco Buds3', 'Enco Free3',
+      'TWS 4', 'TWS 3 Pro', 'TWS 3', 'TWS 2', 'TWS Air Pro',
+      'Earbuds 3 Pro', 'Earbuds X6', 'Earbuds X5', 'Earbuds Open',
+      'Buds Air 6 Pro', 'Buds Air 6', 'Buds Air 5 Pro', 'Buds T310', 'Buds T110', 'Techlife Buds',
+      'Ear (a)', 'Ear (2)', 'Ear (1)', 'Ear (open)',
+      'Beats Studio Buds', 'Beats Studio Buds +',
+      'QuietComfort Earbuds II', 'SoundSport Free',
+      'Momentum True Wireless 4', 'Minor IV',
+      'NeoBuds Pro 2', 'NeoBuds Pro', 'W240TN', 'TWS1 Pro 2',
+      'Bowie EZ10', 'Bowie MA10', 'Bowie WM02', 'Encok W04',
+      'Liberty 4 NC', 'Liberty 4 Pro', 'Space A40', 'P20i',
+      'QCY T13', 'QCY T13 ANC', 'QCY HT05', 'QCY MeloBuds Pro', 'QCY Crossky Link',
+      'Lenovo LP40 Pro', 'XT90', 'Thinkplus GM2 Pro', 'Digər model',
     ],
-    'Huawei': [
-      'FreeBuds Pro 3', 'FreeBuds Pro 2', 'FreeBuds 6i',
-      'FreeBuds 5i', 'FreeBuds SE 2', 'FreeLace Pro 2', 'Digər model',
+    'Naqilli': [
+      'FreeLace Pro 2', 'Beats Flex', 'JBL Tune 115', 'Digər model',
     ],
-    'OPPO': [
-      'Enco X3', 'Enco X2', 'Enco Air4 Pro', 'Enco Air3 Pro',
-      'Enco Buds3', 'Enco Free3', 'Digər model',
+    'Qulaq üstü (Over-Ear)': [
+      'AirPods Max (USB-C)', 'AirPods Max',
+      'WH-1000XM5', 'WH-1000XM4', 'WH-CH720N', 'WH-CH520',
+      'Tune 770NC', 'Tune 760NC', 'Tune 670NC', 'Tune 520BT', 'Live Flex',
+      'Beats Studio Pro', 'Beats Solo 4',
+      'QuietComfort Ultra', 'QuietComfort 45',
+      'Momentum 4', 'Accentum Plus', 'Accentum', 'HD 350BT',
+      'Major V', 'Major IV', 'W820NB Plus',
+      'Space One', 'Life Q30', 'Soundcore Life Q35', 'Bowie 30 Max', 'Digər model',
     ],
-    'Vivo': [
-      'TWS 4', 'TWS 3 Pro', 'TWS 3', 'TWS 2', 'TWS Air Pro', 'Digər model',
+    'Qulaqdaxili (In-Ear)': [
+      '3.5mm jack qulaqlıq', 'Type-C qulaqlıq', 'Lightning qulaqlıq', 'Digər model',
     ],
-    'Honor': [
-      'Earbuds 3 Pro', 'Earbuds X6', 'Earbuds X5', 'Earbuds Open', 'Digər model',
-    ],
-    'Realme': [
-      'Buds Air 6 Pro', 'Buds Air 6', 'Buds Air 5 Pro', 'Buds T310',
-      'Buds T110', 'Techlife Buds', 'Digər model',
-    ],
-    'Nothing': [
-      'Nothing Ear (a)', 'Nothing Ear (2)', 'Nothing Ear (1)',
-      'Nothing Ear (open)', 'Digər model',
-    ],
-    'Beats': [
-      'Beats Studio Pro', 'Beats Fit Pro', 'Beats Solo 4',
-      'Beats Powerbeats Pro', 'Beats Flex', 'Digər model',
-    ],
-    'Bose': [
-      'QuietComfort Ultra', 'QuietComfort 45', 'QuietComfort Earbuds II',
-      'SoundSport Free', 'Digər model',
-    ],
-    'Sennheiser': [
-      'Momentum 4', 'Momentum True Wireless 4', 'Accentum Plus',
-      'Accentum', 'HD 350BT', 'Digər model',
-    ],
-    'Marshall': [
-      'Major V', 'Major IV', 'Minor IV', 'Emberton II', 'Willen', 'Digər model',
-    ],
-    'Edifier': [
-      'NeoBuds Pro 2', 'NeoBuds Pro', 'W820NB Plus', 'W240TN',
-      'TWS1 Pro 2', 'Digər model',
-    ],
-    'Baseus': [
-      'Bowie EZ10', 'Bowie MA10', 'Bowie WM02',
-      'Encok W04', 'Encok H04', 'Bowie 30 Max', 'Digər model',
-    ],
-    'Soundcore': [
-      'Liberty 4 NC', 'Liberty 4 Pro', 'Space One', 'Space A40',
-      'Life Q30', 'P20i', 'Digər model',
-    ],
-    'QCY': [
-      'QCY T13', 'QCY T13 ANC', 'QCY HT05', 'QCY MeloBuds Pro',
-      'QCY Crossky Link', 'Digər model',
-    ],
-    'Lenovo': [
-      'Lenovo LP40 Pro', 'Lenovo XT90', 'Lenovo XT80',
-      'Lenovo Thinkplus GM2 Pro', 'Digər model',
-    ],
-    'Anker': [
-      'Anker Soundcore Life P3', 'Anker Soundcore Life Q35',
-      'Anker Soundcore Sleep A20', 'Digər model',
+    'Qulaqlıqlı mikrofon': [
+      'HyperX Cloud II', 'JBL Quantum 100', 'Razer BlackShark V2',
+      'Call-center headset', 'Gaming headset (mikrofonlu)', 'Digər model',
     ],
     'Digər': ['Digər model'],
   },

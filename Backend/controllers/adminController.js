@@ -516,6 +516,67 @@ module.exports = {
     getAuditLogs,
     getKycDocument,
     updateAdStatus,
+    // @desc    Admin resets a user's password (şifrəni unudan istifadəçilər üçün dəstək)
+    // @route   PUT /api/admin/users/:id/password
+    // @access  Private/Admin
+    resetUserPassword: async (req, res, next) => {
+        try {
+            const bcrypt = require('bcryptjs');
+            const crypto = require('crypto');
+            const { validatePasswordStrength } = require('../utils/authSecurity');
+
+            validateAllowedFields(req.body, ['newPassword'], 'body');
+
+            const user = await User.findById(req.params.id).select('+refreshTokens +password');
+            if (!user) return res.status(404).json({ success: false, message: 'İstifadəçi tapılmadı' });
+            if (user.status === 'deleted') return res.status(400).json({ success: false, message: 'Silinmiş hesabın parolu dəyişdirilə bilməz' });
+            if (isSuperAdminUser(user) && !isSuperAdminUser(req.user)) {
+                return res.status(403).json({ success: false, message: 'Super adminin parolu başqa admin tərəfindən dəyişdirilə bilməz' });
+            }
+
+            // Yeni parol göndərilməyibsə təhlükəsiz müvəqqəti parol generasiya olunur
+            let newPassword = readString(req.body.newPassword, { fieldName: 'newPassword', maxLength: 128 });
+            if (!newPassword) {
+                // Ambiqqu simvollardan (0/O, 1/l/I qarışmasın) 16 simvol + bütün sinifləri zəmanət edən suffix
+                const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@$!%*?&';
+                const bytes = crypto.randomBytes(16);
+                newPassword = Array.from(bytes).map((b) => alphabet[b % alphabet.length]).join('') + 'M9x!';
+            }
+            const passwordErrors = validatePasswordStrength(newPassword);
+            if (passwordErrors.length > 0) {
+                return res.status(400).json({ success: false, message: 'Şifrə təhlükəsizlik tələblərinə cavab vermir', errors: passwordErrors });
+            }
+
+            const salt = await bcrypt.genSalt(12);
+            user.password = await bcrypt.hash(newPassword, salt);
+            // Bütün aktiv sessiyaları ləğv et — köhnə parolla açıq oturumlar qalmasın
+            user.refreshTokens = [];
+            user.tokenVersion = (user.tokenVersion || 0) + 1;
+            user.sessionVersion = (user.sessionVersion || 0) + 1;
+            user.loginAttempts = 0;
+            user.lockUntil = null;
+            user.resetToken = null;
+            user.resetTokenExpiry = null;
+            await user.save();
+
+            await writeAudit(req, {
+                targetModel: 'User',
+                target: user._id,
+                action: 'user.password_reset',
+                reason: 'Admin tərəfindən parol sıfırlandı',
+                newState: { sessionsRevoked: true }
+            });
+
+            res.json({
+                success: true,
+                message: 'Parol sıfırlandı və bütün sessiyalar ləğv edildi',
+                temporaryPassword: newPassword
+            });
+        } catch (error) {
+            next(error);
+        }
+    },
+
     banUser: (req, res, next) => module.exports.banUser(req, res, next),
 
     // @desc    Soft-delete a user (sets status = 'deleted')

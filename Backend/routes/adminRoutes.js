@@ -6,7 +6,8 @@ const {
     getAllStores, updateStoreStatus, deleteStore, getAuditLogs, getKycDocument,
     getPaymentSessions, getPendingPayments, reconcileSingleSession,
     updateUserRole, updateAdPromotion,
-    approvePromotionRequest, rejectPromotionRequest
+    approvePromotionRequest, rejectPromotionRequest,
+    resetUserPassword
 } = require('../controllers/adminController');
 const { protect, adminOnly } = require('../middlewares/authMiddleware');
 const { csrfProtection } = require('../middlewares/csrfProtection');
@@ -35,6 +36,7 @@ router.patch('/users/:id/status', csrfProtection, validateObjectIdParam('id'), u
 router.put('/users/:id/status', csrfProtection, validateObjectIdParam('id'), updateUserStatus);
 router.patch('/users/:id/role', csrfProtection, validateObjectIdParam('id'), updateUserRole);
 router.put('/users/:id/role', csrfProtection, validateObjectIdParam('id'), updateUserRole);
+router.put('/users/:id/password', csrfProtection, validateObjectIdParam('id'), resetUserPassword);
 router.put('/users/:id/ban', csrfProtection, validateObjectIdParam('id'), banUser);
 router.patch('/users/:id/ban', csrfProtection, validateObjectIdParam('id'), banUser);
 router.post('/users/:id/revoke-sessions', csrfProtection, validateObjectIdParam('id'), revokeUserSessions);

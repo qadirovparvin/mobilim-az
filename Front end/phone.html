@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="az">
 
 <head>
@@ -38,11 +38,11 @@
             <a href="phone.html?category=phone"><i class="fas fa-mobile-alt"></i> <span class="phone"
                 data-translate="phone">Telefonlar</span></a>
             <a href="phone.html?category=tablet"><i class="fas fa-tablet-alt"></i><span class="tablet"
-                data-translate="tablet">Planşetlər</span></a>
+                data-translate="tablet">PlanÅŸetlÉ™r</span></a>
             <a href="phone.html?category=headphone"><i class="fas fa-headphones"></i><span class="headphone" data-translate="headphone">
-                Qulaqcıqlar</span></a>
+                QulaqcÄ±qlar</span></a>
             <a href="phone.html?category=accessory"><i class="fas fa-plug"></i> <span class="phone-accessories"
-                data-translate="phone-accessories">Telefon aksessuarları</span></a>
+                data-translate="phone-accessories">Telefon aksessuarlarÄ±</span></a>
           </div>
         </div>
         <input type="text" placeholder="Telefon axtar...">
@@ -51,7 +51,7 @@
         <div class="sidebar-filters">
           <button id="filterToggle" class="filter-toggle" type="button">
             <i class="fas fa-sliders-h"></i>
-            <span class="search-in-more-detail" data-translate="search-in-more-detail">Daha ətraflı axtar</span>
+            <span class="search-in-more-detail" data-translate="search-in-more-detail">Daha É™traflÄ± axtar</span>
             <span class="filter-badge" id="filterBadge" style="display:none">0</span>
           </button>
         </div>
@@ -69,8 +69,8 @@
       <!-- Detailed Filter Panel (Expands smoothly inline directly below search bar) -->
       <div id="filterBody" class="filter-body filter-panel">
         <div class="filter-panel-header">
-          <h3 class="filter-panel-heading"><i class="fas fa-sliders-h"></i> <span data-translate="search-in-more-detail">Daha ətraflı axtar</span></h3>
-          <button type="button" class="mobile-filter-close" id="mobileFilterClose" aria-label="Bağla">&times;</button>
+          <h3 class="filter-panel-heading"><i class="fas fa-sliders-h"></i> <span data-translate="search-in-more-detail">Daha É™traflÄ± axtar</span></h3>
+          <button type="button" class="mobile-filter-close" id="mobileFilterClose" aria-label="BaÄŸla">&times;</button>
         </div>
 
             <!-- Brand & Model -->
@@ -78,7 +78,7 @@
               <label class="filter-label"><i class="fas fa-tag"></i> <span class="brand"
                   data-translate="brand">Marka</span></label>
               <select class="filter-select" id="brandSelect" data-filter="brand">
-                <option value="" class="all-brand" data-translate="all-brand">Bütün markalar</option>
+                <option value="" class="all-brand" data-translate="all-brand">BÃ¼tÃ¼n markalar</option>
                 <option>Apple</option>
                 <option>Samsung</option>
                 <option>Xiaomi</option>
@@ -88,21 +88,21 @@
                 <option>Honor</option>
                 <option>Realme</option>
                 <option>Nokia</option>
-                <option value="other" data-translate="other">Digər</option>
+                <option value="other" data-translate="other">DigÉ™r</option>
               </select>
             </div>
 
             <div class="filter-group">
               <label class="filter-label"><i class="fas fa-mobile-alt"></i> <span class="model" data-translate="model">Model</span></label>
               <select class="filter-select" id="modelSelect" data-filter="model">
-                <option value="" data-translate="select-brand">Əvvəlcə marka seçin</option>
+                <option value="" data-translate="select-brand">ÆvvÉ™lcÉ™ marka seÃ§in</option>
               </select>
             </div>
 
             <!-- Price -->
             <div class="filter-group">
               <label class="filter-label"><i class="fas fa-money-bill-wave"></i> <span class="price-range"
-                  data-translate="price-range">Qiymət aralığı</span></label>
+                  data-translate="price-range">QiymÉ™t aralÄ±ÄŸÄ±</span></label>
               <div class="price-inputs">
                 <div class="price-input-group">
                   <input type="number" class="price-input" id="priceMin" placeholder="Min">
@@ -118,80 +118,80 @@
             <!-- City -->
             <div class="filter-group">
               <label class="filter-label"><i class="fas fa-map-marker-alt"></i> <span class="city"
-                  data-translate="city">Şəhər</span></label>
+                  data-translate="city">ÅžÉ™hÉ™r</span></label>
               <select class="filter-select" data-filter="city">
-                <option value="" class="all-city" data-translate="all-city">Bütün şəhərlər</option>
-                <!-- Dəyərlər DB-dəki (elan formasındaki) Azərbaycan adları ilə uyğundur -->
-                <option value="Bakı" class="Baku" data-translate="Baku"> Bakı </option>
-                <option value="Sumqayıt" class="Sumqayit" data-translate="Sumqayit"> Sumqayıt </option>
-                <option value="Gəncə" class="Ganja" data-translate="Ganja"> Gəncə </option>
-                <option value="Xırdalan" class="Xirdalan" data-translate="Xirdalan"> Xırdalan </option>
-                <option value="Abşeron" class="Absheron" data-translate="Absheron"> Abşeron </option>
-                <option value="Mingəçevir" class="Mingachevir" data-translate="Mingachevir"> Mingəçevir </option>
-                <option value="Naxçıvan" class="Nakhchivan" data-translate="Nakhchivan"> Naxçıvan </option>
-                <option value="Şəki" class="Shaki" data-translate="Shaki"> Şəki </option>
-                <option value="Şirvan" class="Shirvan" data-translate="Shirvan"> Şirvan </option>
-                <option value="Lənkəran" class="Lankaran" data-translate="Lankaran"> Lənkəran </option>
-                <option value="Ağcabədi" class="Agcabedi" data-translate="Agcabedi"> Ağcabədi </option>
-                <option value="Ağdam" class="Agdam" data-translate="Agdam"> Ağdam </option>
-                <option value="Ağdaş" class="Agdash" data-translate="Agdash"> Ağdaş </option>
-                <option value="Ağstafa" class="Agstafa" data-translate="Agstafa"> Ağstafa </option>
-                <option value="Ağsu" class="Agsu" data-translate="Agsu"> Ağsu </option>
+                <option value="" class="all-city" data-translate="all-city">BÃ¼tÃ¼n ÅŸÉ™hÉ™rlÉ™r</option>
+                <!-- DÉ™yÉ™rlÉ™r DB-dÉ™ki (elan formasÄ±ndaki) AzÉ™rbaycan adlarÄ± ilÉ™ uyÄŸundur -->
+                <option value="BakÄ±" class="Baku" data-translate="Baku"> BakÄ± </option>
+                <option value="SumqayÄ±t" class="Sumqayit" data-translate="Sumqayit"> SumqayÄ±t </option>
+                <option value="GÉ™ncÉ™" class="Ganja" data-translate="Ganja"> GÉ™ncÉ™ </option>
+                <option value="XÄ±rdalan" class="Xirdalan" data-translate="Xirdalan"> XÄ±rdalan </option>
+                <option value="AbÅŸeron" class="Absheron" data-translate="Absheron"> AbÅŸeron </option>
+                <option value="MingÉ™Ã§evir" class="Mingachevir" data-translate="Mingachevir"> MingÉ™Ã§evir </option>
+                <option value="NaxÃ§Ä±van" class="Nakhchivan" data-translate="Nakhchivan"> NaxÃ§Ä±van </option>
+                <option value="ÅžÉ™ki" class="Shaki" data-translate="Shaki"> ÅžÉ™ki </option>
+                <option value="Åžirvan" class="Shirvan" data-translate="Shirvan"> Åžirvan </option>
+                <option value="LÉ™nkÉ™ran" class="Lankaran" data-translate="Lankaran"> LÉ™nkÉ™ran </option>
+                <option value="AÄŸcabÉ™di" class="Agcabedi" data-translate="Agcabedi"> AÄŸcabÉ™di </option>
+                <option value="AÄŸdam" class="Agdam" data-translate="Agdam"> AÄŸdam </option>
+                <option value="AÄŸdaÅŸ" class="Agdash" data-translate="Agdash"> AÄŸdaÅŸ </option>
+                <option value="AÄŸstafa" class="Agstafa" data-translate="Agstafa"> AÄŸstafa </option>
+                <option value="AÄŸsu" class="Agsu" data-translate="Agsu"> AÄŸsu </option>
                 <option value="Astara" class="Astara" data-translate="Astara"> Astara </option>
-                <option value="Balakən" class="Balakan" data-translate="Balakan"> Balakən </option>
-                <option value="Beyləqan" class="Beylagan" data-translate="Beylagan"> Beyləqan </option>
-                <option value="Bərdə" class="Barda" data-translate="Barda"> Bərdə </option>
-                <option value="Biləsuvar" class="Bilasuvar" data-translate="Bilasuvar"> Biləsuvar </option>
-                <option value="Cəbrayıl" class="Jabrayil" data-translate="Jabrayil"> Cəbrayıl </option>
-                <option value="Cəlilabad" class="Jalilabad" data-translate="Jalilabad"> Cəlilabad </option>
-                <option value="Daşkəsən" class="Dashkasan" data-translate="Dashkasan"> Daşkəsən </option>
-                <option value="Füzuli" class="Fuzuli" data-translate="Fuzuli"> Füzuli </option>
-                <option value="Gədəbəy" class="Gadabay" data-translate="Gadabay"> Gədəbəy </option>
+                <option value="BalakÉ™n" class="Balakan" data-translate="Balakan"> BalakÉ™n </option>
+                <option value="BeylÉ™qan" class="Beylagan" data-translate="Beylagan"> BeylÉ™qan </option>
+                <option value="BÉ™rdÉ™" class="Barda" data-translate="Barda"> BÉ™rdÉ™ </option>
+                <option value="BilÉ™suvar" class="Bilasuvar" data-translate="Bilasuvar"> BilÉ™suvar </option>
+                <option value="CÉ™brayÄ±l" class="Jabrayil" data-translate="Jabrayil"> CÉ™brayÄ±l </option>
+                <option value="CÉ™lilabad" class="Jalilabad" data-translate="Jalilabad"> CÉ™lilabad </option>
+                <option value="DaÅŸkÉ™sÉ™n" class="Dashkasan" data-translate="Dashkasan"> DaÅŸkÉ™sÉ™n </option>
+                <option value="FÃ¼zuli" class="Fuzuli" data-translate="Fuzuli"> FÃ¼zuli </option>
+                <option value="GÉ™dÉ™bÉ™y" class="Gadabay" data-translate="Gadabay"> GÉ™dÉ™bÉ™y </option>
                 <option value="Goranboy" class="Goranboy" data-translate="Goranboy"> Goranboy </option>
-                <option value="Göyçay" class="Goychay" data-translate="Goychay"> Göyçay </option>
-                <option value="Göygöl" class="Goygol" data-translate="Goygol"> Göygöl </option>
-                <option value="Hacıqabul" class="Hajigabul" data-translate="Hajigabul"> Hacıqabul </option>
-                <option value="İmişli" class="Imishli" data-translate="Imishli"> İmişli </option>
-                <option value="İsmayıllı" class="Ismayilli" data-translate="Ismayilli"> İsmayıllı </option>
-                <option value="Kəlbəcər" class="Kalbajar" data-translate="Kalbajar"> Kəlbəcər </option>
-                <option value="Kürdəmir" class="Kurdamir" data-translate="Kurdamir"> Kürdəmir </option>
-                <option value="Laçın" class="Lachin" data-translate="Lachin"> Laçın </option>
+                <option value="GÃ¶yÃ§ay" class="Goychay" data-translate="Goychay"> GÃ¶yÃ§ay </option>
+                <option value="GÃ¶ygÃ¶l" class="Goygol" data-translate="Goygol"> GÃ¶ygÃ¶l </option>
+                <option value="HacÄ±qabul" class="Hajigabul" data-translate="Hajigabul"> HacÄ±qabul </option>
+                <option value="Ä°miÅŸli" class="Imishli" data-translate="Imishli"> Ä°miÅŸli </option>
+                <option value="Ä°smayÄ±llÄ±" class="Ismayilli" data-translate="Ismayilli"> Ä°smayÄ±llÄ± </option>
+                <option value="KÉ™lbÉ™cÉ™r" class="Kalbajar" data-translate="Kalbajar"> KÉ™lbÉ™cÉ™r </option>
+                <option value="KÃ¼rdÉ™mir" class="Kurdamir" data-translate="Kurdamir"> KÃ¼rdÉ™mir </option>
+                <option value="LaÃ§Ä±n" class="Lachin" data-translate="Lachin"> LaÃ§Ä±n </option>
                 <option value="Lerik" class="Lerik" data-translate="Lerik"> Lerik </option>
-                <option value="Masallı" class="Masalli" data-translate="Masalli"> Masallı </option>
+                <option value="MasallÄ±" class="Masalli" data-translate="Masalli"> MasallÄ± </option>
                 <option value="Naftalan" class="Naftalan" data-translate="Naftalan"> Naftalan </option>
-                <option value="Neftçala" class="Neftchala" data-translate="Neftchala"> Neftçala </option>
-                <option value="Oğuz" class="Oguz" data-translate="Oguz"> Oğuz </option>
-                <option value="Qəbələ" class="Qabala" data-translate="Qabala"> Qəbələ </option>
+                <option value="NeftÃ§ala" class="Neftchala" data-translate="Neftchala"> NeftÃ§ala </option>
+                <option value="OÄŸuz" class="Oguz" data-translate="Oguz"> OÄŸuz </option>
+                <option value="QÉ™bÉ™lÉ™" class="Qabala" data-translate="Qabala"> QÉ™bÉ™lÉ™ </option>
                 <option value="Qax" class="Qakh" data-translate="Qakh"> Qax </option>
                 <option value="Qazax" class="Qazakh" data-translate="Qazakh"> Qazax </option>
                 <option value="Quba" class="Quba" data-translate="Quba"> Quba </option>
-                <option value="Qubadlı" class="Qubadli" data-translate="Qubadli"> Qubadlı </option>
+                <option value="QubadlÄ±" class="Qubadli" data-translate="Qubadli"> QubadlÄ± </option>
                 <option value="Qusar" class="Qusar" data-translate="Qusar"> Qusar </option>
-                <option value="Saatlı" class="Saatli" data-translate="Saatli"> Saatlı </option>
+                <option value="SaatlÄ±" class="Saatli" data-translate="Saatli"> SaatlÄ± </option>
                 <option value="Sabirabad" class="Sabirabad" data-translate="Sabirabad"> Sabirabad </option>
                 <option value="Salyan" class="Salyan" data-translate="Salyan"> Salyan </option>
-                <option value="Şabran" class="Shabran" data-translate="Shabran"> Şabran </option>
-                <option value="Şamaxı" class="Shamakhi" data-translate="Shamakhi"> Şamaxı </option>
-                <option value="Şuşa" class="Shusha" data-translate="Shusha"> Şuşa </option>
-                <option value="Siyəzən" class="Siazan" data-translate="Siazan"> Siyəzən </option>
-                <option value="Tərtər" class="Tartar" data-translate="Tartar"> Tərtər </option>
+                <option value="Åžabran" class="Shabran" data-translate="Shabran"> Åžabran </option>
+                <option value="ÅžamaxÄ±" class="Shamakhi" data-translate="Shamakhi"> ÅžamaxÄ± </option>
+                <option value="ÅžuÅŸa" class="Shusha" data-translate="Shusha"> ÅžuÅŸa </option>
+                <option value="SiyÉ™zÉ™n" class="Siazan" data-translate="Siazan"> SiyÉ™zÉ™n </option>
+                <option value="TÉ™rtÉ™r" class="Tartar" data-translate="Tartar"> TÉ™rtÉ™r </option>
                 <option value="Tovuz" class="Tovuz" data-translate="Tovuz"> Tovuz </option>
                 <option value="Ucar" class="Ujar" data-translate="Ujar"> Ucar </option>
-                <option value="Yardımlı" class="Yardimli" data-translate="Yardimli"> Yardımlı </option>
+                <option value="YardÄ±mlÄ±" class="Yardimli" data-translate="Yardimli"> YardÄ±mlÄ± </option>
                 <option value="Yevlax" class="Yevlakh" data-translate="Yevlakh"> Yevlax </option>
-                <option value="Zəngilan" class="Zangilan" data-translate="Zangilan"> Zəngilan </option>
+                <option value="ZÉ™ngilan" class="Zangilan" data-translate="Zangilan"> ZÉ™ngilan </option>
                 <option value="Zaqatala" class="Zaqatala" data-translate="Zaqatala"> Zaqatala </option>
-                <option value="Zərdab" class="Zardab" data-translate="Zardab"> Zərdab </option>
+                <option value="ZÉ™rdab" class="Zardab" data-translate="Zardab"> ZÉ™rdab </option>
               </select>
             </div>
 
             <!-- Storage Memory -->
             <div class="filter-group">
-              <label class="filter-label"><i class="fas fa-hdd"></i> <span data-translate="filter-memory-label">Yaddaş
+              <label class="filter-label"><i class="fas fa-hdd"></i> <span data-translate="filter-memory-label">YaddaÅŸ
                   (ROM)</span></label>
               <div class="memory-buttons filter-btn-group" data-group="memory">
                 <button class="filter-pill memory-button active" data-value="any"><span
-                    data-translate="filter-all">Bütün</span></button>
+                    data-translate="filter-all">BÃ¼tÃ¼n</span></button>
                 <button class="filter-pill memory-button" data-value="16"><span class="memory-button-16"
                     data-translate="memory-button-16">16 GB</span></button>
                 <button class="filter-pill memory-button" data-value="32"><span class="memory-button-32"
@@ -215,7 +215,7 @@
                   data-translate="filter-ram-label">RAM</span></label>
               <div class="ram-buttons filter-btn-group" data-group="ram">
                 <button class="filter-pill ram-button active" data-value="any"><span
-                    data-translate="filter-all">Bütün</span></button>
+                    data-translate="filter-all">BÃ¼tÃ¼n</span></button>
                 <button class="filter-pill ram-button" data-value="2"><span data-translate="ram-2gb">2
                     GB</span></button>
                 <button class="filter-pill ram-button" data-value="4"><span data-translate="ram-4gb">4
@@ -234,16 +234,16 @@
             <!-- Screen Size -->
             <div class="filter-group">
               <label class="filter-label"><i class="fas fa-expand-arrows-alt"></i> <span
-                  data-translate="filter-screen-label">Ekran ölçüsü</span></label>
+                  data-translate="filter-screen-label">Ekran Ã¶lÃ§Ã¼sÃ¼</span></label>
               <div class="screen-buttons filter-btn-group" data-group="screen">
                 <button class="filter-pill screen-button active" data-value="any"><span
-                    data-translate="filter-all">Bütün</span></button>
+                    data-translate="filter-all">BÃ¼tÃ¼n</span></button>
                 <button class="filter-pill screen-button" data-value="<5.5"><span
                     data-translate="screen-small">&lt;5.5"</span></button>
                 <button class="filter-pill screen-button" data-value="5.5-6.1"><span
-                    data-translate="screen-medium">5.5–6.1"</span></button>
+                    data-translate="screen-medium">5.5â€“6.1"</span></button>
                 <button class="filter-pill screen-button" data-value="6.1-6.7"><span
-                    data-translate="screen-large">6.1–6.7"</span></button>
+                    data-translate="screen-large">6.1â€“6.7"</span></button>
                 <button class="filter-pill screen-button" data-value=">6.7"><span
                     data-translate="screen-xlarge">&gt;6.7"</span></button>
               </div>
@@ -255,11 +255,11 @@
                   data-translate="filter-battery-label">Batareya</span></label>
               <div class="battery-buttons filter-btn-group" data-group="battery">
                 <button class="filter-pill battery-button active" data-value="any"><span
-                    data-translate="filter-all">Bütün</span></button>
+                    data-translate="filter-all">BÃ¼tÃ¼n</span></button>
                 <button class="filter-pill battery-button" data-value="<3000"><span data-translate="battery-low">&lt;3000
                     mAh</span></button>
                 <button class="filter-pill battery-button" data-value="3000-4500"><span
-                    data-translate="battery-mid">3000–4500
+                    data-translate="battery-mid">3000â€“4500
                     mAh</span></button>
                 <button class="filter-pill battery-button" data-value=">4500"><span
                     data-translate="battery-high">&gt;4500 mAh</span></button>
@@ -272,13 +272,13 @@
                   data-translate="finger-print-sensors">Barmaq izi sensoru</span></label>
               <div class="fingerprint-buttons filter-btn-group" data-group="fingerprint">
                 <button class="filter-pill fingerprint-button active" data-value="any"><span class="doesnt-matter"
-                    data-translate="doesnt-matter">Fərqi yoxdur</span></button>
+                    data-translate="doesnt-matter">FÉ™rqi yoxdur</span></button>
                 <button class="filter-pill fingerprint-button" data-value="yes"><span class="Available"
-                    data-translate="Available">Mövcuddur</span></button>
+                    data-translate="Available">MÃ¶vcuddur</span></button>
                 <button class="filter-pill fingerprint-button" data-value="no"><span class="not-available"
                     data-translate="not-available">Yoxdur</span></button>
                 <button class="filter-pill fingerprint-button" data-value="broken"><span class="not-working"
-                    data-translate="Not working">İşləmir</span></button>
+                    data-translate="Not working">Ä°ÅŸlÉ™mir</span></button>
               </div>
             </div>
 
@@ -287,9 +287,9 @@
               <label class="filter-label"><i class="fas fa-wifi"></i> NFC</label>
               <div class="nfc-buttons filter-btn-group" data-group="nfc">
                 <button class="filter-pill toggle-button active" data-value="any"><span class="doesnt-matter"
-                    data-translate="doesnt-matter">Fərqi yoxdur</span></button>
+                    data-translate="doesnt-matter">FÉ™rqi yoxdur</span></button>
                 <button class="filter-pill toggle-button" data-value="yes"><span class="yes"
-                    data-translate="yes">Bəli</span></button>
+                    data-translate="yes">BÉ™li</span></button>
                 <button class="filter-pill toggle-button" data-value="no"><span class="no"
                     data-translate="no">Xeyr</span></button>
               </div>
@@ -298,12 +298,12 @@
             <!-- Water Resistance -->
             <div class="filter-group">
               <label class="filter-label"><i class="fas fa-tint"></i> <span class="water-resistance"
-                  data-translate="Water resistance">Suya davamlılıq</span></label>
+                  data-translate="Water resistance">Suya davamlÄ±lÄ±q</span></label>
               <div class="waterproof-buttons filter-btn-group" data-group="waterproof">
                 <button class="filter-pill toggle-button active" data-value="any"><span class="doesnt-matter"
-                    data-translate="doesnt-matter">Fərqi yoxdur</span></button>
+                    data-translate="doesnt-matter">FÉ™rqi yoxdur</span></button>
                 <button class="filter-pill toggle-button" data-value="yes"><span class="yes"
-                    data-translate="yes">Bəli</span></button>
+                    data-translate="yes">BÉ™li</span></button>
                 <button class="filter-pill toggle-button" data-value="no"><span class="no"
                     data-translate="no">Xeyr</span></button>
               </div>
@@ -312,12 +312,12 @@
             <!-- Expandable Memory -->
             <div class="filter-group">
               <label class="filter-label"><i class="fas fa-sd-card"></i> <span class="additional-memory"
-                  data-translate="Additional memory">Əlavə yaddaş</span></label>
+                  data-translate="Additional memory">ÆlavÉ™ yaddaÅŸ</span></label>
               <div class="expandable-buttons filter-btn-group" data-group="expandable">
                 <button class="filter-pill toggle-button active" data-value="any"><span class="doesnt-matter"
-                    data-translate="doesnt-matter">Fərqi yoxdur</span></button>
+                    data-translate="doesnt-matter">FÉ™rqi yoxdur</span></button>
                 <button class="filter-pill toggle-button" data-value="yes"><span class="yes"
-                    data-translate="yes">Bəli</span></button>
+                    data-translate="yes">BÉ™li</span></button>
                 <button class="filter-pill toggle-button" data-value="no"><span class="no"
                     data-translate="no">Xeyr</span></button>
               </div>
@@ -326,26 +326,26 @@
             <!-- Condition -->
             <div class="filter-group">
               <label class="filter-label"><i class="fas fa-star-half-alt"></i> <span class="condition"
-                  data-translate="condition">Vəziyyəti</span></label>
+                  data-translate="condition">VÉ™ziyyÉ™ti</span></label>
               <div class="condition-buttons filter-btn-group" data-group="condition">
                 <button class="filter-pill condition-button active" data-value="both"><span class="both"
-                    data-translate="both">Hər ikisi</span></button>
+                    data-translate="both">HÉ™r ikisi</span></button>
                 <button class="filter-pill condition-button" data-value="new"><span class="new"
                     data-translate="new">Yeni</span></button>
                 <button class="filter-pill condition-button" data-value="used"><span class="used"
-                    data-translate="used">İşlənmiş</span></button>
+                    data-translate="used">Ä°ÅŸlÉ™nmiÅŸ</span></button>
               </div>
             </div>
 
             <!-- Delivery -->
             <div class="filter-group">
               <label class="filter-label"><i class="fas fa-truck"></i> <span class="Delivery"
-                  data-translate="Delivery">Çatdırılma</span></label>
+                  data-translate="Delivery">Ã‡atdÄ±rÄ±lma</span></label>
               <div class="delivery-buttons filter-btn-group" data-group="delivery">
                 <button class="filter-pill toggle-button active" data-value="any"><span class="doesnt-matter"
-                    data-translate="doesnt-matter">Fərqi yoxdur</span></button>
+                    data-translate="doesnt-matter">FÉ™rqi yoxdur</span></button>
                 <button class="filter-pill toggle-button" data-value="yes"><span class="yes"
-                    data-translate="yes">Bəli</span></button>
+                    data-translate="yes">BÉ™li</span></button>
                 <button class="filter-pill toggle-button" data-value="no"><span class="no"
                     data-translate="no">Xeyr</span></button>
               </div>
@@ -354,68 +354,68 @@
             <!-- Seller Type -->
             <div class="filter-group">
               <label class="filter-label"><i class="fas fa-user-tag"></i> <span
-                  data-translate="filter-seller-label">Satıcı növü</span></label>
+                  data-translate="filter-seller-label">SatÄ±cÄ± nÃ¶vÃ¼</span></label>
               <div class="seller-buttons filter-btn-group" data-group="seller">
                 <button class="filter-pill toggle-button active" data-value="any"><span class="doesnt-matter"
-                    data-translate="doesnt-matter">Fərqi yoxdur</span></button>
+                    data-translate="doesnt-matter">FÉ™rqi yoxdur</span></button>
                 <button class="filter-pill toggle-button" data-value="private"><span
-                    data-translate="seller-private">Şəxsi</span></button>
+                    data-translate="seller-private">ÅžÉ™xsi</span></button>
                 <button class="filter-pill toggle-button" data-value="store"><span
-                    data-translate="seller-store">Mağaza</span></button>
+                    data-translate="seller-store">MaÄŸaza</span></button>
               </div>
             </div>
 
             <!-- Color (multi-select) -->
             <div class="filter-group filter-group-color filter-group-full">
               <label class="filter-label"><i class="fas fa-palette"></i> <span class="color"
-                  data-translate="color">Rəng</span></label>
+                  data-translate="color">RÉ™ng</span></label>
               <div class="color-buttons filter-btn-group color-multi" data-group="color">
                 <button class="filter-pill color-button" data-value="white"
                   style="background:#f8f8f8;border:2px solid #ccc;color:#333"><span class="white"
-                    data-translate="white">Ağ</span></button>
+                    data-translate="white">AÄŸ</span></button>
                 <button class="filter-pill color-button" data-value="black" style="background:#1a1a1a;color:#fff"><span
                     class="black" data-translate="black">Qara</span></button>
                 <button class="filter-pill color-button" data-value="grey" style="background:#808080;color:#fff"><span
                     class="grey" data-translate="grey">Boz</span></button>
                 <button class="filter-pill color-button" data-value="blue" style="background:#1a6ab8;color:#fff"><span
-                    class="blue" data-translate="blue">Göy</span></button>
+                    class="blue" data-translate="blue">GÃ¶y</span></button>
                 <button class="filter-pill color-button" data-value="red" style="background:#cc2200;color:#fff"><span
-                    class="red" data-translate="red">Qırmızı</span></button>
+                    class="red" data-translate="red">QÄ±rmÄ±zÄ±</span></button>
                 <button class="filter-pill color-button" data-value="green" style="background:#267326;color:#fff"><span
-                    class="green" data-translate="green">Yaşıl</span></button>
+                    class="green" data-translate="green">YaÅŸÄ±l</span></button>
                 <button class="filter-pill color-button" data-value="yellow" style="background:#f5c400;color:#333"><span
-                    class="yellow" data-translate="yellow">Sarı</span></button>
+                    class="yellow" data-translate="yellow">SarÄ±</span></button>
                 <button class="filter-pill color-button" data-value="orange" style="background:#e67300;color:#fff"><span
-                    class="orange" data-translate="orange">Narıncı</span></button>
+                    class="orange" data-translate="orange">NarÄ±ncÄ±</span></button>
                 <button class="filter-pill color-button" data-value="pink" style="background:#e8699a;color:#fff"><span
-                    class="pink" data-translate="pink">Çəhrayı</span></button>
+                    class="pink" data-translate="pink">Ã‡É™hrayÄ±</span></button>
                 <button class="filter-pill color-button" data-value="purple" style="background:#6a1fa0;color:#fff"><span
-                    class="purple" data-translate="purple">Bənövşəyi</span></button>
+                    class="purple" data-translate="purple">BÉ™nÃ¶vÅŸÉ™yi</span></button>
                 <button class="filter-pill color-button" data-value="brown" style="background:#7a3b10;color:#fff"><span
-                    class="brown" data-translate="brown">Qəhvəyi</span></button>
+                    class="brown" data-translate="brown">QÉ™hvÉ™yi</span></button>
                 <button class="filter-pill color-button" data-value="gold"
                   style="background:linear-gradient(135deg,#c8a600,#ffd700);color:#333"><span class="gold"
-                    data-translate="gold">Qızılı</span></button>
+                    data-translate="gold">QÄ±zÄ±lÄ±</span></button>
                 <button class="filter-pill color-button" data-value="silver"
                   style="background:linear-gradient(135deg,#aaa,#d8d8d8);color:#333"><span class="silver"
-                    data-translate="silver">Gümüşü</span></button>
+                    data-translate="silver">GÃ¼mÃ¼ÅŸÃ¼</span></button>
               </div>
             </div>
 
             <!-- Actions -->
             <div class="filter-actions">
               <button type="button" class="btn-reset"><i class="fas fa-undo-alt"></i> <span class="reset-btn"
-                  data-translate="reset-btn">Sıfırla</span></button>
+                  data-translate="reset-btn">SÄ±fÄ±rla</span></button>
               <button type="button" class="btn-collapse" id="filterCollapseBtn"><i class="fas fa-chevron-up"></i> <span
-                  data-translate="collapse">Yığcamlaşdır</span></button>
+                  data-translate="collapse">YÄ±ÄŸcamlaÅŸdÄ±r</span></button>
               <button type="button" class="btn-apply"><i class="fas fa-check"></i> <span class="apply-select"
-                  data-translate="apply-select">Filterləri tətbiq et</span></button>
+                  data-translate="apply-select">FilterlÉ™ri tÉ™tbiq et</span></button>
             </div>
 
             <!-- Active filter chips -->
             <div class="active-filters" id="activeFiltersContainer" style="display:none">
               <h4 class="active-filters-title"><i class="fas fa-tags"></i> <span data-translate="active-filters">Aktiv
-                  filterlər:</span></h4>
+                  filterlÉ™r:</span></h4>
               <div class="filter-chips" id="filterChips"></div>
             </div>
 
@@ -425,10 +425,10 @@
       <section class="all-listings-section catalog-section">
         <div id="search-results-info" style="padding:12px; background:#f3f4f6; border-radius:8px; margin:16px 0; display:none;"></div>
         <div class="all-listings-header all-ads-header">
-          <h2 class="all-listings-title all-ads-title" data-translate="phone-h2">Telefon modelləri</h2>
+          <h2 class="all-listings-title all-ads-title" data-translate="phone-h2">Telefon modellÉ™ri</h2>
           <div class="sorting-dropdown">
-            <select id="sortingOptions" aria-label="Sıralama seçimləri">
-              <option value="date" data-translate="sort-by-date">Tarixə görə</option>
+            <select id="sortingOptions" aria-label="SÄ±ralama seÃ§imlÉ™ri">
+              <option value="date" data-translate="sort-by-date">TarixÉ™ gÃ¶rÉ™</option>
               <option value="price-high" data-translate="sort-price-high">Bahadan ucuza</option>
               <option value="price-low" data-translate="sort-price-low">Ucuzdan bahaya</option>
             </select>
@@ -439,7 +439,7 @@
         <div id="load-more-container" class="load-more-container" style="text-align: center; margin: 32px 0; display: none;">
           <button id="loadMoreBtn" class="load-more-btn" style="padding: 12px 32px; font-size: 15px; font-weight: 600; border-radius: 12px; background: var(--accent, #6366f1); color: #fff; border: none; cursor: pointer; transition: all 0.2s ease;">
             <i class="fas fa-spinner fa-spin" style="display:none; margin-right: 8px;"></i>
-            <span>Daha çox göstər</span>
+            <span>Daha Ã§ox gÃ¶stÉ™r</span>
           </button>
         </div>
       </section>
@@ -453,8 +453,8 @@
   <script src="JS/auth.js?v=20261117_v6"></script>
   <script src="JS/script.js?v=20261209_v2"></script>
   <script src="JS/phone.js?v=20261123_v1"></script>
-  <script src="JS/catalog.js?v=20261210_v2"></script>
-  <script src="JS/filters.js?v=20261210_v2"></script>
+  <script src="JS/catalog.js?v=20261210_v3"></script>
+  <script src="JS/filters.js?v=20261210_v3"></script>
   <script src="JS/favorites.js?v=20261202_v1"></script>
   <script src="JS/components.js?v=20261209_v2"></script>
 </body>

@@ -427,8 +427,7 @@ window.MOBILIM_CATALOG = {
       'Maqnit telefoni tutacağı', 'Digər model',
     ],
     'Oyun aksesuarı': [
-      'Mobil oyun pultu', 'PUBG trigger', 'Telefon soyuducusu',
-      'Gaming qulaqlıq', 'Digər model',
+      'Mobil oyun pultu', 'PUBG trigger', 'Telefon soyuducusu', 'Digər model',
     ],
     'Avtomobil aksesuarı': [
       'Telefon maqnit tutacağı', 'Avtomobil şarj cihazı',

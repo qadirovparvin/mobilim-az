@@ -462,7 +462,7 @@ const BRAND_MODELS = {
         'Maqnit telefoni tutacağı'
     ],
     'Oyun aksesuarı': [
-        'Mobil oyun pultu', 'PUBG trigger', 'Telefon soyuducusu', 'Gaming qulaqlıq'
+        'Mobil oyun pultu', 'PUBG trigger', 'Telefon soyuducusu'
     ],
     'Avtomobil aksesuarı': [
         'Telefon maqnit tutacağı', 'Avtomobil şarj cihazı',

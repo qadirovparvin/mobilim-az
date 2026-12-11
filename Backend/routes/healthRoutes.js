@@ -18,8 +18,11 @@ const checkOne = async (url) => {
         const res = await fetch(new URL(url, process.env.FRONTEND_URL || 'http://localhost:5000').href, { method: 'GET' });
         const ct = res.headers.get('content-type') || '';
         const buf = res.ok ? Buffer.from(await res.arrayBuffer()) : Buffer.alloc(0);
-        const isRealImage = res.ok && IMAGE_CT_RE.test(ct) && buf.length > 1000; // >1KB (placeholder SVG kiçikdir)
-        return { url, status: res.status, contentType: ct, bytes: buf.length, ok: isRealImage };
+        // MAGIC BYTE yoxlaması: məzmun real şəkildirsə (webp/jpeg/png/gif) ok.
+        // base64-MƏTN kimi korlanmış fayllar 200 + image/webp qaytarsa belə BROKEN sayılır.
+        const { isImageBuffer } = require('../utils/imageAssetStore');
+        const isRealImage = res.ok && IMAGE_CT_RE.test(ct) && isImageBuffer(buf);
+        return { url, status: res.status, contentType: ct, bytes: buf.length, ok: isRealImage, magicOk: isImageBuffer(buf) };
     } catch (e) {
         return { url, status: 0, contentType: '', bytes: 0, ok: false, error: e.message };
     }

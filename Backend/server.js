@@ -472,8 +472,10 @@ app.use('/uploads', async (req, res) => {
         const { getImageAsset } = require('./utils/imageAssetStore');
         const asset = await getImageAsset(req.path);
         if (asset && asset.data) {
+            // FAİL-SAFE KEŞ: immutable 1 il əvəzinə 7 gün — URL eyni qaldıqda
+            // köhnə (korlanmış) cavab keşdə qalırsa maksimum 7 günə yenilənir
             res.set('Content-Type', asset.contentType || 'image/webp');
-            res.set('Cache-Control', 'public, max-age=31536000, immutable');
+            res.set('Cache-Control', 'public, max-age=604800');
             res.set('X-Content-Type-Options', 'nosniff');
             if (asset.size) res.set('Content-Length', String(asset.size));
             return res.send(asset.data);

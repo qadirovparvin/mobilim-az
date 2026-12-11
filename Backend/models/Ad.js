@@ -25,6 +25,9 @@ const adSchema = new mongoose.Schema({
     ram:         { type: String, required: false, default: null },
     description: { type: String, default: '' },
     images:      [{ type: String }],
+    // Şəkil itqisi markeri (PART D): /uploads/ URL-ləri diskdə də image_assets
+    // DB-sində də tapılmayıbsa admin panelda "Şəkil itkin" badge göstərilir.
+    imagesLost:  { type: Boolean, default: false },
 
     // ── Location ──────────────────────────────────────────
     city:   { type: String, required: true },

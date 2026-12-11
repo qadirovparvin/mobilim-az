@@ -264,6 +264,8 @@ const processImage = async (req, res, next) => {
                     file.path = result.secure_url; // downstream `/uploads/${filename}` istifadə ETMƏMƏLİDİR
                     file.mimetype = 'image/webp';
                     storedOnCloudinary = true;
+                    // Daimi saxlama təsdiqi: Render loglarında bu sətir olmalıdır
+                    logger.info(`Uploaded to Cloudinary: ${result.secure_url} (${Math.round(webpBuffer.length / 1024)} KB)`);
                 } catch (cloudinaryError) {
                     // Açarlar səhvdirsə / Cloudinary əlçatmazsa elan yüklənməsi DAYANMIR —
                     // şəkil MongoDB fallback ilə daimi saxlanılır.

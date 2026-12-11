@@ -7,7 +7,7 @@ const {
     getPaymentSessions, getPendingPayments, reconcileSingleSession,
     updateUserRole, updateAdPromotion,
     approvePromotionRequest, rejectPromotionRequest,
-    resetUserPassword
+    resetUserPassword, markMissingImages
 } = require('../controllers/adminController');
 const { protect, adminOnly } = require('../middlewares/authMiddleware');
 const { csrfProtection } = require('../middlewares/csrfProtection');
@@ -41,6 +41,8 @@ router.put('/users/:id/ban', csrfProtection, validateObjectIdParam('id'), banUse
 router.patch('/users/:id/ban', csrfProtection, validateObjectIdParam('id'), banUser);
 router.post('/users/:id/revoke-sessions', csrfProtection, validateObjectIdParam('id'), revokeUserSessions);
 router.get('/ads', getAllAds);
+// PART D: itkin şəkilli elanları skanla + təmizlə (imagesLost markeri qoy)
+router.post('/ads/mark-missing-images', csrfProtection, markMissingImages);
 router.put('/ads/:id/status', csrfProtection, validateObjectIdParam('id'), updateAdStatus);
 router.patch('/ads/:id/promotion', csrfProtection, validateObjectIdParam('id'), updateAdPromotion);
 router.put('/ads/:id/promotion', csrfProtection, validateObjectIdParam('id'), updateAdPromotion);

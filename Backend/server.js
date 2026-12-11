@@ -272,6 +272,21 @@ connectDB().then(async () => {
         logger.warn(`Kredit miqrasiyası alınmadı: ${creditMigErr.message}`);
     }
 
+    // ── PART D (daimi şəkil həlli): hər boot-da /uploads/ URL-lərini yoxla.
+    // Render diski silinib və şəkil image_assets DB-sində də yoxdursa →
+    // elandan atılır + imagesLost markeri (admin paneldə badge). Idempotentdir.
+    try {
+        const { markMissingImages } = require('./utils/imageMaintenance');
+        const imgStats = await markMissingImages({ apply: true });
+        if (imgStats.issues > 0) {
+            console.log(`🧹 İtkin şəkil təmizliyi: ${imgStats.updated}/${imgStats.issues} elanda ölü URL-lər atıldı`);
+        } else {
+            console.log(`🖼️ Şəkil sağlamlığı: ${imgStats.scanned} elan skan edildi — itkin şəkil YOXDUR`);
+        }
+    } catch (imgErr) {
+        logger.warn(`Şəkil təmizliyi alınmadı: ${imgErr.message}`);
+    }
+
     if (process.env.DISABLE_IN_PROCESS_SCHEDULER !== 'true') {
         setTimeout(runScheduledExpiryChecks, 5000);
         setInterval(runScheduledExpiryChecks, Number(process.env.EXPIRY_CHECK_INTERVAL_MS || 60 * 60 * 1000));

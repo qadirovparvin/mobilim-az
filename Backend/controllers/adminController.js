@@ -512,6 +512,28 @@ module.exports = {
     getUsers: getAllUsers,
     getUserDetails,
     getAllAds,
+    // @desc    İtkin şəkilli elanların skanı + təmizlənməsi (PART D)
+    // @route   POST /api/admin/ads/mark-missing-images
+    // @access  Private/Admin
+    markMissingImages: async (req, res, next) => {
+        try {
+            const { markMissingImages } = require('../utils/imageMaintenance');
+            const stats = await markMissingImages({ apply: true });
+            return res.json({
+                success: true,
+                message: stats.issues > 0
+                    ? `${stats.updated}/${stats.issues} elanda itkin şəkil URL-ləri təmizləndi`
+                    : `İtkin şəkil yoxdur (${stats.scanned} elan skan edildi)`,
+                data: {
+                    scanned: stats.scanned,
+                    issues: stats.issues,
+                    updated: stats.updated
+                }
+            });
+        } catch (error) {
+            next(error);
+        }
+    },
     getAllTransactions,
     getAuditLogs,
     getKycDocument,

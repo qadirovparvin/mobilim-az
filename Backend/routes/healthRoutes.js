@@ -57,8 +57,9 @@ router.get('/images', async (req, res) => {
                 mode: cloudinaryMode ? 'cloudinary' : 'mongodb',
                 persistent: true,
                 cloudinaryConfigured: cloudinaryMode,
-                fallback: 'mongodb',
-                warning: null
+                // Cloudinary aktivdirsə fallback işləmir → false (monitoring gözləntisi)
+                fallback: cloudinaryMode ? false : 'mongodb',
+                warning: cloudinaryMode ? null : 'CLOUDINARY_URL Render Environment-da yoxdur — şəkillər MongoDB fallback ilə saxlanılır (daimidir, amma Cloudinary daha sürətlidir)'
             },
             checked: checks.length,
             ok: checks.length - broken,

@@ -1092,9 +1092,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 promoBadge = '<span class="badge" style="background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);"><i class="fas fa-arrow-trend-up" style="margin-right:3px;"></i>İrəli</span>';
             }
 
+            // PART D: şəkli itmiş elanlar üçün xəbərdarlıq badge-i
+            const lostImagesBadge = a.imagesLost
+                ? '<span class="badge" style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.35);margin-left:8px;font-weight:600;" title="Şəkil itkin - zəhmət olmasa yenidən yükləyin"><i class="fas fa-image" style="margin-right:3px;"></i>Şəkil itkin</span>'
+                : '';
+
             return `
             <tr data-adid="${esc(a._id)}" data-title="${title}">
-                <td><strong>${title}</strong></td>
+                <td><strong>${title}</strong>${lostImagesBadge}</td>
                 <td>${esc(a.price??'—')} ₼</td>
                 <td>${author}</td>
                 <td>${statusBadge}</td>

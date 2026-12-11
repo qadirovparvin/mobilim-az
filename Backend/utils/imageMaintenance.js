@@ -13,7 +13,7 @@
  * Idempotentdir: təmizlənmiş elan ikinci skanda düşmür (images boş / sağlam URL).
  */
 const Ad = require('../models/Ad');
-const { imageExists } = require('./imageAssetStore');
+const { checkImageAvailability } = require('./imageAssetStore');
 const logger = require('./logger');
 
 const UPLOAD_URL_RE = /\/uploads\//i;
@@ -29,15 +29,17 @@ const scanMissingImages = async () => {
     }).select('title images imagesLost').lean();
 
     const report = [];
+    let unknown = 0;
     for (const ad of ads) {
         const imgs = Array.isArray(ad.images) ? ad.images : [];
         const dead = [];
         for (const img of imgs) {
             if (!img) continue;
-            // Cloudinary/data/xarici URL → daimidir; yalnız /uploads/ yoxlanılır
-            if (UPLOAD_URL_RE.test(img) && !(await imageExists(img))) {
-                dead.push(img);
-            }
+            // Cloudinary/data/xarici URL → daimidir; yalnız /uploads/ yoxlanılır.
+            // FAİL-SAFE: 'unknown' (DB xətası) → SİLİNMİR, ayrıca hesabatda sayılır.
+            const status = await checkImageAvailability(img);
+            if (status === 'missing') dead.push(img);
+            else if (status === 'unknown') unknown += 1;
         }
         if (dead.length > 0) {
             report.push({
@@ -49,7 +51,7 @@ const scanMissingImages = async () => {
             });
         }
     }
-    return { scanned: ads.length, issues: report.length, report };
+    return { scanned: ads.length, issues: report.length, unknown, report };
 };
 
 /**

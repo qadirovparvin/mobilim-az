@@ -71,23 +71,33 @@ const deleteImageAssets = async (filenames = []) => {
 // Şəkil həqiqətən mövcuddur? (xarici URL-lər mövcud sayılır; /uploads üçün disk + DB yoxlanır)
 const UPLOADS_ROOT = path.resolve(__dirname, '../uploads');
 
-const imageExists = async (value) => {
-    if (!value || typeof value !== 'string') return false;
+// FAİL-SAFE: DB sorğusu XƏTA verərsə 'unknown' qaytarılır — URL SİLİNMİR.
+// (Əvvəl catch → false idi → boot vaxtı keçici DB xətası sağlam şəkillərin
+//  silinməsinə səbəb ola bilərdi. Silinmə yalnız DB DƏQİQ "yoxdur" deyəndə olur.)
+const checkImageAvailability = async (value) => {
+    if (!value || typeof value !== 'string') return 'missing';
     const raw = value.trim();
-    if (!raw) return false;
-    if (/^(https?:)?\/\//i.test(raw) || /^(data:image\/|blob:)/i.test(raw)) return true;
-    // /uploads, uploads və ya başqa yol deyilsə — yoxlamaq mümkün deyil, saxlanılır
-    if (!/\/?uploads\//i.test(raw)) return true;
+    if (!raw) return 'missing';
+    if (/^(https?:)?\/\//i.test(raw) || /^(data:image\/|blob:)/i.test(raw)) return 'external';
+    // /uploads deyilsə (başqa yol) — xarici kimi qəbul olunur, toxunmuruq
+    if (!/\/?uploads\//i.test(raw)) return 'external';
 
     const name = normalizeFilename(raw);
-    if (!name) return false;
-    if (fs.existsSync(path.join(UPLOADS_ROOT, name))) return true;
+    if (!name) return 'missing';
+    if (fs.existsSync(path.join(UPLOADS_ROOT, name))) return 'disk';
 
     try {
-        return Boolean(await getModel().exists({ filename: name }));
-    } catch {
-        return false;
+        const exists = await getModel().exists({ filename: name });
+        return exists ? 'db' : 'missing';
+    } catch (error) {
+        logger.warn(`imageAssetStore: DB yoxlaması alınmadı (${name}) → unknown, URL saxlanılır: ${error.message}`);
+        return 'unknown';
     }
+};
+
+const imageExists = async (value) => {
+    const status = await checkImageAvailability(value);
+    return status !== 'missing'; // unknown → saxlanılır (fail-safe)
 };
 
 module.exports = {
@@ -95,5 +105,6 @@ module.exports = {
     saveImageAsset,
     getImageAsset,
     deleteImageAssets,
-    imageExists
+    imageExists,
+    checkImageAvailability
 };

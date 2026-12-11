@@ -492,6 +492,9 @@
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 30px;
+    /* Sol referal kartı sağdakı "Son Aktivlik" siyahısı açılanda uzanmasın:
+       grid default olaraq hər iki sütunu ən hündür sütunun boyuna uzanır. */
+    align-items: start;
 }
 
 .dash-panel {

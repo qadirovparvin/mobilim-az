@@ -14,6 +14,8 @@ const {
 } = require('../utils/privateFileService');
 const logger = require('../utils/logger');
 const { saveImageAsset } = require('../utils/imageAssetStore');
+// Proporsional watermark (şəkil hündürlüyünün 9%-i, mərkəzdə, 0.15, -25°)
+const { buildWatermarkBuffer } = require('../utils/watermark');
 // Cloudinary (persistent şəkil saxlama) — açarlar varsa AVTOMATIK aktivləşir.
 // Konfiqurasiya: CLOUDINARY_URL və ya CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET
 const {
@@ -227,15 +229,16 @@ const processImage = async (req, res, next) => {
             }
         }
 
-        // Create an SVG watermark dynamically
-        const svgWatermark = Buffer.from(`
-            <svg width="400" height="200">
-                <style>
-                .title { fill: rgba(255, 255, 255, 0.45); font-size: 54px; font-weight: 800; font-family: Arial, sans-serif; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
-                </style>
-                <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" class="title" transform="rotate(-15 200 100)">Mobilim.az</text>
-            </svg>
-        `);
+        // ── Watermark: utils/watermark.js — proporsional (şəkil hündürlüyünün 9%-i),
+        //    mərkəzdə, opacity 0.15, -25°. Sabit 400×200 SVG DEYİL — hər şəkildə
+        //    eyni nisbətdə görünür (500px və 2000px şəkildə eyni).
+        //    Composite sharp pipeline-da RESIZE-dan SONRA tətbiq olunur →
+        //    ölçünü resize-dan sonrakı ölçüyə görə hesablayırıq.
+        const buildWatermarkFor = (meta) => {
+            const targetWidth = Math.min(1200, meta.width || 1200);
+            const targetHeight = meta.width ? Math.round(meta.height * targetWidth / meta.width) : 0;
+            return buildWatermarkBuffer(targetWidth, targetHeight);
+        };
 
         // Reusable processing function
         const processFile = async (file) => {
@@ -244,10 +247,11 @@ const processImage = async (req, res, next) => {
             const filename = `${baseId}.webp`;
 
             const image = file.buffer ? sharp(file.buffer) : sharp(file.path);
-            const metadata = await image.metadata();
+            const fileMeta = await image.metadata();
+            const svgWatermark = buildWatermarkFor(fileMeta);
 
             let pipeline = image.resize(1200, null, { withoutEnlargement: true });
-            if (metadata.width && metadata.width >= 400 && metadata.height && metadata.height >= 200) {
+            if (svgWatermark && fileMeta.width && fileMeta.width >= 400 && fileMeta.height && fileMeta.height >= 200) {
                 pipeline = pipeline.composite([{ input: svgWatermark, gravity: 'center' }]);
             }
 

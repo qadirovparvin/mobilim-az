@@ -1149,9 +1149,14 @@ Mağazamız: Bakı, 28 May metrosu yaxınlığı, B blokunun 2-ci mərtəbəsi.<
       }
     });
 
-    document.getElementById('reportBtn').addEventListener('click', () => {
-      showToast('Şikayətiniz qəbul edildi. Moderatorlarımız yoxlayacaq.');
-    });
+    // ── Report ─────────────────────────────────────
+    // FIX: birbaşa saxta toast YOX — səbəb seçimi olan modal açılır (complaint-modal.js).
+    const reportBtn = document.getElementById('reportBtn');
+    if (reportBtn) {
+      reportBtn.addEventListener('click', () => {
+        if (typeof window.openComplaintModal === 'function') window.openComplaintModal();
+      });
+    }
 
     // ── Toast ──────────────────────────────────────
     function showToast(msg) {
@@ -1168,6 +1173,7 @@ Mağazamız: Bakı, 28 May metrosu yaxınlığı, B blokunun 2-ci mərtəbəsi.<
   <script src="JS/auth.js"></script>
   <script src="JS/script.js?v=20261211_v2"></script>
   <script src="JS/favorites.js"></script>
+  <script src="JS/complaint-modal.js?v=20261211_v1"></script>
 
 </body>
 

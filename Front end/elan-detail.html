@@ -1253,17 +1253,19 @@
       }
 
       // ── Report Button ──────────────────────────────
+      // FIX: birbaşa saxta toast YOX — səbəb seçimi olan modal açılır (complaint-modal.js).
+      // "Göndər" basılanda real POST /api/reports sorğusu gedir.
       const reportBtn = document.getElementById('reportBtn');
       if (reportBtn) {
         reportBtn.addEventListener('click', () => {
-          showToast('Şikayətiniz qəbul edildi. Moderatorlarımız yoxlayacaq.');
+          if (typeof window.openComplaintModal === 'function') window.openComplaintModal();
         });
       }
 
       const reportBtnStore = document.getElementById('reportBtnStore');
       if (reportBtnStore) {
         reportBtnStore.addEventListener('click', () => {
-          showToast('Şikayətiniz qəbul edildi. Moderatorlarımız yoxlayacaq.');
+          if (typeof window.openComplaintModal === 'function') window.openComplaintModal();
         });
       }
 
@@ -1309,6 +1311,7 @@
   <script src="JS/components.js?v=20261209_v2"></script>
   <script src="JS/favorites.js?v=20261202_v1"></script>
   <script src="JS/listing-details.js?v=20261211_v1"></script>
+  <script src="JS/complaint-modal.js?v=20261211_v1"></script>
 </body>
 
 </html>

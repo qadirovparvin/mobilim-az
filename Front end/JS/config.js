@@ -897,7 +897,13 @@ function handleGenericApiError(status) {
                                      reqUrl.includes('/items/favorites') ||
                                      reqUrl.includes('/favorites') ||
                                      reqUrl.includes('/categories') ||
-                                     reqUrl.includes('/auth/refresh');
+                                     reqUrl.includes('/auth/refresh') ||
+                                     // Optional/detail-səhifə çağırışları — uğursuzluq toast yaratmır:
+                                     //  • baxış sayğacı (köhnə cache-də "/ads/:id/view" ola bilər;
+                                     //    reklam-bloklayıcılar "/ads/" URL-lərini bloklayır)
+                                     //  • rəylər (yoxdursa UI özü "rəy yoxdur" göstərir)
+                                     reqUrl.includes('/view') ||
+                                     reqUrl.includes('/reviews');
             if (!init.silent && !isBackgroundCall && err?.name !== 'AbortError') {
                 window.toast?.show('Şəbəkə xətası baş verdi. İnternet bağlantınızı yoxlayın.', 'error');
             }

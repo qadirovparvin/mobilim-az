@@ -1662,7 +1662,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (ad.author?._id) {
             const fetchAndRenderReviews = async () => {
                 try {
-                    const revRes  = await fetch(`${API_BASE}/reviews/${ad.author._id}`);
+                    const revRes  = await fetch(`${API_BASE}/reviews/${ad.author._id}`, { silent: true });
                     const revData = await revRes.json();
                     if (revRes.ok) { cachedReviews = revData.reviews || []; renderReviews(cachedReviews); }
                     else { cachedReviews = []; renderReviews([]); }
@@ -1865,13 +1865,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                     queryUrl += `&brand=${encodeURIComponent(String(ad.brand).trim())}`;
                 }
 
-                let res = await fetch(queryUrl);
+                let res = await fetch(queryUrl, { silent: true });
                 let data = res.ok ? await res.json() : null;
                 let adsList = (data && Array.isArray(data.ads)) ? data.ads : [];
 
                 let filtered = adsList.filter(item => item && item._id && item._id !== ad._id);
                 if (filtered.length === 0 && ad.brand && String(ad.brand).trim()) {
-                    const fallbackRes = await fetch(`${API_BASE}/listings?category=${encodeURIComponent(category)}&limit=5`);
+                    const fallbackRes = await fetch(`${API_BASE}/listings?category=${encodeURIComponent(category)}&limit=5`, { silent: true });
                     const fallbackData = fallbackRes.ok ? await fallbackRes.json() : null;
                     const fallbackList = (fallbackData && Array.isArray(fallbackData.ads)) ? fallbackData.ads : [];
                     filtered = fallbackList.filter(item => item && item._id && item._id !== ad._id);

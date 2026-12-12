@@ -14,7 +14,7 @@ const {
 } = require('../utils/privateFileService');
 const logger = require('../utils/logger');
 const { saveImageAsset } = require('../utils/imageAssetStore');
-// Proporsional watermark (şəkil hündürlüyünün 9%-i, mərkəzdə, 0.15, -25°)
+// Standart watermark (mətn eni = şəkil eninin 40%-i, mərkəzdə, 0.15, -25°)
 const { buildWatermarkBuffer } = require('../utils/watermark');
 // Cloudinary (persistent şəkil saxlama) — açarlar varsa AVTOMATIK aktivləşir.
 // Konfiqurasiya: CLOUDINARY_URL və ya CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET

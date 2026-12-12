@@ -978,20 +978,66 @@
 
 .related-grid .ad-location i { color: var(--airy-primary); margin-right: 3px; }
 
-/* ── ID & Posted info ───────────────────────────────────────── */
+/* ── ID & Posted info (responsive: mobil 2 sətir, desktop bir sətir) ── */
 .ad-id-bar {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 14px;
   padding: 12px 18px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  gap: 6px 18px;
   font-size: 12.5px;
   color: var(--text-secondary);
 }
 
-.ad-id-bar span { font-weight: 600; color: var(--text-primary); }
+.ad-id-bar .ad-id-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.ad-id-bar .ad-id-label { font-weight: 600; color: var(--text-secondary); }
+
+/* Elan nömrəsi — vurğulu */
+.ad-id-bar .ad-id-number .ad-id-value {
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.3px;
+}
+
+.ad-id-bar .ad-id-date { font-weight: 500; color: var(--text-secondary); }
+
+/* Tarixlər qrupu • ayırıcı ilə */
+.ad-id-bar .ad-id-dates {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ad-id-bar .ad-id-sep {
+  color: var(--text-secondary);
+  opacity: 0.55;
+  font-weight: 400;
+}
+
+/* MOBİL (≤640px): 2 sətir —
+   1-ci sətir: Elan № (bold)
+   2-ci sətir: Yerləşdirildi • Yeniləndi (kiçik, boz) */
+@media (max-width: 640px) {
+  .ad-id-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 14px;
+  }
+  .ad-id-bar .ad-id-dates { flex-wrap: wrap; gap: 4px 10px; }
+}
 
 /* ── Responsive ─────────────────────────────────────────────── */
 @media (max-width: 1024px) {

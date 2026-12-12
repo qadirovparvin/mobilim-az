@@ -9,7 +9,7 @@
   <meta name="description" content="Mobilim.az — Elan detalları">
   <link rel="stylesheet" href="CSS/general.css?v=20261117_v6">
   <link rel="stylesheet" href="CSS/style.css?v=20261202_v3">
-  <link rel="stylesheet" href="CSS/elan-detail.css?v=20261202_v3">
+  <link rel="stylesheet" href="CSS/elan-detail.css?v=20261212_v1">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
@@ -1081,11 +1081,23 @@
         </div>
       </div>
 
-      <!-- Ad ID bar -->
-      <div class="elan-id-bar item-id-bar">
-        <span><span data-translate="det-ad-no">Elan №:</span> <span>MOB-000000</span></span>
-        <span><span data-translate="det-posted">Yerləşdirildi:</span> <span>10 Apr 2026</span></span>
-        <span><span data-translate="det-updated">Yeniləndi:</span> <span>Bugün, 14:32</span></span>
+      <!-- Ad ID bar (responsive: mobil 2 sətir, desktop bir sətir) -->
+      <div class="elan-id-bar ad-id-bar">
+        <span class="ad-id-item ad-id-number">
+          <span class="ad-id-label" data-translate="det-ad-no">Elan №:</span>
+          <span class="ad-id-value">MOB-000000</span>
+        </span>
+        <span class="ad-id-dates">
+          <span class="ad-id-item ad-id-posted">
+            <span class="ad-id-label" data-translate="det-posted">Yerləşdirildi:</span>
+            <span class="ad-id-date">10 Apr 2026</span>
+          </span>
+          <span class="ad-id-sep" aria-hidden="true">•</span>
+          <span class="ad-id-item ad-id-updated">
+            <span class="ad-id-label" data-translate="det-updated">Yeniləndi:</span>
+            <span class="ad-id-date">Bugün, 14:32</span>
+          </span>
+        </span>
       </div>
 
     </div><!-- /detail-left -->
@@ -1310,7 +1322,7 @@
   <script src="JS/script.js?v=20261211_v2"></script>
   <script src="JS/components.js?v=20261209_v2"></script>
   <script src="JS/favorites.js?v=20261202_v1"></script>
-  <script src="JS/listing-details.js?v=20261211_v1"></script>
+  <script src="JS/listing-details.js?v=20261212_v1"></script>
   <script src="JS/complaint-modal.js?v=20261211_v1"></script>
 </body>
 

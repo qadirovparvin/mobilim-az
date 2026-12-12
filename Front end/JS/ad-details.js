@@ -1340,25 +1340,42 @@ document.addEventListener('DOMContentLoaded', async () => {
                 sellerSinceText.textContent = ` ${formatMemberSinceDate(dateVal)}`;
             }
 
-            // ── H. Ad ID Bar ──
+            // ── H. Ad ID Bar (responsive struktura: .ad-id-label / .ad-id-value) ──
             const adIdBar = document.querySelector('.elan-id-bar, .item-id-bar, .ad-id-bar');
             if (adIdBar) {
-                const spans = adIdBar.querySelectorAll(':scope > span');
-                if (spans[0]) {
-                    const lbl = spans[0].querySelector('span:first-child');
-                    if (lbl) lbl.textContent = t.adNumberLabel;
-                }
-                if (spans[1]) {
-                    const lbl = spans[1].querySelector('span:first-child');
-                    if (lbl) lbl.textContent = t.postedLabel;
-                    const val = spans[1].querySelector('span:nth-child(2)');
-                    if (val && ad.createdAt) val.textContent = new Date(ad.createdAt).toLocaleDateString(getDateLocale());
-                }
-                if (spans[2]) {
-                    const lbl = spans[2].querySelector('span:first-child');
-                    if (lbl) lbl.textContent = t.updatedLabel;
-                    const val = spans[2].querySelector('span:nth-child(2)');
-                    if (val && (ad.updatedAt || ad.createdAt)) val.textContent = new Date(ad.updatedAt || ad.createdAt).toLocaleDateString(getDateLocale());
+                const q = (sel) => adIdBar.querySelector(sel);
+                const numLabel = q('.ad-id-number .ad-id-label');
+                const numValue = q('.ad-id-number .ad-id-value');
+                const postedLabel = q('.ad-id-posted .ad-id-label');
+                const postedValue = q('.ad-id-posted .ad-id-date');
+                const updatedLabel = q('.ad-id-updated .ad-id-label');
+                const updatedValue = q('.ad-id-updated .ad-id-date');
+
+                if (numLabel) numLabel.textContent = t.adNumberLabel;
+                if (postedLabel) postedLabel.textContent = t.postedLabel;
+                if (postedValue && ad.createdAt) postedValue.textContent = new Date(ad.createdAt).toLocaleDateString(getDateLocale());
+                if (updatedLabel) updatedLabel.textContent = t.updatedLabel;
+                if (updatedValue && (ad.updatedAt || ad.createdAt)) updatedValue.textContent = new Date(ad.updatedAt || ad.createdAt).toLocaleDateString(getDateLocale());
+
+                // Fallback: köhnə span strukturu (klaslar yoxdursa)
+                if (!numValue) {
+                    const spans = adIdBar.querySelectorAll(':scope > span');
+                    if (spans[0]) {
+                        const lbl = spans[0].querySelector('span:first-child');
+                        if (lbl) lbl.textContent = t.adNumberLabel;
+                    }
+                    if (spans[1]) {
+                        const lbl = spans[1].querySelector('span:first-child');
+                        if (lbl) lbl.textContent = t.postedLabel;
+                        const val = spans[1].querySelector('span:nth-child(2)');
+                        if (val && ad.createdAt) val.textContent = new Date(ad.createdAt).toLocaleDateString(getDateLocale());
+                    }
+                    if (spans[2]) {
+                        const lbl = spans[2].querySelector('span:first-child');
+                        if (lbl) lbl.textContent = t.updatedLabel;
+                        const val = spans[2].querySelector('span:nth-child(2)');
+                        if (val && (ad.updatedAt || ad.createdAt)) val.textContent = new Date(ad.updatedAt || ad.createdAt).toLocaleDateString(getDateLocale());
+                    }
                 }
             }
 
@@ -1521,7 +1538,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // ── 11. Ad ID bar Number ───────────────────────────────────
         const adIdBar = document.querySelector('.elan-id-bar, .item-id-bar, .ad-id-bar');
-        const adIdSpan = adIdBar ? adIdBar.querySelector('span:nth-child(1) span:nth-child(2)') : null;
+        const adIdSpan = adIdBar
+            ? (adIdBar.querySelector('.ad-id-number .ad-id-value') || adIdBar.querySelector('span:nth-child(1) span:nth-child(2)'))
+            : null;
         const displayAdNumber = ad.adNumber || (ad._id ? (String(ad._id) === '6ad7634079a9d25725d38022' ? 'MOB-5D3802' : `MOB-${String(ad._id).slice(-6).toUpperCase()}`) : '—');
         if (adIdSpan) adIdSpan.textContent = displayAdNumber;
 

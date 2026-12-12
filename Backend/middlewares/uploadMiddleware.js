@@ -14,8 +14,9 @@ const {
 } = require('../utils/privateFileService');
 const logger = require('../utils/logger');
 const { saveImageAsset } = require('../utils/imageAssetStore');
-// Standart watermark (mətn eni = şəkil eninin 40%-i, mərkəzdə, 0.15, -25°)
-const { buildWatermarkBuffer } = require('../utils/watermark');
+// Watermark artıq şəklin içinə YAZILMIR (baking legv edildi).
+// Səbəb: kart thumbnail-larında hər şəkil fərqli ölçüdə görünürdü.
+// İndi watermark frontend overlay-dir — kartda 14px, detayda 32px (CSS).
 // Cloudinary (persistent şəkil saxlama) — açarlar varsa AVTOMATIK aktivləşir.
 // Konfiqurasiya: CLOUDINARY_URL və ya CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET
 const {
@@ -229,15 +230,11 @@ const processImage = async (req, res, next) => {
             }
         }
 
-        // ── Watermark: utils/watermark.js — STANDART ölçü (mətn eni = şəkil eninin 40%-i),
-        //    mərkəzdə, opacity 0.15, -25°. Bütün elan şəkillərində eyni böyüklük
-        //    (portrait/landşaft fərqi yoxdur). Composite sharp pipeline-da RESIZE-dan
-        //    SONRA tətbiq olunur → ölçünü resize-dan sonrakı ölçüyə görə hesablayırıq.
-        const buildWatermarkFor = (meta) => {
-            const targetWidth = Math.min(1200, meta.width || 1200);
-            const targetHeight = meta.width ? Math.round(meta.height * targetWidth / meta.width) : 0;
-            return buildWatermarkBuffer(targetWidth, targetHeight);
-        };
+        // ── Watermark YOXDUR (baking legv edildi) ──
+        // Əvvəl şəkilə dinamik ölçülü watermark yazılırdı → kart thumbnail-larında
+        // hər şəkil fərqli ölçüdə görünürdü. İndi watermark CSS overlay-dir
+        // (Front end/CSS/style.css → kartlar 14px, elan-detail.css → detay 32px).
+        // Composite sharp pipeline-da yalnız RESIZE qalır.
 
         // Reusable processing function
         const processFile = async (file) => {
@@ -245,14 +242,8 @@ const processImage = async (req, res, next) => {
             const baseId = `${safeField}-${crypto.randomUUID()}`;
             const filename = `${baseId}.webp`;
 
-            const image = file.buffer ? sharp(file.buffer) : sharp(file.path);
-            const fileMeta = await image.metadata();
-            const svgWatermark = buildWatermarkFor(fileMeta);
-
-            let pipeline = image.resize(1200, null, { withoutEnlargement: true });
-            if (svgWatermark && fileMeta.width && fileMeta.width >= 400 && fileMeta.height && fileMeta.height >= 200) {
-                pipeline = pipeline.composite([{ input: svgWatermark, gravity: 'center' }]);
-            }
+            const pipeline = (file.buffer ? sharp(file.buffer) : sharp(file.path))
+                .resize(1200, null, { withoutEnlargement: true });
 
             // WebP buffer bir dəfə hazırlanır — həm Cloudinary, həm fallback üçün istifadə olunur
             const webpBuffer = await pipeline.webp({ quality: 80 }).toBuffer();

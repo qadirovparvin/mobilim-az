@@ -1436,6 +1436,32 @@ main {
   opacity: 1 !important;
 }
 
+/* ── Watermark — STANDART (kart thumbnail-ları) ──
+   Sabit 14px: şəklin orijinal ölçüsündən və aspektindən ASILI DEYİL.
+   Bütün kartlarda eyni görünüş: mərkəz, -20°, opacity 0.18. */
+.listing-image::after,
+.elan-image::after,
+.product-image::after,
+.ad-image::after,
+.ad-image-container::after {
+  content: "Mobilim.az";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-20deg);
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.18);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 3;
+}
+
 .listing-card:hover .listing-image img,
 .elan-card:hover .elan-image img,
 .product-card:hover .product-image img,

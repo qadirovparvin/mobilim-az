@@ -196,28 +196,22 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
 }
 
-/* Watermark: hər şəklin mərkəzində, çox zəif (15%) — screenshotdan qoruma
-   Təmiz CSS mətni kimi qoyulub (şəkil overlay deyil), asan silinmir */
+/* Watermark (detay əsas şəkil) — STANDART sabit 32px, mərkəz, -20°, opacity 0.15.
+   Ölçü şəkildən asılı deyil: kartlarda 14px, detayda 32px — yalnız 2 ölçü. */
 .gallery-watermark {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(-20deg);
   z-index: 2;
-  color: rgba(255, 255, 255, 0.15); /* text-white/15 */
-  font-size: 24px;                  /* text-2xl */
-  font-weight: 900;                 /* font-black */
+  color: rgba(255, 255, 255, 0.15);
+  font-size: 32px;
+  font-weight: 900;
   letter-spacing: 1px;
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-}
-
-@media (min-width: 640px) {
-  .gallery-watermark {
-    font-size: 30px; /* sm:text-3xl */
-  }
 }
 
 /* Arrow buttons */

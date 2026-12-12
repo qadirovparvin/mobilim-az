@@ -1,19 +1,27 @@
 /**
- * Mobilim.az — şəkil watermark utiliti (proporsional, bütün şəkillərdə eyni görünən).
+ * Mobilim.az — şəkil watermark utiliti.
  *
- * Qayda (tələbə uyğun):
- *   • watermark hündürlüyü = şəkil hündürlüyünün 9%-i (500px və 2000px şəkildə eyni nisbət)
+ * Qayda (yeni): BÜTÜN elan şəkillərində EYNİ standart ölçü —
+ *   • watermark mətninin eni = şəkil eninin 40%-i
+ *     (portrait, landşaft, kvadrat — hamısında eyni nisbət və eyni görünüş)
  *   • mərkəzdə, opacity 0.15, bucaq -25° (saat əksinə)
  *
- * Əvvəl: sabit 400×200 SVG hər şəkilə eyni qoyulurdu → kiçik şəkildə böyük,
- * böyük şəkildə kiçik görünürdü.
+ * Əvvəlki variant hündürlüyün 9%-i idi → portrait şəkillərdə (məs. 1200×2000)
+ * watermark nəhəng, landşaftda (1200×800) kiçik görünürdü. İndi ölçü yalnız
+ * şəkil ENİNƏ bağlıdır → bütün elanlarda standart böyüklük.
+ *
+ * Qeyd: bu utilit yalnız YENİ yükləmələrə tətbiq olunur; artıq yüklənmiş
+ * şəkillərdə watermark şəklin içinə "yandırılıb", orijinal olmadan dəyişmək
+ * mümkün deyil.
  */
 const WATERMARK_TEXT = 'Mobilim.az';
-const HEIGHT_RATIO = 0.09;   // şəkil hündürlüyünün 9%-i
-const OPACITY = 0.15;        // şəffaflıq
-const ROTATION_DEG = 25;     // -25° (SVG-də mənfi dəyər = saat əksinə)
+const WIDTH_RATIO = 0.40;      // görünən mətn eni = şəkil eninin 40%-i (standart)
+const OPACITY = 0.15;          // şəffaflıq
+const ROTATION_DEG = 25;       // -25° (SVG-də mənfi dəyər = saat əksinə)
 const CAP_HEIGHT_RATIO = 0.72; // Arial bold: görünən hərf hündürlüyü ≈ 0.72 × font-size
-const MIN_MARK_HEIGHT = 12;    // bundan kiçik şəkildə watermark çəkilmir (çirkin görünür)
+const MIN_FONT_SIZE = 10;      // bundan kiçik şəkildə watermark çəkilmir (çirkin görünür)
+const MAX_WIDTH_FIT = 0.96;    // fırlatılmış watermark şəkil eninin 96%-dən geniş olmasın
+const MAX_HEIGHT_FIT = 0.85;   // fırlatılmış watermark şəkil hündürlüyünün 85%-dən hündür olmasın
 
 /**
  * Verilən şəkil ölçüsü üçün watermark SVG qaytarır.
@@ -26,25 +34,24 @@ const buildWatermarkSvg = (imageWidth, imageHeight, opts = {}) => {
     if (!imageWidth || !imageHeight || imageWidth <= 0 || imageHeight <= 0) return null;
     const rotate = opts.rotate !== false;
 
-    const markH = Math.round(imageHeight * HEIGHT_RATIO);
-    if (markH < MIN_MARK_HEIGHT) return null;
-
-    const textLenFactor = WATERMARK_TEXT.length * 0.58; // 'Mobilim.az' ≈ 5.8em en
+    const textLenFactor = WATERMARK_TEXT.length * 0.502; // 'Mobilim.az' ≈ 5.02em en (Arial bold, real ölçü)
     const rad = (ROTATION_DEG * Math.PI) / 180;
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
 
-    // 1) HÜNDÜRLÜK qaydası: görünən hərf hündürlüyü = şəkil hündürlüyünün 9%-i
-    const heightFont = markH / CAP_HEIGHT_RATIO;
-    // 2) EN qaydası: fırlatılmış watermark şəkil eninin 96%-indən geniş OLMAMALIDIR
-    //    (portrait şəkillərdə 9% hündürlük eni aşırdı → avtomatik kiçilir)
+    // 1) STANDART ÖLÇÜ: mətn eni = şəkil eninin 40%-i (hər şəkildə eyni)
+    const widthFont = (imageWidth * WIDTH_RATIO) / textLenFactor;
+
+    // 2) Təhlükəsizlik limitləri: çox ensiz/çox alçaq şəkillərdə kənara çıxmasın
     const rotatedWidthPerFont = textLenFactor * cos + CAP_HEIGHT_RATIO * sin;
-    const widthFont = (imageWidth * 0.96) / rotatedWidthPerFont;
+    const rotatedHeightPerFont = textLenFactor * sin + CAP_HEIGHT_RATIO * cos;
+    const fitWidthFont = (imageWidth * MAX_WIDTH_FIT) / rotatedWidthPerFont;
+    const fitHeightFont = (imageHeight * MAX_HEIGHT_FIT) / rotatedHeightPerFont;
 
-    // Görünən hərf hündürlüyü tam markH olsun deyə font = markH / 0.72
-    const fontSize = Math.max(12, Math.round(Math.min(heightFont, widthFont)));
+    const fontSize = Math.round(Math.min(widthFont, fitWidthFont, fitHeightFont));
+    if (fontSize < MIN_FONT_SIZE) return null;
 
-    // 'Mobilim.az' mətninin təxmini eni
+    // 'Mobilim.az' mətninin təxmini eni/hündürlüyü
     const textW = Math.round(fontSize * textLenFactor);
     const textH = Math.round(fontSize * CAP_HEIGHT_RATIO);
 
@@ -54,15 +61,14 @@ const buildWatermarkSvg = (imageWidth, imageHeight, opts = {}) => {
         const coreW = Math.ceil(textW * cos + textH * sin);
         const coreH = Math.ceil(textW * sin + textH * cos);
         // ADAPTİV pad: canvas şəkil ölçüsünü AŞMAMALIDIR (sharp composite tələbi).
-        // Normal halda markH*0.4 ehtiyat; en/hündürlük sıxıldıqda pad azalır (≥0).
-        const wantPad = Math.ceil(markH * 0.4);
+        const wantPad = Math.ceil(textH * 0.4);
         const padX = Math.max(0, Math.min(wantPad, Math.floor((imageWidth - coreW) / 2)));
         const padY = Math.max(0, Math.min(wantPad, Math.floor((imageHeight - coreH) / 2)));
         boxW = coreW + padX * 2;
         boxH = coreH + padY * 2;
     } else {
-        boxW = textW + Math.ceil(markH * 0.4) * 2;
-        boxH = textH + Math.ceil(markH * 0.4) * 2;
+        boxW = textW + Math.ceil(textH * 0.4) * 2;
+        boxH = textH + Math.ceil(textH * 0.4) * 2;
     }
 
     const cx = boxW / 2;
@@ -86,4 +92,4 @@ const buildWatermarkBuffer = (imageWidth, imageHeight) => {
     return svg ? Buffer.from(svg) : null;
 };
 
-module.exports = { buildWatermarkBuffer, buildWatermarkSvg, WATERMARK_TEXT, HEIGHT_RATIO, OPACITY, ROTATION_DEG };
+module.exports = { buildWatermarkBuffer, buildWatermarkSvg, WATERMARK_TEXT, WIDTH_RATIO, OPACITY, ROTATION_DEG };

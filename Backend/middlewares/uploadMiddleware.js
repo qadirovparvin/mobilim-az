@@ -229,11 +229,10 @@ const processImage = async (req, res, next) => {
             }
         }
 
-        // ── Watermark: utils/watermark.js — proporsional (şəkil hündürlüyünün 9%-i),
-        //    mərkəzdə, opacity 0.15, -25°. Sabit 400×200 SVG DEYİL — hər şəkildə
-        //    eyni nisbətdə görünür (500px və 2000px şəkildə eyni).
-        //    Composite sharp pipeline-da RESIZE-dan SONRA tətbiq olunur →
-        //    ölçünü resize-dan sonrakı ölçüyə görə hesablayırıq.
+        // ── Watermark: utils/watermark.js — STANDART ölçü (mətn eni = şəkil eninin 40%-i),
+        //    mərkəzdə, opacity 0.15, -25°. Bütün elan şəkillərində eyni böyüklük
+        //    (portrait/landşaft fərqi yoxdur). Composite sharp pipeline-da RESIZE-dan
+        //    SONRA tətbiq olunur → ölçünü resize-dan sonrakı ölçüyə görə hesablayırıq.
         const buildWatermarkFor = (meta) => {
             const targetWidth = Math.min(1200, meta.width || 1200);
             const targetHeight = meta.width ? Math.round(meta.height * targetWidth / meta.width) : 0;

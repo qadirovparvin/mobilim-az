@@ -2052,7 +2052,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (!reviews.length) {
                 summaryEl.innerHTML = `
                     <div class="empty-state no-reviews-summary" style="width: 100%; text-align: center; padding: 16px;">
-                        <span id="realRating" class="no-reviews-title" style="display:none;">${t.noReviewsTitle}</span>
+                        <span id="realRating" class="no-reviews-title" style="display:none;"></span>
                         <span id="avgRating" style="display:none;">-</span>
                         <span id="reviewCount" style="display:none;">0</span>
                         <div class="rating-stars-lg empty-stars" style="color: #9ca3af; font-size: 16px; margin: 0 0 6px 0; letter-spacing: 2px;">☆☆☆☆☆</div>
@@ -2137,13 +2137,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         const miniContainer = document.querySelector('.mini-reviews');
         if (miniContainer) {
             miniContainer.replaceChildren();
+            // Sağdakı "son rəylər" kartı: rəy yoxdursa tamamilə gizlədilir —
+            // boş mesaj yalnız soldakı əsas "Satıcı rəyləri" bölməsində göstərilir.
+            const miniCard = document.getElementById('miniReviewsCard') || miniContainer.closest('.write-review-card');
             if (!reviews.length) {
-                const emptyMini = document.createElement('div');
-                emptyMini.className = 'no-reviews-empty empty-state';
-                emptyMini.style.cssText = 'padding: 12px; text-align: center; color: #9ca3af; font-size: 13px;';
-                emptyMini.innerHTML = `<span class="no-reviews-title" style="font-size: 13px; color: #9ca3af; font-weight: 400;">${t.noReviewsTitle}</span>`;
-                miniContainer.appendChild(emptyMini);
+                if (miniCard) miniCard.classList.add('hidden');
             } else {
+                if (miniCard) miniCard.classList.remove('hidden');
                 reviews.slice(0, 3).forEach(r => {
                     const char = r.author?.name ? r.author.name.charAt(0).toUpperCase() : 'U';
 

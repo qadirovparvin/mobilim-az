@@ -1154,12 +1154,11 @@
           </p>
         </div>
 
-        <!-- Write a review (sidebar) — yalnız son rəylər göstərilir, yazma formu əsas bölmədədir -->
-        <div class="write-review-card">
-          <!-- Mini reviews -->
-          <div class="mini-reviews">
-            <div class="no-reviews-empty empty-state" style="padding: 12px; text-align: center; color: #9ca3af; font-size: 13px;"><span class="no-reviews-title" style="font-size: 13px; color: #9ca3af; font-weight: 400;">Bu satıcı üçün hələ rəy yoxdur. İlk rəyi siz yazın!</span></div>
-          </div>
+        <!-- Son rəylər (sidebar) — rəy varsa JS göstərir, yoxdursa gizli qalır.
+             Boş hal mesajı yalnız soldakı əsas "Satıcı rəyləri" bölməsində göstərilir (dublikat olmasın). -->
+        <div class="write-review-card hidden" id="miniReviewsCard">
+          <!-- Mini reviews: JS doldurur -->
+          <div class="mini-reviews"></div>
         </div>
 
         <!-- Safety -->
@@ -1322,7 +1321,7 @@
   <script src="JS/script.js?v=20261211_v2"></script>
   <script src="JS/components.js?v=20261209_v2"></script>
   <script src="JS/favorites.js?v=20261202_v1"></script>
-  <script src="JS/listing-details.js?v=20261212_v1"></script>
+  <script src="JS/listing-details.js?v=20261212_v2"></script>
   <script src="JS/complaint-modal.js?v=20261211_v1"></script>
 </body>
 

@@ -9,6 +9,7 @@ const {
     approvePromotionRequest, rejectPromotionRequest,
     resetUserPassword, markMissingImages
 } = require('../controllers/adminController');
+const { getReports } = require('../controllers/reportController');
 const { protect, adminOnly } = require('../middlewares/authMiddleware');
 const { csrfProtection } = require('../middlewares/csrfProtection');
 const { validateObjectIdParam } = require('../utils/securityValidation');
@@ -41,6 +42,8 @@ router.put('/users/:id/ban', csrfProtection, validateObjectIdParam('id'), banUse
 router.patch('/users/:id/ban', csrfProtection, validateObjectIdParam('id'), banUser);
 router.post('/users/:id/revoke-sessions', csrfProtection, validateObjectIdParam('id'), revokeUserSessions);
 router.get('/ads', getAllAds);
+// Şikayətlər (admin): reportController.getReports — ?status=pending dəstəkləyir
+router.get('/reports', getReports);
 // PART D: itkin şəkilli elanları skanla + təmizlə (imagesLost markeri qoy)
 router.post('/ads/mark-missing-images', csrfProtection, markMissingImages);
 router.put('/ads/:id/status', csrfProtection, validateObjectIdParam('id'), updateAdStatus);

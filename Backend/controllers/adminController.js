@@ -54,6 +54,7 @@ const getAdminStats = async (req, res, next) => {
             { $group: { _id: null, totalRevenue: { $sum: { $abs: "$amount" } } } }
         ]);
         const totalRevenue = revenueResult.length > 0 ? revenueResult[0].totalRevenue : 0;
+        const pendingReports = await Report.countDocuments({ status: 'pending' });
 
         res.json({
             success: true,
@@ -62,7 +63,8 @@ const getAdminStats = async (req, res, next) => {
                 totalAds,
                 activeAds,
                 totalStores,
-                totalRevenue
+                totalRevenue,
+                pendingReports
             }
         });
     } catch (error) {

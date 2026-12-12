@@ -53,6 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const navCountUsers = document.getElementById('navCountUsers');
     const navCountAds   = document.getElementById('navCountAds');
+    const navCountReports = document.getElementById('navCountReports');
+    const reportsTableBody = document.getElementById('reportsTableBody');
 
     /* ── Theme Toggle Logic ────────────────────────────────────── */
     const adminThemeToggle = document.getElementById('adminThemeToggle');
@@ -472,6 +474,10 @@ document.addEventListener('DOMContentLoaded', () => {
         viewSections.forEach(v => v.classList.toggle('active', v.id === targetId));
         if (isMobile()) {
             closeMobileSidebar();
+        }
+        // Şikayətlər sekmesi açılanda siyahını təzə yüklə
+        if (targetId === 'reports-view' && typeof window.loadReports === 'function') {
+            window.loadReports().catch(() => {});
         }
     };
 
@@ -1318,6 +1324,148 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ══════════════════════════════════════════════════════════════
        RENDER: Transactions
        ═══════════════════════════════════════════════════════════ */
+    /* ══════════════════════════════════════════════════════════════
+        RENDER: Reports (Şikayətlər) — istifadəçi şikayətləri
+        ══════════════════════════════════════════════════════════════ */
+    const REPORT_REASON_LABELS = {
+        scam: 'Saxta elan',
+        misleading: 'Qiymət yanlış',
+        prohibited: 'Oğurluq mal',
+        duplicate: 'Spam',
+        abusive: 'Təhqir',
+        wrong_category: 'Yanlış kateqoriya',
+        other: 'Digər'
+    };
+
+    const REPORT_STATUS_BADGES = {
+        pending: '<span class="badge badge-warning" style="font-weight:700;"><i class="fas fa-clock" style="margin-right:3px;"></i>Gözləyir</span>',
+        investigating: '<span class="badge badge-primary">Yoxlanılır</span>',
+        more_info_requested: '<span class="badge badge-primary">Əlavə info istənib</span>',
+        resolved: '<span class="badge badge-success">Həll olundu</span>',
+        dismissed: '<span class="badge" style="background:rgba(148,163,184,0.15);color:#94a3b8;">Rədd edildi</span>'
+    };
+
+    let cachedReports = [];
+    let currentReportFilter = 'pending';
+
+    function updateReportBadge(count) {
+        if (!navCountReports) return;
+        const n = Number(count || 0);
+        navCountReports.textContent = String(n);
+        navCountReports.style.display = n > 0 ? '' : 'none';
+        navCountReports.style.background = 'rgba(225,29,72,0.2)';
+        navCountReports.style.color = '#fb7185';
+    }
+
+    window.filterReports = function () {
+        const sel = document.getElementById('reportStatusFilter');
+        currentReportFilter = sel ? sel.value : 'pending';
+        window.loadReports();
+    };
+
+    window.loadReports = async function loadReports() {
+        if (!reportsTableBody) return;
+        reportsTableBody.innerHTML = '<tr><td colspan="7" class="text-muted" style="text-align:center;padding:1rem;">Yüklənir…</td></tr>';
+        try {
+            const { res, data } = await apiFetch(`${API}/reports?status=${encodeURIComponent(currentReportFilter)}&limit=100`);
+            if (!res.ok) throw new Error((data && data.message) || `HTTP ${res.status}`);
+            cachedReports = Array.isArray(data.reports) ? data.reports : [];
+            renderReports(cachedReports);
+            if (currentReportFilter === 'pending') updateReportBadge(cachedReports.length);
+        } catch (err) {
+            reportsTableBody.innerHTML =
+                `<tr><td colspan="7" class="text-danger" style="text-align:center;padding:1rem;">Şikayətlər yüklənmədi: ${esc(err.message || '')}</td></tr>`;
+        }
+    };
+
+    function renderReports(reports) {
+        if (!reportsTableBody) return;
+        if (!reports.length) {
+            reportsTableBody.innerHTML = '<tr><td colspan="7" class="text-muted" style="text-align:center;padding:1.25rem;">Bu statusda şikayət yoxdur ✓</td></tr>';
+            return;
+        }
+        reportsTableBody.innerHTML = reports.map(r => {
+            const snap = r.listingSnapshot || {};
+            const adId = r.ad && r.ad._id ? String(r.ad._id) : (r.ad ? String(r.ad) : '');
+            const adTitle = esc(snap.title || (r.ad && (r.ad.brand || r.ad.modelName)) || 'Silinmiş elan');
+            const price = (snap.price ?? null) !== null ? `${snap.price} ₼` : '—';
+            const reason = esc(REPORT_REASON_LABELS[r.reason] || r.reason || '—');
+            const statusBadge = REPORT_STATUS_BADGES[r.status] || `<span class="badge badge-primary">${esc(r.status || '')}</span>`;
+            const desc = r.description
+                ? esc(r.description.length > 90 ? r.description.slice(0, 90) + '…' : r.description)
+                : '<span class="text-muted">—</span>';
+            const reporter = esc(r.reporter?.name || r.reporter?.email || '—');
+            const adAlive = Boolean(r.ad && r.ad._id);
+
+            const actions = `
+                <div class="action-btns" style="display:flex;align-items:center;gap:6px;">
+                    ${adAlive ? `<a class="btn-icon promo" title="Elana bax" href="elan-detail.html?id=${esc(adId)}" target="_blank" rel="noopener"><i class="fas fa-eye"></i></a>` : ''}
+                    ${adAlive && r.status !== 'resolved' ? `<button class="btn-icon delete" title="Elanı sil (şikayəti bağla)" data-r-action="delete-ad" data-ad-id="${esc(adId)}" data-report-id="${esc(String(r._id))}" data-title="${adTitle}"><i class="fas fa-trash-can"></i></button>` : ''}
+                    ${r.status === 'pending' ? `<button class="btn-icon reject" title="Şikayəti rədd et" data-r-action="dismiss-report" data-report-id="${esc(String(r._id))}"><i class="fas fa-ban"></i></button>` : ''}
+                </div>`;
+
+            return `
+            <tr>
+                <td><strong>${adTitle}</strong><br><small class="text-muted">${esc(price)}</small></td>
+                <td><span class="badge badge-danger">${reason}</span></td>
+                <td style="max-width:220px;">${desc}</td>
+                <td>${reporter}</td>
+                <td>${statusBadge}</td>
+                <td>${fmtDate(r.createdAt)}</td>
+                <td>${actions}</td>
+            </tr>`;
+        }).join('');
+    }
+
+    // Şikayət cədvəli əməliyyatları (delegasiya)
+    if (reportsTableBody) {
+        reportsTableBody.addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-r-action]');
+            if (!btn) return;
+            const action = btn.dataset.rAction;
+            const reportId = btn.dataset.reportId;
+            const adId = btn.dataset.adId;
+            const title = btn.dataset.title || 'Bu elan';
+
+            if (action === 'dismiss-report') {
+                const ok = await confirm('Şikayəti rədd et', 'Bu şikayət rədd edilsin? (Gözləyən siyahıdan çıxacaq)');
+                if (!ok) return;
+                try {
+                    await apiFetch(`${API}/reports/${reportId}/review`, {
+                        method: 'PATCH',
+                        body: { status: 'dismissed', action: 'dismiss', resolution: 'Admin tərəfindən rədd edildi' }
+                    });
+                    toast('Şikayət rədd edildi.', 'info');
+                    await window.loadReports();
+                } catch (err) {
+                    toast(err.message || 'Xəta baş verdi', 'error');
+                }
+            }
+
+            if (action === 'delete-ad') {
+                const ok = await confirm('Elanı sil', `"${title}" silinsin? Şikayət avtomatik "Həll olundu" kimi bağlanacaq.`);
+                if (!ok) return;
+                try {
+                    if (adId) await adminApi(`ads/${adId}`, { method: 'DELETE' });
+                    try {
+                        await apiFetch(`${API}/reports/${reportId}/review`, {
+                            method: 'PATCH',
+                            body: { status: 'resolved', action: 'hide_listing', resolution: 'Elan admin tərəfindən silindi' }
+                        });
+                    } catch (_) { /* şikayət bağlanmasa belə elan silindi */ }
+                    cachedAds = cachedAds.filter(a => a._id !== adId);
+                    renderAds(cachedAds);
+                    renderRecentAds(cachedAds);
+                    if (typeof window.updateAdCountBadges === 'function') window.updateAdCountBadges(cachedAds);
+                    toast(`"${title}" silindi, şikayət bağlandı.`, 'success');
+                    await window.loadReports();
+                } catch (err) {
+                    toast(err.message || 'Xəta baş verdi', 'error');
+                }
+            }
+        });
+    }
+
     function renderTransactions(txs) {
         if (!allTransactionsTable) return;
         if (!txs.length) { allTransactionsTable.innerHTML = emptyRow(5, 'Əməliyyat tapılmadı.'); return; }
@@ -1722,6 +1870,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (statsR.status === 'fulfilled' && statsR.value?.data) {
             renderStats(statsR.value.data);
+            // Sol menyu "Şikayətlər" badge-i (gözləyən sayı)
+            updateReportBadge(statsR.value.data.pendingReports);
         }
         if (txR.status === 'fulfilled' && txR.value?.data) {
             cachedTx = Array.isArray(txR.value.data) ? txR.value.data : [];

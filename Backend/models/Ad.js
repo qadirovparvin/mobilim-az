@@ -28,6 +28,8 @@ const adSchema = new mongoose.Schema({
     // Şəkil itqisi markeri (PART D): /uploads/ URL-ləri diskdə də image_assets
     // DB-sində də tapılmayıbsa admin panelda "Şəkil itkin" badge göstərilir.
     imagesLost:  { type: Boolean, default: false },
+    // Şikayət sayğacı: hər yeni şikayətdə +1 (admin panel "Şikayətlər" badge-i üçün)
+    reportCount: { type: Number, default: 0, min: 0 },
 
     // ── Location ──────────────────────────────────────────
     city:   { type: String, required: true },

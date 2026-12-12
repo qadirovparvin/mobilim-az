@@ -5,6 +5,7 @@ const Notification = require('../models/Notification');
 const AuditLog = require('../models/AuditLog');
 const User = require('../models/User');
 const { invalidateCache } = require('../utils/redisClient');
+const logger = require('../utils/logger');
 const { validateAllowedFields, readEnum, readString, safePageLimit } = require('../utils/securityValidation');
 
 const createReport = async (req, res, next) => {
@@ -43,6 +44,13 @@ const createReport = async (req, res, next) => {
                 createdAt: ad.createdAt || null
             }
         });
+
+        // Admin panel badge-i üçün elanın şikayət sayğacını artır (xəta yükləməni dayandırmır)
+        try {
+            await Ad.updateOne({ _id: ad._id }, { $inc: { reportCount: 1 } });
+        } catch (countErr) {
+            logger.warn(`[reports] reportCount artırılmadı (${ad._id}): ${countErr.message}`);
+        }
 
         res.status(201).json({ message: 'Şikayətiniz qəbul olundu', report });
     } catch (error) {

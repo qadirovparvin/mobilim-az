@@ -119,7 +119,12 @@ const buildHelmetOptions = () => {
             ...allowedOrigins,
             ...paymentOrigins
         ],
-        "upgrade-insecure-requests": isProduction ? [] : null
+        // HTTPS-də işləyəndə http subresource-ləri https-ə yüksəldir (güvenlik üçün yaxşıdır).
+        // Amma sayt hələ HTTP üzərindədirsə (məs. IP ilə, sertifikatdan əvvəl) bu direktiv
+        // brauzerin CSS/JS/şəkil yükləmələrini POZUR (hamısı https://-ə upgrade olunur və uğursuz olur).
+        // Söndürmək üçün: CSP_UPGRADE_INSECURE=false
+        "upgrade-insecure-requests":
+            (isProduction && process.env.CSP_UPGRADE_INSECURE !== 'false') ? [] : null
     };
 
     Object.keys(directives).forEach((key) => {

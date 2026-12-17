@@ -16,18 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     pills.forEach(p => p.classList.remove('active'));
                     pill.classList.add('active');
                 } else {
-                    // Single select logic - toggle if active, otherwise switch
-                    if (pill.classList.contains('active')) {
-                        pill.classList.remove('active');
-                        // If group has an 'any' or 'both' default pill, re-activate it
-                        const defaultPill = group.querySelector('.filter-pill[data-value="any"], .filter-pill[data-value="both"]');
-                        if (defaultPill && defaultPill !== pill) {
-                            defaultPill.classList.add('active');
-                        }
-                    } else {
-                        pills.forEach(p => p.classList.remove('active'));
-                        pill.classList.add('active');
-                    }
+                    // Tək seçim: hər kliklə YALNIZ kliklənən chip aktiv olur.
+                    // (Köhnə "toggle off" məntiqi kliklənəni söndürüb default chip-i
+                    //  aktivləşdirirdi — istifadəçiyə yanlış seçim kimi görünürdü.)
+                    pills.forEach(p => p.classList.remove('active'));
+                    pill.classList.add('active');
                 }
 
                 // If this pill is a category button, immediately update visible sections, brands, models, and filter
@@ -606,11 +599,8 @@ document.addEventListener('DOMContentLoaded', () => {
         
         document.querySelectorAll('.filter-pill').forEach(pill => pill.classList.remove('active'));
         
-        // Reset defaults for "any/both" toggle buttons
-        document.querySelectorAll('.filter-pill[data-value="any"], .filter-pill[data-value="both"]').forEach(p => p.classList.add('active'));
-        // Re-activate the 'All categories' button (data-value="" so not caught above)
-        const allCatBtn = document.querySelector('.filter-btn-group[data-group="category"] .filter-pill[data-value=""]');
-        if (allCatBtn) allCatBtn.classList.add('active');
+        // Sıfırlamadan sonra heç bir chip aktiv olmasın ("Hamısı"/"Fərqi yoxdur" da daxil)
+        // — ilkin yüklənmədəki neytral vəziyyətlə eyni olsun.
         if (typeof updateVisibleFilterSections === 'function') updateVisibleFilterSections('');
         if (typeof updateBrandOptions === 'function') updateBrandOptions('');
 
@@ -1028,15 +1018,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (hiddenGroups.includes(groupName)) {
                 sectionWrapper.style.display = 'none';
-                const activePills = btnGroup.querySelectorAll('.filter-pill.active');
-                activePills.forEach(p => {
-                    const val = p.getAttribute('data-value');
-                    if (val !== 'any' && val !== 'both' && val !== '') {
-                        p.classList.remove('active');
-                    }
-                });
-                const anyPill = btnGroup.querySelector('.filter-pill[data-value="any"], .filter-pill[data-value="both"]');
-                if (anyPill) anyPill.classList.add('active');
+                // Gizli bölmənin bütün aktiv chip-lərini təmizlə (heç biri aktiv görünməsin;
+                // "any"/"both" chip-ini avtomatik aktivləşdirmək badge-də saxta say yaradırdı)
+                btnGroup.querySelectorAll('.filter-pill.active').forEach(p => p.classList.remove('active'));
             } else {
                 sectionWrapper.style.display = 'block';
             }

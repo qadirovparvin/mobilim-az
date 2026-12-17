@@ -939,6 +939,19 @@ main {
   box-shadow: 0 0 0 3px rgba(94, 92, 230, 0.12);
 }
 
+/* ── MÜDAFİƏ: .search-options input qaydası width:400px !important verir və
+   filter panelindəki qiymət inputlarını paneldən daxırıq. ID-spesifiklik ilə
+   üstələyirik: Min/Max panel DAXİLİNDƏ, bərabər en, yana-yana. ── */
+#filterBody .price-input,
+.filter-panel .price-input,
+.filter-body .price-input {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+}
+
 /* ── Unified Filter Button Groups ── */
 .filter-btn-group {
   display: flex;

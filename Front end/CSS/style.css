@@ -2388,8 +2388,8 @@ main {
   color: #ffffff;
 }
 
-.filter-pill.active,
-.filter-pill.active:hover {
+.filter-pill:not(.color-button).active,
+.filter-pill:not(.color-button).active:hover {
   background: #6c5bff !important;
   color: #ffffff !important;
   box-shadow: 0 3px 10px rgba(108, 91, 255, 0.4);
@@ -2464,4 +2464,331 @@ main {
 
 .filter-panel-heading i {
   color: rgba(255, 255, 255, 0.7);
+}
+
+/* =========================================
+   Filter panelı v2 — dizayn + mobil sticky header
+   (yalnız vizual; filter məntiqinə toxunmur)
+   ========================================= */
+
+/* ── Panel başlığı: hər ekranda aydın, aksentli ── */
+.filter-body .filter-panel-header,
+.filter-panel .filter-panel-header {
+  padding: 2px 0 12px;
+  margin: 0 0 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.filter-body .filter-panel-heading,
+.filter-panel .filter-panel-heading {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.filter-body .filter-panel-heading i,
+.filter-panel .filter-panel-heading i {
+  color: #9b8cff;
+  filter: drop-shadow(0 0 6px rgba(108, 91, 255, 0.5));
+}
+
+/* ── Bölmə başlıqları: daha böyük, parlaq, aksent ikon ── */
+.filter-body .filter-group,
+.filter-panel .filter-group {
+  margin-bottom: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.filter-body .filter-group:last-of-type,
+.filter-panel .filter-group:last-of-type {
+  border-bottom: none;
+  padding-bottom: 6px;
+}
+
+.filter-body .filter-label,
+.filter-panel .filter-label {
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.filter-body .filter-label i,
+.filter-panel .filter-label i {
+  color: #9b8cff;
+  font-size: 13.5px;
+  width: 18px;
+  filter: drop-shadow(0 0 6px rgba(108, 91, 255, 0.45));
+}
+
+/* ── Seçim düymələri: tünd, aydın border, hover/tap, bənövşəyi aktiv ── */
+.filter-body .filter-btn-group,
+.filter-panel .filter-btn-group {
+  gap: 8px;
+}
+
+.filter-body .filter-pill,
+.filter-panel .filter-pill {
+  margin: 0;
+  padding: 9px 15px;
+  border-radius: 12px;
+  background: #1f1f25;
+  color: #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.filter-body .filter-pill:hover,
+.filter-panel .filter-pill:hover {
+  background: #2a2a33;
+  border-color: rgba(155, 140, 255, 0.55);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.filter-body .filter-pill:active,
+.filter-panel .filter-pill:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.filter-body .filter-pill:focus-visible,
+.filter-panel .filter-pill:focus-visible {
+  outline: 2px solid #9b8cff;
+  outline-offset: 2px;
+}
+
+.filter-body .filter-pill:not(.color-button).active,
+.filter-panel .filter-pill:not(.color-button).active,
+.filter-body .filter-pill:not(.color-button).active:hover,
+.filter-panel .filter-pill:not(.color-button).active:hover {
+  background: linear-gradient(135deg, #7c6bff 0%, #6c5bff 100%) !important;
+  color: #ffffff !important;
+  border-color: #9b8cff !important;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(108, 91, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Rəng düymələri: aktiv olanda öz rəngini saxlayır (inline style), ətrafında bənövşəyi halqa */
+.filter-body .filter-pill.color-button.active,
+.filter-panel .filter-pill.color-button.active {
+  outline: 3px solid #8b7dff;
+  outline-offset: 2px;
+  box-shadow: 0 4px 14px rgba(108, 91, 255, 0.4);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.filter-body .filter-pill.color-button.active:hover,
+.filter-panel .filter-pill.color-button.active:hover {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 4px 14px rgba(108, 91, 255, 0.5);
+}
+
+/* ── Select və qiymət inputları ── */
+.filter-body .filter-select,
+.filter-panel .filter-select,
+.filter-body .price-input,
+.filter-panel .price-input {
+  background-color: #1b1b21;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f1f5f9;
+  font-weight: 500;
+  border-radius: 11px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.filter-body .filter-select:hover,
+.filter-panel .filter-select:hover,
+.filter-body .price-input:hover,
+.filter-panel .price-input:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+  background-color: #202027;
+}
+
+.filter-body .filter-select:focus,
+.filter-panel .filter-select:focus,
+.filter-body .price-input:focus,
+.filter-panel .price-input:focus {
+  border-color: #8b7dff;
+  box-shadow: 0 0 0 3px rgba(108, 91, 255, 0.22);
+  background-color: #1f1f26;
+}
+
+.filter-body .filter-select option,
+.filter-panel .filter-select option {
+  background: #1b1b21;
+  color: #f1f5f9;
+}
+
+.filter-body .price-input::placeholder,
+.filter-panel .price-input::placeholder {
+  color: #8b93a1;
+}
+
+.filter-body .price-input-group span,
+.filter-panel .price-input-group span {
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+/* ── Aşağı aksiya düymələri ── */
+.filter-body .btn-reset,
+.filter-panel .btn-reset {
+  background: #1f1f25;
+  color: #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.filter-body .btn-reset:hover,
+.filter-panel .btn-reset:hover {
+  background: #2a2a33;
+  border-color: rgba(155, 140, 255, 0.45);
+  color: #ffffff;
+}
+
+.filter-body .active-filters-title,
+.filter-panel .active-filters-title {
+  color: #b9afff;
+  font-weight: 700;
+}
+
+/* İncə, brend rəngli scrollbar */
+.filter-body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(108, 91, 255, 0.55) transparent;
+}
+
+.filter-body::-webkit-scrollbar-thumb {
+  background-color: rgba(108, 91, 255, 0.55);
+  border-radius: 4px;
+}
+
+/* ── MOBİL: tam ekran panel + sticky başlıq (X həmişə görünür) ── */
+@media screen and (max-width: 768px) {
+  .filter-panel,
+  .filter-body,
+  #filterBody,
+  #filterPanel,
+  .advanced-filter,
+  .search-filters,
+  .filter-container {
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+    background: #121212 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 0 !important;
+    border: none !important;
+    box-sizing: border-box !important;
+    transform: none !important;
+  }
+
+  /* Sticky başlıq: scroll zamanı yuxarıda qalır, X həmişə əlçatandır */
+  .filter-body .filter-panel-header,
+  .filter-panel .filter-panel-header,
+  .filter-panel-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 60 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    margin: 0 -16px 14px !important;
+    padding: 12px 16px !important;
+    background: #121212 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .filter-body .filter-panel-heading,
+  .filter-panel .filter-panel-heading {
+    font-size: 15.5px !important;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* X düyməsi sticky başlığın içində — həmişə görünür və toxunula bilir */
+  .mobile-filter-close {
+    display: inline-flex !important;
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    flex: 0 0 42px;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 0 3px !important;
+    background: #232329 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-radius: 12px !important;
+    font-size: 26px !important;
+    line-height: 1 !important;
+    cursor: pointer;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-filter-close:active {
+    background: #6c5bff !important;
+    border-color: #9b8cff !important;
+    transform: scale(0.96);
+  }
+
+  /* Mobil toxunma üçün rahat düymələr */
+  .filter-body .filter-pill,
+  .filter-panel .filter-pill {
+    padding: 10px 14px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .filter-body .filter-label,
+  .filter-panel .filter-label {
+    font-size: 12px;
+    letter-spacing: 0.7px;
+  }
+
+  .filter-body .filter-select,
+  .filter-panel .filter-select {
+    font-size: 14px;
+    padding: 11px 34px 11px 12px;
+  }
+
+  .filter-body .price-input,
+  .filter-panel .price-input {
+    font-size: 14px;
+    padding: 10px 10px;
+  }
 }

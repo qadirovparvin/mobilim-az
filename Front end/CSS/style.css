@@ -892,19 +892,24 @@ main {
   box-shadow: 0 0 0 3px rgba(94, 92, 230, 0.12);
 }
 
-/* ── Price inputs ── */
+/* ── Price inputs ──
+   Min/Max YANASI-YANA, bərabər en, panel daxilində.
+   (number input-un öz intrinsic genişliyi var — flex/min-width:0 olmadan
+   paneldən daşır, ona görə min-width:0 MÜTLƏQDIR) */
 .price-inputs {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
   width: 100%;
+  min-width: 0;
 }
 
 .price-input-group {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   width: 100%;
+  min-width: 0;
 }
 
 .price-input-group span {
@@ -917,7 +922,9 @@ main {
 }
 
 .price-input {
-  flex: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
   padding: 8px 10px;
   border: 1.5px solid var(--border-color);
   border-radius: 10px;

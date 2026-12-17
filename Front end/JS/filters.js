@@ -549,7 +549,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (filters.category) count++;
         if (filters.brand) count++;
         if (filters.city) count++;
-        if (filters.minPrice > 0 || filters.maxPrice < Infinity) count++;
+        // Qiymət aralığı: yalnız həqiqətən daxil edilmiş rəqəm filtr sayılır
+        // (null < Infinity = true olduğu üçün köhnə kod badge-ə saxta "1" əlavə edirdi)
+        const hasMinPrice = typeof filters.minPrice === 'number' && isFinite(filters.minPrice) && filters.minPrice > 0;
+        const hasMaxPrice = typeof filters.maxPrice === 'number' && isFinite(filters.maxPrice);
+        if (hasMinPrice || hasMaxPrice) count++;
         // "any"/"both" = filtr tətbiq olunmayıb → badge-də sayılmamalıdır
         const isReal = v => !!v && v !== 'any' && v !== 'both';
         if (isReal(filters.memory)) count++;
@@ -591,38 +595,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function resetFilters() {
+        // Gözləyən debounce/apply-i ləğv et ki, sıfırlamadan dərhal sonra
+        // köhnə seçimlərlə ikinci dəfə apply olunmasın
+        if (debouncedApplyRaw && typeof debouncedApplyRaw.cancel === 'function') debouncedApplyRaw.cancel();
+        userChangePending = false;
+
         if (searchInput) searchInput.value = '';
         const brandSelect = document.getElementById('brandSelect');
         const modelSelect = document.getElementById('modelSelect');
-        if (brandSelect) { 
-            brandSelect.value = ''; 
-            if (typeof updateModelOptions === 'function') updateModelOptions('');
-        }
-        if (modelSelect) {
-            modelSelect.value = '';
-        }
+        if (brandSelect) brandSelect.value = '';
+        if (modelSelect) modelSelect.value = '';
         const citySelect = document.querySelector('select[data-filter="city"]');
-        if (citySelect) { citySelect.value = ''; }
+        if (citySelect) citySelect.value = '';
         if (document.getElementById('priceMin')) document.getElementById('priceMin').value = '';
         if (document.getElementById('priceMax')) document.getElementById('priceMax').value = '';
-        
-        document.querySelectorAll('.filter-pill').forEach(pill => pill.classList.remove('active'));
-        
-        // Sıfırlamadan sonra heç bir chip aktiv olmasın ("Hamısı"/"Fərqi yoxdur" da daxil)
-        // — ilkin yüklənmədəki neytral vəziyyətlə eyni olsun.
+
+        // Bütün seçim düymələri (kateqoriya, yaddaş, NFC, vəziyyət, rəng və s.)
+        document.querySelectorAll('.filter-pill.active').forEach(pill => pill.classList.remove('active'));
+
+        // URL-i filterlərdən təmizlə — updateVisibleFilterSections/getActiveCategory
+        // köhnə ?category=... dəyərini URL-dən oxumamalıdır
+        window.history.pushState({}, '', window.location.pathname);
+
+        // Neytral vəziyyət: "Hamısı"/"Fərqi yoxdur" da daxil heç bir seçim aktiv deyil
+        if (typeof updateModelOptions === 'function') updateModelOptions('');
         if (typeof updateVisibleFilterSections === 'function') updateVisibleFilterSections('');
         if (typeof updateBrandOptions === 'function') updateBrandOptions('');
 
-        // Reset badge counter
-        const badge = document.getElementById('filterBadge');
-        if (badge) {
-            badge.style.display = 'none';
-            badge.textContent = '0';
-        }
+        // Badge və "Aktiv filtrlər" chip-lərini dərhal yenilə
+        // (köhnə "N filtr ✕" chip-i ekranda qalmasın)
+        updateActiveBadge();
 
-        // Clean URL query parameters completely
-        window.history.pushState({}, '', window.location.pathname);
-        
         // Reload all ads from API and reset client-side filters
         if (window.reloadAllAds) {
             window.reloadAllAds();
@@ -633,10 +636,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function debounce(fn, ms) {
         let t;
-        return (...args) => {
+        const debounced = (...args) => {
             clearTimeout(t);
             t = setTimeout(() => fn(...args), ms);
         };
+        debounced.cancel = () => {
+            clearTimeout(t);
+            t = null;
+        };
+        return debounced;
     }
 
     const debouncedApplyRaw = debounce(() => { applyFilters(); }, 400);

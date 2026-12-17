@@ -123,13 +123,12 @@ const buildHelmetOptions = () => {
         // Amma sayt hələ HTTP üzərindədirsə (məs. IP ilə, sertifikatdan əvvəl) bu direktiv
         // brauzerin CSS/JS/şəkil yükləmələrini POZUR (hamısı https://-ə upgrade olunur və uğursuz olur).
         // Söndürmək üçün: CSP_UPGRADE_INSECURE=false
+        // HELMET QAYDASI: direktivə null vermək → helmet-in default-u silinir.
+        // (Əvvəl null açarları buradan silirdik → helmet default-da upgrade-insecure-requests
+        //  yenidən əlavə edirdi və HTTP/IP dövründə şəkil/CSS yükləmələri pozulurdu.)
         "upgrade-insecure-requests":
             (isProduction && process.env.CSP_UPGRADE_INSECURE !== 'false') ? [] : null
     };
-
-    Object.keys(directives).forEach((key) => {
-        if (directives[key] === null) delete directives[key];
-    });
 
     return {
         contentSecurityPolicy: {

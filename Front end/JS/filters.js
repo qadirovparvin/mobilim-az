@@ -550,10 +550,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (filters.brand) count++;
         if (filters.city) count++;
         if (filters.minPrice > 0 || filters.maxPrice < Infinity) count++;
-        if (filters.memory) count++;
-        if (filters.ram) count++;
-        if (filters.screen) count++;
-        if (filters.battery) count++;
+        // "any"/"both" = filtr tətbiq olunmayıb → badge-də sayılmamalıdır
+        const isReal = v => !!v && v !== 'any' && v !== 'both';
+        if (isReal(filters.memory)) count++;
+        if (isReal(filters.ram)) count++;
+        if (isReal(filters.screen)) count++;
+        if (isReal(filters.battery)) count++;
         if (filters.fingerprint !== 'any') count++;
         if (filters.nfc !== 'any') count++;
         if (filters.waterproof !== 'any') count++;

@@ -44,6 +44,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchBtn = document.getElementById('searchBtn') || document.querySelector('.search-btn');
     const resetBtn = document.querySelector('.btn-reset');
     const searchInput = document.getElementById('searchInput') || document.querySelector('.search-options > input[type="text"]');
+
+    // İstifadəçinin tətbiq olunmamış (debounce gözləyən) filter dəyişikliyi varmı.
+    // API cavabı gələndə restoreAndApplyFilters köhnə URL vəziyyətini bərpa edib
+    // istifadəçinin təzə klikini üzərinə yazmasın deyə istifadə olunur.
+    let userChangePending = false;
     
     // Read current active filters
     function getActiveFilters() {
@@ -227,6 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const paramStr = urlParams.toString();
         window.history.pushState({}, '', `${window.location.pathname}${paramStr ? '?' + paramStr : ''}`);
+        // URL artıq cari UI vəziyyəti ilə sinxrondur — gələn API cavabı bərpa edə bilər
+        userChangePending = false;
 
         // If there's an API search function available, fetch from API first; fallback to client-side only on failure
         if (typeof window.searchAdsFromAPI === 'function') {
@@ -630,7 +637,11 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    const debouncedApply = debounce(() => { applyFilters(); }, 400);
+    const debouncedApplyRaw = debounce(() => { applyFilters(); }, 400);
+    const debouncedApply = (...args) => {
+        userChangePending = true;
+        debouncedApplyRaw(...args);
+    };
 
     // Attach events
     if (applyBtn) applyBtn.addEventListener('click', (e) => {
@@ -1310,6 +1321,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.restoreAndApplyFilters = function(shouldFilterClient = false) {
+        // İstifadəçi klikləyib hələ debounce/apply mərhələsinə çatmayıbsa,
+        // köhnə URL-dən bərpa etmə — yoxsa təzə seçim itir.
+        if (userChangePending) return;
         const params = new URLSearchParams(window.location.search);
         
         ['category', 'memory', 'ram', 'screen', 'battery', 'fingerprint', 'nfc', 'waterproof', 'expandable', 'condition', 'delivery', 'seller'].forEach(group => {

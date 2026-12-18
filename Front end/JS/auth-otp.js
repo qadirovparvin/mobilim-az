@@ -868,128 +868,96 @@ async function handleGoogleAuthCredential(response) {
 }
 
 async function handleSocialLoginClick(provider) {
-    const isGoogle = provider === 'google';
     const cfg = await fetchOAuthConfig();
 
-    if (isGoogle && cfg.googleClientId && window.google?.accounts?.id) {
-        try {
-            window.google.accounts.id.initialize({
-                client_id: cfg.googleClientId,
-                callback: handleGoogleAuthCredential,
-                auto_select: false
-            });
-            window.google.accounts.id.prompt((notification) => {
-                if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-                    openSocialLoginModal(provider);
-                }
-            });
-            return;
-        } catch (e) {
-            console.warn('Google prompt fallback:', e);
+    // ── GOOGLE: rəsmi GIS (Google Identity Services) One Tap ──
+    if (provider === 'google') {
+        if (cfg.googleClientId && window.google?.accounts?.id) {
+            try {
+                window.google.accounts.id.initialize({
+                    client_id: cfg.googleClientId,
+                    callback: handleGoogleAuthCredential,
+                    auto_select: false
+                });
+                window.google.accounts.id.prompt((notification) => {
+                    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+                        showToast('Google pəncərəsi göstərilmədi — seçim ləğv edildi və ya brauzer blokladı', 'info');
+                    }
+                });
+                return;
+            } catch (e) {
+                console.warn('Google prompt fallback:', e);
+            }
         }
+        showToast('Google ilə giriş hazırda konfiqurasiya edilməyib', 'info');
+        return;
     }
 
-    openSocialLoginModal(provider);
+    // ── FACEBOOK: rəsmi FB SDK (FB.login → accessToken → server yoxlaması) ──
+    if (!cfg.facebookAppId) {
+        showToast('Facebook ilə giriş hazırda konfiqurasiya edilməyib', 'info');
+        return;
+    }
+    try {
+        await loadFacebookSdk(cfg.facebookAppId);
+        window.FB.login(function (response) {
+            if (response.authResponse && response.authResponse.accessToken) {
+                socialFacebookAuth(response.authResponse.accessToken);
+            }
+        }, { scope: 'email,public_profile', return_scopes: true });
+    } catch (e) {
+        console.error('FB SDK error:', e);
+        showToast('Facebook SDK yüklənmədi', 'error');
+    }
 }
 
-function openSocialLoginModal(provider) {
-    const isGoogle = provider === 'google';
-    const title = isGoogle ? 'Google ilə Giriş' : 'Facebook ilə Giriş';
-    const iconClass = isGoogle ? 'fab fa-google' : 'fab fa-facebook-f';
-    const iconColor = isGoogle ? '#EA4335' : '#1877F2';
-    const btnText = isGoogle ? 'Google ilə Daxil Ol' : 'Facebook ilə Daxil Ol';
-    const defaultEmail = localStorage.getItem('savedEmail') || localStorage.getItem('userEmail') || '';
+/* Facebook JS SDK yükləyicisi (bir dəfə, appId ilə) */
+let fbSdkPromise = null;
+function loadFacebookSdk(appId) {
+    if (window.FB && typeof window.FB.login === 'function') return Promise.resolve();
+    if (fbSdkPromise) return fbSdkPromise;
+    fbSdkPromise = new Promise((resolve, reject) => {
+        window.fbAsyncInit = function () {
+            window.FB.init({ appId: appId, cookie: true, xfbml: false, version: 'v19.0' });
+            resolve();
+        };
+        const js = document.createElement('script');
+        js.src = 'https://connect.facebook.net/az_AZ/sdk.js';
+        js.async = true;
+        js.onerror = function () { fbSdkPromise = null; reject(new Error('FB SDK yüklənmədi')); };
+        (document.getElementsByTagName('script')[0] || document.head).parentNode.appendChild(js);
+    });
+    return fbSdkPromise;
+}
 
-    let modal = document.getElementById('socialOAuthModal');
-    if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'socialOAuthModal';
-        modal.className = 'auth-modal';
-        modal.style.cssText = 'display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); backdrop-filter:blur(5px); z-index:99999; justify-content:center; align-items:center; padding:16px; box-sizing:border-box;';
-        document.body.appendChild(modal);
-    }
-
-    modal.innerHTML = `
-        <div style="background:var(--card-bg, #fff); color:var(--text-color, #111); border-radius:16px; padding:2rem; width:100%; max-width:420px; box-shadow:0 20px 40px rgba(0,0,0,0.25); text-align:center; position:relative;">
-            <div style="width:58px; height:58px; border-radius:50%; background:rgba(124,58,237,0.08); display:flex; align-items:center; justify-content:center; margin:0 auto 1rem auto;">
-                <i class="${iconClass}" style="font-size:1.9rem; color:${iconColor};"></i>
-            </div>
-            <h3 style="margin:0 0 0.5rem 0; font-size:1.25rem; font-weight:700;">${title}</h3>
-            <p style="margin:0 0 1.25rem 0; font-size:0.88rem; color:var(--text-secondary, #666); line-height:1.45;">
-                Hesabınızı təsdiqləmək və birbaşa daxil olmaq üçün məlumatlarınızı daxil edin.
-            </p>
-            <form id="socialOAuthForm" style="display:flex; flex-direction:column; gap:12px; text-align:left;">
-                <div>
-                    <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px; color:var(--text-secondary, #555);">Email ünvanı</label>
-                    <input type="email" id="socialOAuthEmail" placeholder="hesabiniz@gmail.com" required value="${defaultEmail}"
-                           style="width:100%; padding:10px 14px; border:1px solid var(--border-color, #ddd); border-radius:8px; font-size:0.95rem; background:var(--input-bg, #fff); color:var(--text-color, #111); box-sizing:border-box; outline:none;">
-                </div>
-                <div>
-                    <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px; color:var(--text-secondary, #555);">Ad və Soyad</label>
-                    <input type="text" id="socialOAuthName" placeholder="Adınız Soyadınız"
-                           style="width:100%; padding:10px 14px; border:1px solid var(--border-color, #ddd); border-radius:8px; font-size:0.95rem; background:var(--input-bg, #fff); color:var(--text-color, #111); box-sizing:border-box; outline:none;">
-                </div>
-                <button type="submit" id="socialOAuthSubmitBtn" class="auth-submit-btn" style="margin-top:8px; width:100%; height:44px;">
-                    <span class="btn-text">${btnText}</span>
-                    <span class="btn-spinner"></span>
-                </button>
-                <button type="button" onclick="document.getElementById('socialOAuthModal').style.display='none';"
-                        style="background:none; border:none; color:var(--text-secondary, #777); font-size:0.88rem; padding:8px; cursor:pointer; text-align:center;">
-                    Bağla
-                </button>
-            </form>
-        </div>
-    `;
-
-    modal.style.display = 'flex';
-    const form = document.getElementById('socialOAuthForm');
-    form.onsubmit = async (e) => {
-        e.preventDefault();
-        const email = document.getElementById('socialOAuthEmail')?.value.trim();
-        const name = document.getElementById('socialOAuthName')?.value.trim() || email.split('@')[0];
-        if (!email || !email.includes('@')) {
-            showToast('Düzgün email daxil edin', 'error');
+/* Facebook accessToken-i serverə göndərir (server debug_token ilə yoxlayır) */
+async function socialFacebookAuth(accessToken) {
+    const apiBase = (window.API_URL || window.API_BASE || `${window.location.origin}/api`).replace(/\/+$/, '');
+    try {
+        const res = await fetch(`${apiBase}/auth/facebook`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ accessToken: accessToken })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            showToast(data.message || 'Facebook ilə giriş xətası', 'error');
             return;
         }
-
-        const submitBtn = document.getElementById('socialOAuthSubmitBtn');
-        setLoading(submitBtn, true);
-        try {
-            const apiBase = (window.API_URL || window.API_BASE || `${window.location.origin}/api`).replace(/\/+$/, '');
-            const endpoint = isGoogle ? `${apiBase}/auth/google` : `${apiBase}/auth/facebook`;
-            const payload = isGoogle
-                ? { email, name, googleId: 'g_' + Math.random().toString(36).slice(2, 12), rememberMe: true }
-                : { email, name, userID: 'fb_' + Math.random().toString(36).slice(2, 12), rememberMe: true };
-
-            const res = await fetch(endpoint, {
-                method: 'POST',
-                credentials: 'include',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                showToast(data.message || 'Xəta baş verdi', 'error');
-                return;
-            }
-            modal.style.display = 'none';
-            showToast(`${isGoogle ? 'Google' : 'Facebook'} ilə uğurlu giriş!`, 'success');
-            onLoginSuccess(data.accessToken || data.token, data.user || data, true, 'cabinet.html');
-        } catch (err) {
-            console.error('Social auth submit error:', err);
-            showToast('Serverlə əlaqə yaradılmadı. Yenidən cəhd edin.', 'error');
-        } finally {
-            setLoading(submitBtn, false);
-        }
-    };
+        showToast('Facebook ilə uğurlu giriş!', 'success');
+        onLoginSuccess(data.accessToken || data.token, data.user || data, true, 'cabinet.html');
+    } catch (err) {
+        console.error('Facebook auth error:', err);
+        showToast('Serverlə əlaqə yaradılmadı', 'error');
+    }
 }
 
 if (typeof window !== 'undefined') {
     window.COUNTRY_PHONE_CONFIGS = COUNTRY_PHONE_CONFIGS;
     window.setupPhoneInputMask = setupPhoneInputMask;
     window.validatePhoneNumber = validatePhoneNumber;
-    window.handleSocialLoginClick = handleSocialLoginClick;
-    window.openSocialLoginModal = openSocialLoginModal;
+    window.handleSocialLoginClick = handleSocialLoginClick;
 }
 
 /* ── Login: Send SMS ────────────────────────────────────────── */

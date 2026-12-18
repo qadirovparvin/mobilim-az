@@ -1404,44 +1404,39 @@ const getMockOtp = async (req, res, next) => {
 // @access  Public
 const googleAuth = async (req, res, next) => {
     try {
-        const { credential, email, name, avatar, googleId } = req.body;
+        const { credential } = req.body;
         let profile = {};
 
-        if (credential && typeof credential === 'string') {
-            try {
-                // Cryptographic validation via Google tokeninfo endpoint
-                const tokenInfoRes = await axios.get(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, { timeout: 6000 });
-                if (tokenInfoRes.data && tokenInfoRes.data.email) {
-                    profile = {
-                        email: tokenInfoRes.data.email,
-                        name: tokenInfoRes.data.name || tokenInfoRes.data.given_name || 'İstifadəçi',
-                        lastName: tokenInfoRes.data.family_name || '',
-                        avatar: tokenInfoRes.data.picture || '',
-                        googleId: tokenInfoRes.data.sub
-                    };
-                }
-            } catch (vErr) {
-                // Safe payload decode fallback if tokeninfo is blocked/offline
-                const parts = credential.split('.');
-                if (parts.length === 3) {
-                    const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
-                    if (payload && payload.email) {
-                        profile = {
-                            email: payload.email,
-                            name: payload.name || payload.given_name || 'İstifadəçi',
-                            lastName: payload.family_name || '',
-                            avatar: payload.picture || '',
-                            googleId: payload.sub
-                        };
-                    }
-                }
-            }
-        } else if (email && googleId) {
-            profile = { email, name, avatar, googleId };
+        // TƏHLÜKƏNSİZLİK: yalnız Google-dan kriptoqrafik olaraq təsdiqlənmiş
+        // id_token qəbul olunur. {email, googleId} gözləmədən göndərmək olmaz —
+        // bu, istənilən email ilə giriş imkanı verirdi (hesab ələ keçirilməsi).
+        const googleClientId = process.env.GOOGLE_CLIENT_ID || '';
+        if (!googleClientId) {
+            return res.status(503).json({ message: 'Google ilə giriş hazırda konfiqurasiya edilməyib' });
+        }
+        if (!credential || typeof credential !== 'string') {
+            return res.status(400).json({ message: 'Google credential tələb olunur' });
         }
 
-        if (!profile.email) {
-            return res.status(400).json({ message: 'Google məlumatları təsdiqlənmədi və ya email tapılmadı' });
+        try {
+            // Kriptoqrafik validasiya: Google tokeninfo endpoint-i
+            const tokenInfoRes = await axios.get(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, { timeout: 6000 });
+            const info = tokenInfoRes.data;
+            // aud (audience) BİZİN client_id-miz olmalıdır — başqa app-in tokeni qəbul olunmur
+            if (!info || !info.email || info.aud !== googleClientId) {
+                return res.status(401).json({ message: 'Google token etibarsızdır (audience uyğunsuzluğu)' });
+            }
+            profile = {
+                email: info.email,
+                name: info.name || info.given_name || 'İstifadəçi',
+                lastName: info.family_name || '',
+                avatar: info.picture || '',
+                googleId: info.sub
+            };
+        } catch (vErr) {
+            // tokeninfo çatmadı → blind decode ETMİRİK (imza yoxlanmadan token qəbul etmək olmaz)
+            logger.warn('[GoogleAuth] tokeninfo verification failed:', vErr.message);
+            return res.status(401).json({ message: 'Google token təsdiqlənmədi — yenidən cəhd edin' });
         }
 
         const cleanEmail = String(profile.email).trim().toLowerCase();
@@ -1501,36 +1496,52 @@ const googleAuth = async (req, res, next) => {
 // @access  Public
 const facebookAuth = async (req, res, next) => {
     try {
-        const { accessToken, userID, facebookId, email, name } = req.body;
-        if (!accessToken && !facebookId && !userID) {
-            return res.status(400).json({ message: 'Facebook məlumatları daxil edilməyib' });
+        const { accessToken } = req.body;
+
+        // TƏHLÜKƏNSİZLİK: yalnız Facebook JS SDK-dan gələn real accessToken qəbul olunur.
+        // {email, userID} gözləmədən göndərmək olmazdı — istənilən email ilə giriş
+        // mümkün idi (hesab ələ keçirilməsi). fb_dev_/fb_token_ dev bypass-ləri silindi.
+        const fbAppId = process.env.FACEBOOK_APP_ID || '';
+        const fbAppSecret = process.env.FACEBOOK_APP_SECRET || '';
+        if (!fbAppId || !fbAppSecret) {
+            return res.status(503).json({ message: 'Facebook ilə giriş hazırda konfiqurasiya edilməyib' });
+        }
+        if (!accessToken || typeof accessToken !== 'string') {
+            return res.status(400).json({ message: 'Facebook accessToken tələb olunur' });
         }
 
+        // Token server tərəfdə yoxlanılır: debug_token (app access token ilə)
+        try {
+            const debugRes = await axios.get('https://graph.facebook.com/debug_token', {
+                params: {
+                    input_token: accessToken,
+                    access_token: `${fbAppId}|${fbAppSecret}`
+                },
+                timeout: 6000
+            });
+            const d = debugRes.data && debugRes.data.data;
+            if (!d || !d.is_valid || d.app_id !== fbAppId) {
+                return res.status(401).json({ message: 'Facebook token etibarsızdır (app uyğunsuzluğu)' });
+            }
+        } catch (dErr) {
+            logger.warn('[FacebookAuth] debug_token failed:', dErr.message);
+            return res.status(401).json({ message: 'Facebook token təsdiqlənmədi — yenidən cəhd edin' });
+        }
+
+        // İndi profil məlumatlarını götürürük (email icazəsi verilməyibsə olmaya bilər)
         let fbData = null;
-        if (accessToken && !accessToken.startsWith('fb_dev_') && !accessToken.startsWith('fb_token_')) {
-            try {
-                const fbRes = await axios.get(`https://graph.facebook.com/me?fields=id,name,first_name,last_name,email,picture.type(large)&access_token=${encodeURIComponent(accessToken)}`, { timeout: 6000 });
-                fbData = fbRes.data;
-            } catch (fbErr) {
-                logger.warn('[FacebookAuth] Graph API call failed, checking fallback:', fbErr.message);
-            }
+        try {
+            const fbRes = await axios.get(`https://graph.facebook.com/me?fields=id,name,first_name,last_name,email,picture.type(large)&access_token=${encodeURIComponent(accessToken)}`, { timeout: 6000 });
+            fbData = fbRes.data;
+        } catch (fbErr) {
+            logger.warn('[FacebookAuth] Graph /me failed:', fbErr.message);
         }
 
-        if (!fbData) {
-            if (email && (userID || facebookId)) {
-                fbData = {
-                    id: userID || facebookId,
-                    email: email,
-                    name: name || email.split('@')[0],
-                    first_name: (name || '').split(' ')[0] || email.split('@')[0],
-                    last_name: (name || '').split(' ').slice(1).join(' ') || ''
-                };
-            } else {
-                return res.status(400).json({ message: 'Facebook hesabı təsdiqlənmədi və ya email daxil edilmədi' });
-            }
+        if (!fbData || !fbData.id) {
+            return res.status(401).json({ message: 'Facebook profili alınmadı — yenidən cəhd edin' });
         }
 
-        const fbId = fbData.id || userID;
+        const fbId = fbData.id;
         const fbEmail = fbData.email ? String(fbData.email).trim().toLowerCase() : `${fbId}@facebook.mobilim.az`;
 
         let user = await User.findOne({

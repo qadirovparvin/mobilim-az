@@ -21,7 +21,7 @@ const logger = require('../utils/logger');
 const ADMIN_EMAIL = process.env.STORE_WAITLIST_ADMIN_EMAIL || process.env.ADMIN_EMAIL || 'mobilim.az@gmail.com';
 const ADMIN_PHONE = process.env.STORE_WAITLIST_ADMIN_PHONE || process.env.ADMIN_PHONE || '';
 
-const SITE_URL = (process.env.FRONTEND_URL || 'https://mobilim-az.onrender.com').replace(/\/$/, '');
+const SITE_URL = (process.env.FRONTEND_URL || 'https://mobilim.az').replace(/\/$/, '');
 
 const isSmtpConfigured = () => Boolean(
     (process.env.SMTP_HOST || process.env.EMAIL_HOST) &&

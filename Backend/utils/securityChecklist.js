@@ -103,7 +103,7 @@ const checkApi = () => {
         !isOriginAllowed('https://evil.com') &&
         !isOriginAllowed('https://mobilim.az.evil.com') &&
         !isOriginAllowed('https://evil-onrender.com') &&
-        isOriginAllowed('https://mobilim-az.onrender.com');
+        isOriginAllowed('https://mobilim.az');
 
     // Admin qoruması: middleware-lar mövcuddur + adminRoutes-də router.use(protect|adminOnly)
     try {

@@ -29,7 +29,7 @@ const check = (name, cond, extra = '') => {
     check('extractPublicId: alt qovluq',
         extractPublicId('https://res.cloudinary.com/demo/image/upload/v1/mobilim/ads/2026/01/x.png') === 'mobilim/ads/2026/01/x');
     check('extractPublicId: Cloudinary olmayan URL → null',
-        extractPublicId('https://mobilim-az.onrender.com/uploads/x.webp') === null);
+        extractPublicId('https://mobilim.az/uploads/x.webp') === null);
     check('extractPublicId: boş dəyər → null', extractPublicId('') === null && extractPublicId(null) === null);
 
     if (!configured) {

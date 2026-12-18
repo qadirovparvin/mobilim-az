@@ -14,8 +14,6 @@ const DEFAULT_DEV_ORIGINS = [
 // Əvvəl `origin.includes('mobilim.az')` istifadə olunurdu və
 // `https://mobilim.az.evil.com` kimi domenləri keçirirdi (CORS bypass).
 const EXACT_ALLOWED_ORIGINS = new Set([
-    'https://mobilim-az.onrender.com',
-    'https://mobil-az.onrender.com',
     'https://mobilim.az',
     'https://www.mobilim.az'
 ]);

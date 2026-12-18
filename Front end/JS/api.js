@@ -20,7 +20,7 @@
         const origin = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '';
         const hostname = (typeof window !== 'undefined' && window.location && window.location.hostname) ? window.location.hostname : '';
         const isLocal = ['localhost', '127.0.0.1', '::1', '[::1]', '', '0.0.0.0'].includes(hostname);
-        return isLocal ? 'http://localhost:5000/api' : (origin ? `${origin}/api` : 'https://mobilim-az.onrender.com/api');
+        return isLocal ? 'http://localhost:5000/api' : (origin ? `${origin}/api` : '/api');
     }
 
     // 2. Token Helpers

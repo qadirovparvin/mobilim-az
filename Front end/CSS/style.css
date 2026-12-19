@@ -963,9 +963,9 @@ main {
 .filter-pill {
   padding: 8px 16px;
   border-radius: 20px;
-  background: #2a2a2a;
-  color: white;
-  border: none;
+  background: var(--fp-pill-bg, #f5f5f7);
+  color: var(--fp-pill-text, #3c3c43);
+  border: 1px solid var(--fp-border, rgba(0, 0, 0, 0.12));
   margin: 4px;
   cursor: pointer;
   font-size: 13px;
@@ -2345,47 +2345,80 @@ main {
 }
 
 /* =========================================
-   Filter Modalı — oxunaqlılıq düzəlişi
-   Panel hər cihazda #121212 tünd fonda işləyir,
-   bütün mətnlər işıq rəngdə oxunaqlıdır.
+   Filter Modalı — oxunaqlılıq + tema dəstəyi
+   Panel SAYT TEMASINI izləyir: light rejimdə
+   ağ fon + tünd mətn, dark rejimdə tünd fon.
    ========================================= */
 
-/* 1. Panel özü: hər mövzuda və hər cihazda tünd fon */
+/* 0. Panel tema dəyişənləri (light default) */
 .filter-body,
 .filter-panel {
-  background: #121212 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #e5e7eb;
+  --fp-bg: #ffffff;
+  --fp-text: #1d1d1f;
+  --fp-text-soft: #6e6e78;
+  --fp-border: rgba(0, 0, 0, 0.12);
+  --fp-border-hover: rgba(0, 0, 0, 0.22);
+  --fp-divider: rgba(0, 0, 0, 0.09);
+  --fp-pill-bg: #f5f5f7;
+  --fp-pill-text: #3c3c43;
+  --fp-pill-hover-bg: #ebebf0;
+  --fp-pill-hover-text: #111114;
+  --fp-input-bg: #f5f5f7;
+  --fp-input-text: #1d1d1f;
 }
 
-/* 2. Kateqoriya başlıqları: gray-300, semibold, uppercase, tracking-wide */
+[data-theme="dark"] .filter-body,
+[data-theme="dark"] .filter-panel {
+  --fp-bg: #121212;
+  --fp-text: #e5e7eb;
+  --fp-text-soft: #9ca3af;
+  --fp-border: rgba(255, 255, 255, 0.12);
+  --fp-border-hover: rgba(255, 255, 255, 0.26);
+  --fp-divider: rgba(255, 255, 255, 0.09);
+  --fp-pill-bg: #1f1f25;
+  --fp-pill-text: #e5e7eb;
+  --fp-pill-hover-bg: #2a2a33;
+  --fp-pill-hover-text: #ffffff;
+  --fp-input-bg: #1b1b21;
+  --fp-input-text: #f1f5f9;
+}
+
+/* 1. Panel özü: temanın fon rəngi */
+.filter-body,
+.filter-panel {
+  background: var(--fp-bg) !important;
+  border: 1px solid var(--fp-border);
+  color: var(--fp-text);
+}
+
+/* 2. Kateqoriya başlıqları: semibold, uppercase, tracking-wide */
 .filter-label {
-  color: #d1d5db;
+  color: var(--fp-text-soft);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.8px;
 }
 
-/* İkonlar: 70% görünmə, tünd fonda aydın */
+/* İkonlar: brend rəngi — hər iki temada oxunaqlı */
 .filter-label i {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--airy-primary);
 }
 
 /* 3. Qruplar arası ayırıcı xətt */
 .filter-group {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--fp-divider);
 }
 
-/* 4. Seçim düymələri: seçilməmiş #2a2a2a / gray-300, seçilmiş #6c5bff / ağ */
+/* 4. Seçim düymələri: temaya uyğun, seçilmiş #6c5bff / ağ */
 .filter-pill {
-  background: #2a2a2a;
-  color: #d1d5db;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--fp-pill-bg);
+  color: var(--fp-pill-text);
+  border: 1px solid var(--fp-border);
 }
 
 .filter-pill:hover {
-  background: #343434;
-  color: #ffffff;
+  background: var(--fp-pill-hover-bg);
+  color: var(--fp-pill-hover-text);
 }
 
 .filter-pill:not(.color-button).active,
@@ -2404,9 +2437,9 @@ main {
 /* 5. Select və qiymət inputları panel fonunda oxunaqlı */
 .filter-select,
 .price-input {
-  background-color: #1e1e1e;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #e5e7eb;
+  background-color: var(--fp-input-bg);
+  border-color: var(--fp-border);
+  color: var(--fp-input-text);
 }
 
 .filter-select:focus,
@@ -2416,31 +2449,31 @@ main {
 }
 
 .price-input-group span {
-  color: #9ca3af;
+  color: var(--fp-text-soft);
 }
 
 /* 6. Aksiyalar, aktiv filterlər və çiplər */
 .filter-actions {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--fp-divider);
 }
 
 .active-filters {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--fp-divider);
 }
 
 .btn-reset {
-  color: #d1d5db;
-  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--fp-text-soft);
+  border-color: var(--fp-border);
 }
 
 .active-filters-title {
-  color: #a5b4fc;
+  color: var(--airy-primary);
 }
 
 .filter-chip {
   background: rgba(108, 91, 255, 0.16);
   border-color: rgba(108, 91, 255, 0.4);
-  color: #c7d2fe;
+  color: var(--airy-primary);
 }
 
 /* 7. Panel başlığı (Daha ətraflı axtar) */
@@ -2454,7 +2487,7 @@ main {
 
 .filter-panel-heading {
   margin: 0;
-  color: #f3f4f6;
+  color: var(--fp-text);
   font-size: 16px;
   font-weight: 700;
   display: flex;
@@ -2463,7 +2496,7 @@ main {
 }
 
 .filter-panel-heading i {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--airy-primary);
 }
 
 /* =========================================
@@ -2476,12 +2509,12 @@ main {
 .filter-panel .filter-panel-header {
   padding: 2px 0 12px;
   margin: 0 0 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--fp-divider);
 }
 
 .filter-body .filter-panel-heading,
 .filter-panel .filter-panel-heading {
-  color: #ffffff;
+  color: var(--fp-text);
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.2px;
@@ -2493,12 +2526,22 @@ main {
   filter: drop-shadow(0 0 6px rgba(108, 91, 255, 0.5));
 }
 
+[data-theme="dark"] .filter-body .filter-panel-heading i,
+[data-theme="dark"] .filter-panel .filter-panel-heading i {
+  filter: drop-shadow(0 0 6px rgba(108, 91, 255, 0.5));
+}
+
+.filter-body .filter-panel-heading i,
+.filter-panel .filter-panel-heading i {
+  color: var(--airy-primary);
+}
+
 /* ── Bölmə başlıqları: daha böyük, parlaq, aksent ikon ── */
 .filter-body .filter-group,
 .filter-panel .filter-group {
   margin-bottom: 0;
   padding: 14px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--fp-divider);
 }
 
 .filter-body .filter-group:last-of-type,
@@ -2509,7 +2552,7 @@ main {
 
 .filter-body .filter-label,
 .filter-panel .filter-label {
-  color: #f8fafc;
+  color: var(--fp-text);
   font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.9px;
@@ -2519,10 +2562,9 @@ main {
 
 .filter-body .filter-label i,
 .filter-panel .filter-label i {
-  color: #9b8cff;
+  color: var(--airy-primary);
   font-size: 13.5px;
   width: 18px;
-  filter: drop-shadow(0 0 6px rgba(108, 91, 255, 0.45));
 }
 
 /* ── Seçim düymələri: tünd, aydın border, hover/tap, bənövşəyi aktiv ── */
@@ -2536,9 +2578,9 @@ main {
   margin: 0;
   padding: 9px 15px;
   border-radius: 12px;
-  background: #1f1f25;
-  color: #e5e7eb;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--fp-pill-bg);
+  color: var(--fp-pill-text);
+  border: 1px solid var(--fp-border);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.25;
@@ -2549,11 +2591,11 @@ main {
 
 .filter-body .filter-pill:hover,
 .filter-panel .filter-pill:hover {
-  background: #2a2a33;
+  background: var(--fp-pill-hover-bg);
   border-color: rgba(155, 140, 255, 0.55);
-  color: #ffffff;
+  color: var(--fp-pill-hover-text);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
 .filter-body .filter-pill:active,
@@ -2599,9 +2641,9 @@ main {
 .filter-panel .filter-select,
 .filter-body .price-input,
 .filter-panel .price-input {
-  background-color: #1b1b21;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #f1f5f9;
+  background-color: var(--fp-input-bg);
+  border: 1px solid var(--fp-border);
+  color: var(--fp-input-text);
   font-weight: 500;
   border-radius: 11px;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
@@ -2611,8 +2653,7 @@ main {
 .filter-panel .filter-select:hover,
 .filter-body .price-input:hover,
 .filter-panel .price-input:hover {
-  border-color: rgba(255, 255, 255, 0.26);
-  background-color: #202027;
+  border-color: var(--fp-border-hover);
 }
 
 .filter-body .filter-select:focus,
@@ -2621,45 +2662,44 @@ main {
 .filter-panel .price-input:focus {
   border-color: #8b7dff;
   box-shadow: 0 0 0 3px rgba(108, 91, 255, 0.22);
-  background-color: #1f1f26;
 }
 
 .filter-body .filter-select option,
 .filter-panel .filter-select option {
-  background: #1b1b21;
-  color: #f1f5f9;
+  background: var(--fp-input-bg);
+  color: var(--fp-input-text);
 }
 
 .filter-body .price-input::placeholder,
 .filter-panel .price-input::placeholder {
-  color: #8b93a1;
+  color: var(--fp-text-soft);
 }
 
 .filter-body .price-input-group span,
 .filter-panel .price-input-group span {
-  color: #cbd5e1;
+  color: var(--fp-text-soft);
   font-weight: 700;
 }
 
 /* ── Aşağı aksiya düymələri ── */
 .filter-body .btn-reset,
 .filter-panel .btn-reset {
-  background: #1f1f25;
-  color: #e5e7eb;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--fp-pill-bg);
+  color: var(--fp-pill-text);
+  border: 1px solid var(--fp-border);
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 .filter-body .btn-reset:hover,
 .filter-panel .btn-reset:hover {
-  background: #2a2a33;
+  background: var(--fp-pill-hover-bg);
   border-color: rgba(155, 140, 255, 0.45);
-  color: #ffffff;
+  color: var(--fp-pill-hover-text);
 }
 
 .filter-body .active-filters-title,
 .filter-panel .active-filters-title {
-  color: #b9afff;
+  color: var(--airy-primary);
   font-weight: 700;
 }
 
@@ -2697,7 +2737,7 @@ main {
     max-height: 100dvh !important;
     margin: 0 !important;
     padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
-    background: #121212 !important;
+    background: var(--fp-bg) !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     overscroll-behavior: contain;
@@ -2721,8 +2761,8 @@ main {
     gap: 12px !important;
     margin: 0 -16px 14px !important;
     padding: 12px 16px !important;
-    background: #121212 !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: var(--fp-bg) !important;
+    border-bottom: 1px solid var(--fp-divider) !important;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   }
 
@@ -2749,9 +2789,9 @@ main {
     justify-content: center !important;
     margin: 0 !important;
     padding: 0 0 3px !important;
-    background: #232329 !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    background: var(--fp-pill-bg) !important;
+    color: var(--fp-text) !important;
+    border: 1px solid var(--fp-border) !important;
     border-radius: 12px !important;
     font-size: 26px !important;
     line-height: 1 !important;

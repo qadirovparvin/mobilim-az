@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" crossorigin="anonymous">
   
   <link rel="stylesheet" href="CSS/general.css">
-  <link rel="stylesheet" href="CSS/style.css?v=20261218_v3">
+  <link rel="stylesheet" href="CSS/style.css?v=20261219_v4">
 
   <style>
     .tab-panel { display: none; }
@@ -55,7 +55,7 @@
     (function() {
       try {
         const theme = localStorage.getItem('mobilaz_theme');
-        if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        if (theme === 'dark') {
           document.documentElement.classList.add('dark');
         }
       } catch (e) {}
